@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-blitzy-50 text-slate-900 antialiased font-sans selection:bg-blitzy-accent/10;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-blitzy-navy tracking-tight;
+  }
+}
+
+@layer components {
+  .enterprise-card {
+    @apply bg-white border border-blitzy-200 rounded-xl shadow-corporate transition-all duration-300;
+  }
+
+  .enterprise-card:hover {
+    @apply shadow-corporate-hover border-blitzy-accent/30;
+  }
+
+  .primary-button {
+    @apply bg-blitzy-navy text-white px-6 py-3 rounded-lg font-bold transition-all duration-200 hover:bg-slate-700 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm;
+  }
+
+  .accent-link {
+    @apply text-blitzy-accent hover:underline font-medium;
+  }
+}
+
+/* Custom Scrollbar for Corporate Look */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-blitzy-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-blitzy-200 rounded-full border-2 border-transparent bg-clip-padding hover:bg-blitzy-700/20 transition-colors;
+}
