@@ -3,4 +3,12 @@
     <fullName>All</fullName>
     <filterScope>Everything</filterScope>
     <label>All</label>
+    <columns>NAME</columns>
+    <columns>Allocation_Account__c</columns>
+    <columns>Type__c</columns>
+    <columns>Water_Type__c</columns>
+    <columns>Direction__c</columns>
+    <columns>Target_Price__c</columns>
+    <columns>Is_Active__c</columns>
+    <columns>Delivery_Method__c</columns>
 </ListView>

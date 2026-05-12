@@ -3,4 +3,11 @@
     <fullName>All</fullName>
     <filterScope>Everything</filterScope>
     <label>All</label>
+    <columns>NAME</columns>
+    <columns>Type__c</columns>
+    <columns>Percentage_Fee__c</columns>
+    <columns>Fixed_Fee__c</columns>
+    <columns>Active__c</columns>
+    <columns>Start_Date__c</columns>
+    <columns>End_Date__c</columns>
 </ListView>

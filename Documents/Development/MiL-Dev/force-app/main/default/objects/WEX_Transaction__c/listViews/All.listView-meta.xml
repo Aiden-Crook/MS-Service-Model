@@ -3,4 +3,14 @@
     <fullName>All</fullName>
     <filterScope>Everything</filterScope>
     <label>All</label>
+    <columns>NAME</columns>
+    <columns>Water_Type__c</columns>
+    <columns>Quantity_ML__c</columns>
+    <columns>Unit_Price__c</columns>
+    <columns>Status__c</columns>
+    <columns>Trade_Date__c</columns>
+    <columns>Government_Notification_Status__c</columns>
+    <columns>Reconciliation_Status__c</columns>
+    <columns>Buy_Fee__c</columns>
+    <columns>Sell_Fee__c</columns>
 </ListView>

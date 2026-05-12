@@ -3,4 +3,11 @@
     <fullName>All</fullName>
     <filterScope>Everything</filterScope>
     <label>All</label>
+    <columns>NAME</columns>
+    <columns>Encumbrance_ID__c</columns>
+    <columns>Allocation_Account__c</columns>
+    <columns>Encumbrance_Type__c</columns>
+    <columns>Status__c</columns>
+    <columns>Dealing_Date__c</columns>
+    <columns>End_Date__c</columns>
 </ListView>

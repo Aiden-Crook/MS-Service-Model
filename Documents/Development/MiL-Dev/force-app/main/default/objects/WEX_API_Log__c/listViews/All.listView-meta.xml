@@ -3,4 +3,9 @@
     <fullName>All</fullName>
     <filterScope>Everything</filterScope>
     <label>All</label>
+    <columns>NAME</columns>
+    <columns>Endpoint__c</columns>
+    <columns>Method__c</columns>
+    <columns>Status_Code__c</columns>
+    <columns>CREATED_DATE</columns>
 </ListView>

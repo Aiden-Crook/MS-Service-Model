@@ -3,4 +3,10 @@
     <fullName>All</fullName>
     <filterScope>Everything</filterScope>
     <label>All</label>
+    <columns>NAME</columns>
+    <columns>Fee_Structure__c</columns>
+    <columns>Min_Amount__c</columns>
+    <columns>Max_Amount__c</columns>
+    <columns>Percentage_Fee__c</columns>
+    <columns>Fixed_Fee__c</columns>
 </ListView>
