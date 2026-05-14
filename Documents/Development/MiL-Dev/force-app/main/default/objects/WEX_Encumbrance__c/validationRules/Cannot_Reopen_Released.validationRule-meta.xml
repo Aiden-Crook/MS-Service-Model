@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cannot_Reopen_Released</fullName>
+    <active>true</active>
+    <description>Cannot reactivate a released encumbrance.</description>
+    <errorConditionFormula>AND(ISCHANGED(Status__c), TEXT(PRIORVALUE(Status__c)) = &apos;Released&apos;, ISPICKVAL(Status__c, &apos;Active&apos;))</errorConditionFormula>
+    <errorMessage>Cannot reactivate a released encumbrance — create a new encumbrance record instead</errorMessage>
+</ValidationRule>

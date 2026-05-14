@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Compliance permission — manage encumbrances on allocation accounts.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>WEX Suspension Manager</label>
+    <license>Salesforce</license>
+    <objectPermissions>
+        <allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><viewAllRecords>true</viewAllRecords>
+        <object>WEX_Encumbrance__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><viewAllRecords>true</viewAllRecords>
+        <object>WEX_Allocation_Account__c</object>
+    </objectPermissions>
+    <tabSettings>
+        <tab>WEX_Encumbrance__c</tab><visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

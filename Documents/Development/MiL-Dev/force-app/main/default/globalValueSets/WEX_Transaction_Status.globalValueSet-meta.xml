@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Pending</fullName>
+        <default>true</default>
+        <label>Pending</label>
+    </customValue>
+    <customValue>
+        <fullName>Settling</fullName>
+        <default>false</default>
+        <label>Settling</label>
+    </customValue>
+    <customValue>
+        <fullName>Settled</fullName>
+        <default>false</default>
+        <label>Settled</label>
+    </customValue>
+    <customValue>
+        <fullName>Pending_Settlement</fullName>
+        <default>false</default>
+        <label>Pending Settlement</label>
+    </customValue>
+    <customValue>
+        <fullName>Failed</fullName>
+        <default>false</default>
+        <label>Failed</label>
+    </customValue>
+    <customValue>
+        <fullName>Reversed</fullName>
+        <default>false</default>
+        <label>Reversed</label>
+    </customValue>
+    <masterLabel>WEX Transaction Status</masterLabel>
+</GlobalValueSet>

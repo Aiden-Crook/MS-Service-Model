@@ -1,0 +1,14 @@
+.slds-card__header-title {
+    color: #0065a4;
+    font-weight: 700;
+}
+
+.slds-tabs_default__link {
+    color: #0065a4;
+    font-weight: 500;
+}
+
+.slds-tabs_default__item.slds-is-active .slds-tabs_default__link {
+    color: #0065a4;
+    border-bottom-color: #0065a4;
+}

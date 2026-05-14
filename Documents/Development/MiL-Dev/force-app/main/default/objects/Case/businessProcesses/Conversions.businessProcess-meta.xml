@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BusinessProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Conversions</fullName>
+    <description>The conversion between Irrigation and Domestic landholdings.</description>
+    <isActive>true</isActive>
+    <values><fullName>New</fullName><default>true</default></values>
+    <values><fullName>Awaiting Payment</fullName><default>false</default></values>
+    <values><fullName>Awaiting Site Survey</fullName><default>false</default></values>
+    <values><fullName>Awaiting Quotation Acceptance</fullName><default>false</default></values>
+    <values><fullName>Quotation Accepted</fullName><default>false</default></values>
+    <values><fullName>Awaiting Asset Transition</fullName><default>false</default></values>
+    <values><fullName>New Asset Transitioned</fullName><default>false</default></values>
+    <values><fullName>Awaiting Conditional Approval</fullName><default>false</default></values>
+    <values><fullName>Conditional Approval Granted</fullName><default>false</default></values>
+    <values><fullName>Registration Completed</fullName><default>false</default></values>
+    <values><fullName>Closed</fullName><default>false</default></values>
+</BusinessProcess>

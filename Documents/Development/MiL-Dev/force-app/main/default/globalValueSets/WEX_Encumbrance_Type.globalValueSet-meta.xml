@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Suspension_Trade</fullName>
+        <default>false</default>
+        <label>Suspension (Trade)</label>
+    </customValue>
+    <customValue>
+        <fullName>Suspension_All</fullName>
+        <default>false</default>
+        <label>Suspension (All)</label>
+    </customValue>
+    <customValue>
+        <fullName>Mortgage</fullName>
+        <default>false</default>
+        <label>Mortgage</label>
+    </customValue>
+    <customValue>
+        <fullName>Caveat</fullName>
+        <default>false</default>
+        <label>Caveat</label>
+    </customValue>
+    <customValue>
+        <fullName>Legal_Hold</fullName>
+        <default>false</default>
+        <label>Legal Hold</label>
+    </customValue>
+    <customValue>
+        <fullName>Bankruptcy</fullName>
+        <default>false</default>
+        <label>Bankruptcy</label>
+    </customValue>
+    <customValue>
+        <fullName>Other</fullName>
+        <default>false</default>
+        <label>Other</label>
+    </customValue>
+    <masterLabel>WEX Encumbrance Type</masterLabel>
+</GlobalValueSet>

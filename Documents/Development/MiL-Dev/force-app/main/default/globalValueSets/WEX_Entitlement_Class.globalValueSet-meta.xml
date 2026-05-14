@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>WT</fullName>
+        <default>false</default>
+        <label>Water Title (WT)</label>
+    </customValue>
+    <customValue>
+        <fullName>DE</fullName>
+        <default>false</default>
+        <label>Domestic Entitlement (DE)</label>
+    </customValue>
+    <customValue>
+        <fullName>WE</fullName>
+        <default>false</default>
+        <label>Water Entitlement (WE)</label>
+    </customValue>
+    <customValue>
+        <fullName>General_Security</fullName>
+        <default>false</default>
+        <label>General Security</label>
+    </customValue>
+    <customValue>
+        <fullName>High_Security</fullName>
+        <default>false</default>
+        <label>High Security</label>
+    </customValue>
+    <customValue>
+        <fullName>Stock_And_Domestic</fullName>
+        <default>false</default>
+        <label>Stock &amp; Domestic</label>
+    </customValue>
+    <customValue>
+        <fullName>Conveyance_Allowance</fullName>
+        <default>false</default>
+        <label>Conveyance Allowance</label>
+    </customValue>
+    <customValue>
+        <fullName>Supplementary</fullName>
+        <default>false</default>
+        <label>Supplementary</label>
+    </customValue>
+    <customValue>
+        <fullName>Reuse</fullName>
+        <default>false</default>
+        <label>Reuse</label>
+    </customValue>
+    <masterLabel>WEX Entitlement Class</masterLabel>
+</GlobalValueSet>

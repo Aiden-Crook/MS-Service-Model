@@ -1,0 +1,20 @@
+:host {
+    --sds-c-card-heading-color-text: #0065a4;
+    --sds-c-card-color-border: #cde4f5;
+}
+
+.mil-buy-heading {
+    color: #00a94f;
+    font-weight: 600;
+}
+
+.mil-sell-heading {
+    color: #c62828;
+    font-weight: 600;
+}
+
+.slds-table thead th {
+    background-color: #e6f3fa;
+    color: #0065a4;
+    font-weight: 600;
+}

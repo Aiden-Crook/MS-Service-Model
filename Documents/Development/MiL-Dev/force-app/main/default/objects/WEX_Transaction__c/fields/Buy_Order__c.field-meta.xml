@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Buy_Order__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>The buy order side of this transaction.</description>
+    <label>Buy Order</label>
+    <referenceTo>WEX_Buy_Order__c</referenceTo>
+    <relationshipLabel>Transactions</relationshipLabel>
+    <relationshipName>Transactions</relationshipName>
+    <required>true</required>
+    <type>Lookup</type>
+</CustomField>

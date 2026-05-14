@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Update_Details</fullName>
+    <active>true</active>
+    <businessProcess>Update Details</businessProcess>
+    <label>Update Details</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Name Change</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

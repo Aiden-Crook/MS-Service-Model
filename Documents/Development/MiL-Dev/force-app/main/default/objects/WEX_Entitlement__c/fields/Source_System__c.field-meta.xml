@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Source_System__c</fullName>
+    <description>Where this entitlement originated.</description>
+    <label>Source System</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>TR_Migration</fullName>
+                <default>false</default>
+                <label>TitlesRegister Migration</label>
+            </value>
+            <value>
+                <fullName>WEX_Trade</fullName>
+                <default>false</default>
+                <label>WEX Trade</label>
+            </value>
+            <value>
+                <fullName>Manual</fullName>
+                <default>false</default>
+                <label>Manual Entry</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

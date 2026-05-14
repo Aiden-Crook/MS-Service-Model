@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Draft</fullName>
+        <default>true</default>
+        <label>Draft</label>
+    </customValue>
+    <customValue>
+        <fullName>Expired</fullName>
+        <default>false</default>
+        <label>Expired</label>
+    </customValue>
+    <customValue>
+        <fullName>Committed_Matching</fullName>
+        <default>false</default>
+        <label>Committed (Matching)</label>
+    </customValue>
+    <customValue>
+        <fullName>Committed_Full</fullName>
+        <default>false</default>
+        <label>Committed (Full)</label>
+    </customValue>
+    <customValue>
+        <fullName>Stale</fullName>
+        <default>false</default>
+        <label>Stale</label>
+    </customValue>
+    <masterLabel>WEX Quote Status</masterLabel>
+</GlobalValueSet>

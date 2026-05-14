@@ -1,0 +1,67 @@
+<template>
+    <lightning-card title="Order Book" icon-name="utility:orders">
+        <div class="slds-p-around_small">
+            <div class="slds-grid slds-gutters slds-m-bottom_small">
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-combobox
+                        label="Water Type"
+                        value={selectedWaterType}
+                        options={waterTypeOptions}
+                        onchange={handleWaterTypeChange}>
+                    </lightning-combobox>
+                </div>
+            </div>
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+            <template if:false={isLoading}>
+                <div class="slds-grid slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small mil-buy-heading">Buy Orders</h3>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                            <thead>
+                                <tr>
+                                    <th>Price ($/ML)</th>
+                                    <th>Qty Remaining (ML)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={buyOrders} for:item="order">
+                                    <tr key={order.Id}>
+                                        <td>{order.Price_per_ML__c}</td>
+                                        <td>{order.Remaining_Quantity_ML__c}</td>
+                                    </tr>
+                                </template>
+                                <template if:false={hasBuyOrders}>
+                                    <tr><td colspan="2" class="slds-text-align_center slds-text-color_weak">No open buy orders</td></tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small mil-sell-heading">Sell Orders</h3>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                            <thead>
+                                <tr>
+                                    <th>Price ($/ML)</th>
+                                    <th>Qty Remaining (ML)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={sellOrders} for:item="order">
+                                    <tr key={order.Id}>
+                                        <td>{order.Price_per_ML__c}</td>
+                                        <td>{order.Remaining_Quantity_ML__c}</td>
+                                    </tr>
+                                </template>
+                                <template if:false={hasSellOrders}>
+                                    <tr><td colspan="2" class="slds-text-align_center slds-text-color_weak">No open sell orders</td></tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

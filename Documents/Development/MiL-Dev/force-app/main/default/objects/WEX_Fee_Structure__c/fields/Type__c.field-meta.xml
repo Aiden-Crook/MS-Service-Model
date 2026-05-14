@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type__c</fullName>
+    <label>Type</label>
+    <required>true</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Buy_Standard</fullName>
+                <default>true</default>
+                <label>Buy Standard</label>
+            </value>
+            <value>
+                <fullName>Buy_Market</fullName>
+                <default>false</default>
+                <label>Buy Market</label>
+            </value>
+            <value>
+                <fullName>Sell_Standard</fullName>
+                <default>false</default>
+                <label>Sell Standard</label>
+            </value>
+            <value>
+                <fullName>Sell_Market</fullName>
+                <default>false</default>
+                <label>Sell Market</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,9 @@
+Your WEX allocation account has been suspended.
+
+Account: {!relatedTo.Name}
+Suspension Date: {!relatedTo.Suspension_Date__c}
+Reason: {!relatedTo.Suspension_Reason__c}
+
+Trading has been disabled for this account. Please contact Murray Irrigation to discuss your account status.
+
+Murray Irrigation Limited

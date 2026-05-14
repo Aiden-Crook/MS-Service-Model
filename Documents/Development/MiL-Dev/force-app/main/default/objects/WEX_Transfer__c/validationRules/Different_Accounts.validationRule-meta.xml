@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Different_Accounts</fullName>
+    <active>true</active>
+    <description>From and to allocation accounts must differ.</description>
+    <errorConditionFormula>From_Allocation_Account__c = To_Allocation_Account__c</errorConditionFormula>
+    <errorMessage>From and to allocation accounts must be different</errorMessage>
+</ValidationRule>

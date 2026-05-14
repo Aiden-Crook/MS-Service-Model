@@ -1,0 +1,23 @@
+<template>
+    <lightning-card title="Select Client" icon-name="utility:people">
+        <div class="slds-p-around_small">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading clients" size="small"></lightning-spinner>
+            </template>
+            <template if:false={isLoading}>
+                <template if:true={hasClients}>
+                    <lightning-combobox
+                        label="Select Client"
+                        value={selectedClientId}
+                        options={clientOptions}
+                        onchange={handleClientSelect}
+                        placeholder="— Choose a client —">
+                    </lightning-combobox>
+                </template>
+                <template if:false={hasClients}>
+                    <p class="slds-text-color_weak slds-p-around_small">No broker agreements found. Contact your administrator.</p>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

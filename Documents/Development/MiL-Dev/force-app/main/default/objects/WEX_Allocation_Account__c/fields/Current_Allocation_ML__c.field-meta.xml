@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Current_Allocation_ML__c</fullName>
+    <description>Sum of active child WEX_Entitlement__c quantities (ML).</description>
+    <externalId>false</externalId>
+    <label>Current Allocation (ML)</label>
+    <summarizedField>WEX_Entitlement__c.Quantity_ML__c</summarizedField>
+    <summaryFilterItems>
+        <field>WEX_Entitlement__c.Status__c</field>
+        <operation>equals</operation>
+        <value>Active</value>
+    </summaryFilterItems>
+    <summaryForeignKey>WEX_Entitlement__c.Allocation_Account__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

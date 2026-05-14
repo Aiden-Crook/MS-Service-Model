@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>To_Allocation_Account__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>To Allocation Account</label>
+    <referenceTo>WEX_Allocation_Account__c</referenceTo>
+    <relationshipLabel>Transfers In</relationshipLabel>
+    <relationshipName>Transfers_In</relationshipName>
+    <required>true</required>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,40 @@
+<template>
+    <lightning-card title="Integration Sync Status" icon-name="utility:sync">
+        <div class="slds-p-around_medium">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+            <template if:false={isLoading}>
+                <div class="slds-grid slds-gutters slds-wrap">
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <div class={workdayClass}>
+                            <p class="slds-text-heading_medium">{status.pendingWorkdayDocs}</p>
+                            <p class="slds-text-body_small">Pending Workday Docs</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <div class={dmsClass}>
+                            <p class="slds-text-heading_medium">{status.pendingDmsTransfers}</p>
+                            <p class="slds-text-body_small">Pending DMS Transfers</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <div class={govClass}>
+                            <p class="slds-text-heading_medium">{status.pendingGovNotifications}</p>
+                            <p class="slds-text-body_small">Pending Gov Notifications</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <div class={apiErrorClass}>
+                            <p class="slds-text-heading_medium">{status.recentApiErrors}</p>
+                            <p class="slds-text-body_small">API Errors (24h)</p>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+        <div slot="footer">
+            <lightning-button label="Refresh" onclick={handleRefresh} variant="neutral" size="small"></lightning-button>
+        </div>
+    </lightning-card>
+</template>

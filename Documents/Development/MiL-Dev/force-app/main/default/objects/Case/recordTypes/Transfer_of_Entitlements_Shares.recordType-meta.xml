@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Transfer_of_Entitlements_Shares</fullName>
+    <active>true</active>
+    <businessProcess>Transfer of Entitlements%2FShares</businessProcess>
+    <label>Transfer of Entitlements/Shares</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Transfer Water Entitlements</fullName><default>false</default></values>
+        <values><fullName>Transfer Delivery Entitlements</fullName><default>false</default></values>
+        <values><fullName>Transfer Shares</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

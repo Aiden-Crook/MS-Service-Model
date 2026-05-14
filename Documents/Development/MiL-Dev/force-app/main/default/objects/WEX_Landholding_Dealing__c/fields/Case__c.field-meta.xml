@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Case__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Link to the MIL Case driving this dealing.</description>
+    <label>Related Case</label>
+    <referenceTo>Case</referenceTo>
+    <relationshipLabel>Landholding Dealings</relationshipLabel>
+    <relationshipName>Landholding_Dealings</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

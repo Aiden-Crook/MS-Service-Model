@@ -1,0 +1,9 @@
+Settlement for your WEX transaction is now complete.
+
+Transaction: {!relatedTo.Name}
+Quantity: {!relatedTo.Quantity_ML__c} ML
+Status: {!relatedTo.Status__c}
+
+The water entitlement transfer has been registered and government notification lodged.
+
+Murray Irrigation Limited

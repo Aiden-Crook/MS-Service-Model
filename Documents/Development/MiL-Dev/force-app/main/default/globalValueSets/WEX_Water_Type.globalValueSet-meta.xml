@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>WT</fullName>
+        <default>false</default>
+        <label>Water Title (WT)</label>
+    </customValue>
+    <customValue>
+        <fullName>DE</fullName>
+        <default>false</default>
+        <label>Domestic Entitlement (DE)</label>
+    </customValue>
+    <customValue>
+        <fullName>WE</fullName>
+        <default>false</default>
+        <label>Water Entitlement (WE)</label>
+    </customValue>
+    <masterLabel>WEX Water Type</masterLabel>
+</GlobalValueSet>

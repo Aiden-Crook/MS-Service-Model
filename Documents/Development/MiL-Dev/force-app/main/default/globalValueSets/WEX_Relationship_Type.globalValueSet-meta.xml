@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Delegation</fullName>
+        <default>true</default>
+        <label>Delegation</label>
+    </customValue>
+    <customValue>
+        <fullName>Broker_Authorisation</fullName>
+        <default>false</default>
+        <label>Broker Authorisation</label>
+    </customValue>
+    <customValue>
+        <fullName>Partnership</fullName>
+        <default>false</default>
+        <label>Partnership</label>
+    </customValue>
+    <masterLabel>WEX Relationship Type</masterLabel>
+</GlobalValueSet>

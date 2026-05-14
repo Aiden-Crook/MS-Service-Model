@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Migrated</fullName>
+    <active>true</active>
+    <description>Transaction migrated from legacy WEX MSSQL (historical).</description>
+    <label>Migrated</label>
+</RecordType>

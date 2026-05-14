@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "Broker Dashboard",
+  "contentBody": {
+    "activeViewId": "Broker_Dashboard",
+    "configurationTags": [],
+    "pageAccess": "UseParent",
+    "routeType": "custom-broker-dashboard",
+    "urlPrefix": "broker"
+  },
+  "urlName": "broker"
+}

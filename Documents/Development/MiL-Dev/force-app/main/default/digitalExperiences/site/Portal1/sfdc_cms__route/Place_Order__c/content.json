@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "Place Order",
+  "contentBody": {
+    "activeViewId": "Place_Order",
+    "configurationTags": [],
+    "pageAccess": "UseParent",
+    "routeType": "custom-place-order",
+    "urlPrefix": "place-order"
+  },
+  "urlName": "place-order"
+}

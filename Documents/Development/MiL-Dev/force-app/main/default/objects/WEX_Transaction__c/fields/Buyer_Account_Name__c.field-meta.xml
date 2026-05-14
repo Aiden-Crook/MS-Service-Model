@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Buyer_Account_Name__c</fullName>
+    <description>Buyer account name (cross-object formula). For a clickable lookup, Phase 3 trigger populates a separate Lookup field.</description>
+    <externalId>false</externalId>
+    <formula>Buy_Order__r.Account__r.Name</formula>
+    <label>Buyer Account Name</label>
+    <type>Text</type>
+</CustomField>

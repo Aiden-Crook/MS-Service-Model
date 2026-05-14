@@ -1,0 +1,9 @@
+:host {
+    --sds-c-card-heading-color-text: #0065a4;
+    --sds-c-card-color-border: #cde4f5;
+}
+
+.slds-box {
+    border-left: 4px solid #00a94f;
+    border-radius: 6px;
+}

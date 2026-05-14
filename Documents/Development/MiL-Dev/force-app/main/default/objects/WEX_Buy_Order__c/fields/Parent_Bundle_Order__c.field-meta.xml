@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Parent_Bundle_Order__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>If this order is part of a bundle, link to the parent bundle order.</description>
+    <label>Parent Bundle Order</label>
+    <referenceTo>WEX_Buy_Order__c</referenceTo>
+    <relationshipLabel>Bundled Buy Orders</relationshipLabel>
+    <relationshipName>Bundled_Buy_Orders</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

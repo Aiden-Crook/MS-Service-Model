@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Went_Stale__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True if committed more than 15 minutes after creation.</description>
+    <label>Went Stale</label>
+    <type>Checkbox</type>
+</CustomField>

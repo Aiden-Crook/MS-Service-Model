@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sufficient_Balance</fullName>
+    <active>true</active>
+    <description>Cannot sell more than the available allocation balance.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Allocation_Account__r.Available_Balance_ML__c)), Quantity_ML__c &gt; Allocation_Account__r.Available_Balance_ML__c)</errorConditionFormula>
+    <errorMessage>Insufficient allocation balance</errorMessage>
+</ValidationRule>

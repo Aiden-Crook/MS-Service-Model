@@ -1,0 +1,53 @@
+/* ---- Hero banner ---- */
+.mil-hero {
+    background: linear-gradient(135deg, #003354 0%, #004d7a 40%, #0065a4 100%);
+    border-bottom: 4px solid #00a94f;
+    padding: 3rem 2rem 3.5rem;
+}
+
+.mil-hero__content {
+    max-width: 760px;
+}
+
+.mil-hero__title {
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 0.875rem;
+    line-height: 1.2;
+}
+
+.mil-hero__subtitle {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 1.05rem;
+    margin: 0 0 1.75rem;
+    line-height: 1.65;
+}
+
+/* ---- Button group — spaced, not clumped ---- */
+.mil-action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+
+    /* Make brand buttons green so they stand out on blue hero */
+    --sds-c-button-brand-color-background:       #00a94f;
+    --sds-c-button-brand-color-background-hover: #007d3a;
+    --sds-c-button-brand-color-border:            #00a94f;
+    --sds-c-button-brand-color-border-hover:      #007d3a;
+    --sds-c-button-brand-color-text:              #ffffff;
+
+    /* Neutral buttons — white outline on blue bg */
+    --sds-c-button-neutral-color-background:       transparent;
+    --sds-c-button-neutral-color-background-hover: rgba(255, 255, 255, 0.15);
+    --sds-c-button-neutral-color-border:            rgba(255, 255, 255, 0.65);
+    --sds-c-button-neutral-color-border-hover:      #ffffff;
+    --sds-c-button-neutral-color-text:              #ffffff;
+    --sds-c-button-neutral-color-text-hover:        #ffffff;
+}
+
+/* ---- Market cards section ---- */
+.mil-market-section {
+    padding: 1.5rem;
+}

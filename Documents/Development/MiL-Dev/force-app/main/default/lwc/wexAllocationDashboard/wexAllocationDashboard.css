@@ -1,0 +1,30 @@
+:host {
+    --sds-c-card-heading-color-text: #0065a4;
+    --sds-c-card-color-border: #cde4f5;
+}
+
+.slds-box {
+    border-top: 3px solid #0065a4;
+    border-radius: 6px;
+}
+
+.slds-text-heading_medium {
+    color: #0065a4;
+    font-weight: 700;
+}
+
+.available-box {
+    border-top-color: #00a94f;
+}
+
+.available-box .slds-text-heading_medium {
+    color: #00a94f;
+}
+
+.escrow-box {
+    border-top-color: #f58426;
+}
+
+.escrow-box .slds-text-heading_medium {
+    color: #f58426;
+}

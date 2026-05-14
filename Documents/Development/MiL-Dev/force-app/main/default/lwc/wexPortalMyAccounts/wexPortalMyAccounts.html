@@ -1,0 +1,82 @@
+<template>
+    <div class="slds-p-around_medium">
+        <h1 class="slds-text-heading_large slds-m-bottom_medium">My Allocation Accounts</h1>
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading accounts" size="medium"></lightning-spinner>
+        </template>
+
+        <template if:true={hasError}>
+            <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                <span class="slds-assistive-text">Error</span>
+                <p>{errorMessage}</p>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={hasAccounts}>
+                <div class="slds-card">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Account Name">Account Name</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Account Code">Account Code</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Available Balance (ML)">Available Balance (ML)</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Status">Status</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Actions">Actions</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={processedAccounts} for:item="account">
+                                <tr key={account.Id}>
+                                    <td data-label="Account Name">
+                                        <div class="slds-truncate" title={account.Name}>{account.Name}</div>
+                                    </td>
+                                    <td data-label="Account Code">
+                                        <div class="slds-truncate" title={account.Allocation_Account_Code__c}>{account.Allocation_Account_Code__c}</div>
+                                    </td>
+                                    <td data-label="Available Balance (ML)">
+                                        <div class="slds-truncate" title={account.Available_Balance_ML__c}>{account.Available_Balance_ML__c}</div>
+                                    </td>
+                                    <td data-label="Status">
+                                        <div class="slds-truncate" title={account.statusDisplay}>{account.statusDisplay}</div>
+                                    </td>
+                                    <td data-label="Actions">
+                                        <lightning-button
+                                            label="View"
+                                            variant="base"
+                                            data-id={account.Id}
+                                            onclick={handleViewAccount}
+                                        ></lightning-button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+
+            <template if:false={hasAccounts}>
+                <template if:false={hasError}>
+                    <div class="slds-illustration slds-illustration_small slds-p-around_large">
+                        <div class="slds-illustration__actions">
+                            <p class="slds-text-body_regular slds-text-color_weak">
+                                No allocation accounts found. Please contact your administrator.
+                            </p>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </template>
+    </div>
+</template>

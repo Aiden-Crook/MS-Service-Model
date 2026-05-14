@@ -1,0 +1,187 @@
+<template>
+    <lightning-card title="My Orders" icon-name="utility:list">
+        <div class="slds-p-around_small">
+            <lightning-tabset>
+                <lightning-tab label="Buy Bids">
+                    <template if:true={isLoading}>
+                        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                    </template>
+                    <template if:false={isLoading}>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Water Type</th>
+                                    <th>Bid Price ($/ML)</th>
+                                    <th>Qty (ML)</th>
+                                    <th>Remaining</th>
+                                    <th>Status</th>
+                                    <th>Listed</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={buyOrders} for:item="order">
+                                    <tr key={order.Id}>
+                                        <td><a href={order.Id}>{order.Name}</a></td>
+                                        <td>{order.Water_Type__c}</td>
+                                        <td>{order.Price_per_ML__c}</td>
+                                        <td>{order.Quantity_ML__c}</td>
+                                        <td>{order.Remaining_Quantity_ML__c}</td>
+                                        <td>{order.Status__c}</td>
+                                        <td>{order.Listed_Date__c}</td>
+                                        <td class="action-cell">
+                                            <template if:true={order.isOpen}>
+                                                <lightning-button-icon
+                                                    icon-name="utility:edit"
+                                                    alternative-text="Edit"
+                                                    size="x-small"
+                                                    variant="border"
+                                                    class="slds-m-right_xx-small"
+                                                    data-id={order.Id}
+                                                    data-type="buy"
+                                                    data-price={order.Price_per_ML__c}
+                                                    data-quantity={order.Quantity_ML__c}
+                                                    onclick={handleEditOpen}>
+                                                </lightning-button-icon>
+                                                <lightning-button-icon
+                                                    icon-name="utility:close"
+                                                    alternative-text="Cancel"
+                                                    size="x-small"
+                                                    variant="error"
+                                                    data-id={order.Id}
+                                                    data-type="buy"
+                                                    onclick={handleCancel}>
+                                                </lightning-button-icon>
+                                            </template>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template if:false={hasBuyOrders}>
+                                    <tr><td colspan="8" class="slds-text-align_center slds-text-color_weak">No buy bids</td></tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </template>
+                </lightning-tab>
+                <lightning-tab label="Sell Offers">
+                    <template if:true={isLoading}>
+                        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                    </template>
+                    <template if:false={isLoading}>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Water Type</th>
+                                    <th>Ask Price ($/ML)</th>
+                                    <th>Qty (ML)</th>
+                                    <th>Remaining</th>
+                                    <th>Status</th>
+                                    <th>Listed</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={sellOrders} for:item="order">
+                                    <tr key={order.Id}>
+                                        <td><a href={order.Id}>{order.Name}</a></td>
+                                        <td>{order.Water_Type__c}</td>
+                                        <td>{order.Price_per_ML__c}</td>
+                                        <td>{order.Quantity_ML__c}</td>
+                                        <td>{order.Remaining_Quantity_ML__c}</td>
+                                        <td>{order.Status__c}</td>
+                                        <td>{order.Listed_Date__c}</td>
+                                        <td class="action-cell">
+                                            <template if:true={order.isOpen}>
+                                                <lightning-button-icon
+                                                    icon-name="utility:edit"
+                                                    alternative-text="Edit Price"
+                                                    size="x-small"
+                                                    variant="border"
+                                                    class="slds-m-right_xx-small"
+                                                    data-id={order.Id}
+                                                    data-type="sell"
+                                                    data-price={order.Price_per_ML__c}
+                                                    onclick={handleEditOpen}>
+                                                </lightning-button-icon>
+                                                <lightning-button-icon
+                                                    icon-name="utility:close"
+                                                    alternative-text="Cancel"
+                                                    size="x-small"
+                                                    variant="error"
+                                                    data-id={order.Id}
+                                                    data-type="sell"
+                                                    onclick={handleCancel}>
+                                                </lightning-button-icon>
+                                            </template>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template if:false={hasSellOrders}>
+                                    <tr><td colspan="8" class="slds-text-align_center slds-text-color_weak">No sell offers</td></tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </template>
+                </lightning-tab>
+            </lightning-tabset>
+        </div>
+    </lightning-card>
+
+    <!-- Edit Modal -->
+    <template if:true={isEditModalOpen}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open" aria-modal="true">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title">{editModalTitle}</h2>
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleEditCancel}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <template if:true={editError}>
+                        <div class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_small" role="alert">
+                            <span>{editError}</span>
+                        </div>
+                    </template>
+                    <lightning-input
+                        type="number"
+                        label="New Price ($/ML)"
+                        value={editPrice}
+                        onchange={handleEditPriceChange}
+                        min="0.01"
+                        step="0.01"
+                        required>
+                    </lightning-input>
+                    <template if:true={isEditBuy}>
+                        <lightning-input
+                            type="number"
+                            label="New Quantity (ML)"
+                            value={editQuantity}
+                            onchange={handleEditQuantityChange}
+                            min="0.1"
+                            max="1000"
+                            step="0.1"
+                            required
+                            class="slds-m-top_small">
+                        </lightning-input>
+                        <p class="slds-text-color_weak slds-m-top_xx-small slds-text-body_small">
+                            Note: Editing a buy bid will withdraw the current bid and create a new one.
+                        </p>
+                    </template>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleEditCancel} class="slds-m-right_small"></lightning-button>
+                    <lightning-button
+                        label="Save Changes"
+                        variant="brand"
+                        onclick={handleEditSave}
+                        disabled={isEditSaving}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

@@ -1,0 +1,78 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "Place Order",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"5fd14de0-3223-4c35-a529-a736c7e9b779\", \"columns\": [{\"UUID\": \"64c9a5d1-a740-4390-a1d4-a258cbe3ea15\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": []}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:wexPortalPlaceOrder",
+                      "id": "dc85b2d3-7e4d-4be6-8774-b0c8053d2b63",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "64c9a5d1-a740-4390-a1d4-a258cbe3ea15",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "5fd14de0-3223-4c35-a529-a736c7e9b779",
+              "type": "component"
+            }
+          ],
+          "id": "729f9ffe-3052-44a4-80f7-c9607e1d0ec6",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "pageTitle": "Place Order",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "b4ca9a42-71cd-4a38-83dd-9aada3698041",
+              "type": "component"
+            }
+          ],
+          "id": "f767079b-08d0-41c9-ad29-233e8e2aaf22",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "3e0f14a1-f19f-4d13-af9c-26be8da1c7dc",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "Inner",
+    "viewType": "custom-place-order"
+  },
+  "urlName": "place-order"
+}

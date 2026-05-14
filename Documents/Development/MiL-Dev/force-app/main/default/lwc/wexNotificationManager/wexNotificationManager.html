@@ -1,0 +1,91 @@
+<template>
+    <lightning-card title="Price Alert Notifications" icon-name="utility:notification">
+        <div class="slds-p-around_small">
+
+            <div class="create-alert-panel slds-m-bottom_medium">
+                <h3 class="slds-text-heading_small slds-m-bottom_small">Create New Alert</h3>
+                <div class="slds-grid slds-gutters slds-wrap">
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3">
+                        <lightning-combobox label="Water Type" value={newWaterType} options={waterTypeOptions}
+                            onchange={handleNewWaterTypeChange} required>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3">
+                        <lightning-combobox label="Direction" value={newDirection} options={directionOptions}
+                            onchange={handleNewDirectionChange} required>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3">
+                        <lightning-input type="number" label="Target Price ($/ML)" value={newTargetPrice}
+                            onchange={handleNewTargetPriceChange} min="0.01" step="0.01" required>
+                        </lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3">
+                        <lightning-combobox label="Delivery Method" value={newDeliveryMethod} options={deliveryMethodOptions}
+                            onchange={handleNewDeliveryMethodChange} required>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3">
+                        <lightning-input label="Contact (email address)" value={newContactInfo}
+                            onchange={handleNewContactInfoChange}>
+                        </lightning-input>
+                    </div>
+                </div>
+                <template if:true={createError}>
+                    <div class="slds-notify slds-notify_alert slds-theme_error slds-m-top_small" role="alert">
+                        <span>{createError}</span>
+                    </div>
+                </template>
+                <lightning-button label="Create Alert" variant="brand" onclick={handleCreateAlert}
+                    disabled={isCreating} class="slds-m-top_small">
+                </lightning-button>
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template if:false={isLoading}>
+                <template if:true={hasNotifications}>
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">Active Alerts</h3>
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                        <thead>
+                            <tr>
+                                <th>Water Type</th>
+                                <th>Direction</th>
+                                <th>Target ($/ML)</th>
+                                <th>Delivery</th>
+                                <th>Active</th>
+                                <th>Last Triggered</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={notifications} for:item="n">
+                                <tr key={n.Id}>
+                                    <td>{n.Water_Type__c}</td>
+                                    <td>{n.Direction__c}</td>
+                                    <td>${n.Target_Price__c}/ML</td>
+                                    <td>{n.Delivery_Method__c}</td>
+                                    <td>
+                                        <lightning-input type="toggle" checked={n.Is_Active__c}
+                                            data-id={n.Id} onchange={handleToggle}>
+                                        </lightning-input>
+                                    </td>
+                                    <td>{n.Last_Triggered__c}</td>
+                                    <td>
+                                        <lightning-button-icon icon-name="utility:delete" alternative-text="Delete"
+                                            size="x-small" variant="error" data-id={n.Id} onclick={handleDelete}>
+                                        </lightning-button-icon>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </template>
+                <template if:false={hasNotifications}>
+                    <p class="slds-text-align_center slds-text-color_weak slds-p-around_medium">No active price alerts. Create one above.</p>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

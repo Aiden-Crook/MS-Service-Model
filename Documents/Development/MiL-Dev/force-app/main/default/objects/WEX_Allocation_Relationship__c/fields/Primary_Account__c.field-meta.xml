@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Account__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Account granting the authority.</description>
+    <label>Primary Account</label>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>Granted Authorisations</relationshipLabel>
+    <relationshipName>Granted_Authorisations</relationshipName>
+    <required>true</required>
+    <type>Lookup</type>
+</CustomField>

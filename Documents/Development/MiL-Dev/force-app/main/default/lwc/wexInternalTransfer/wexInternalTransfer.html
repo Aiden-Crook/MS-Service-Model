@@ -1,0 +1,94 @@
+<template>
+    <lightning-card title="Internal Transfer" icon-name="utility:routing_offline">
+        <div class="slds-p-around_medium">
+
+            <div class="slds-box transfer-info slds-m-bottom_medium">
+                <div class="slds-media slds-media_center">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <p class="slds-text-body_regular">
+                            Transfer water allocation between your accounts without using the exchange.
+                            Transfers are submitted to the Department of Primary Industries Water (DPI Water) for processing.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading accounts" size="small"></lightning-spinner>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:true={loadError}>
+                    <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                        <span>{loadError}</span>
+                    </div>
+                </template>
+
+                <template if:false={loadError}>
+                    <lightning-combobox
+                        label="From Account"
+                        value={fromAccountId}
+                        options={accountOptions}
+                        onchange={handleFromChange}
+                        class="slds-m-bottom_small"
+                        required>
+                    </lightning-combobox>
+                    <lightning-combobox
+                        label="To Account"
+                        value={toAccountId}
+                        options={toAccountOptions}
+                        onchange={handleToChange}
+                        class="slds-m-bottom_small"
+                        required>
+                    </lightning-combobox>
+                    <lightning-combobox
+                        label="Water Type"
+                        value={waterType}
+                        options={waterTypeOptions}
+                        onchange={handleWaterTypeChange}
+                        class="slds-m-bottom_small"
+                        required>
+                    </lightning-combobox>
+                    <lightning-input
+                        type="number"
+                        label="Quantity (ML)"
+                        value={quantity}
+                        onchange={handleQuantityChange}
+                        min="0.1"
+                        step="0.1"
+                        class="slds-m-bottom_medium"
+                        required>
+                    </lightning-input>
+
+                    <template if:true={transferError}>
+                        <div class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_small" role="alert">
+                            <span>{transferError}</span>
+                        </div>
+                    </template>
+                    <template if:true={successMessage}>
+                        <div class="success-panel slds-m-bottom_small">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="utility:success" size="small" variant="success"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <p class="slds-text-body_regular">{successMessage}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <lightning-button
+                        label="Submit Transfer"
+                        variant="brand"
+                        onclick={handleSubmit}
+                        disabled={isSubmitDisabled}>
+                    </lightning-button>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Amalgamation</fullName>
+    <active>true</active>
+    <businessProcess>Amalgamation</businessProcess>
+    <label>Amalgamation</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Amalgamation</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

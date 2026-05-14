@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Authorized_to_Trade__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Can this person execute trades on behalf of the account?</description>
+    <label>Authorized to Trade</label>
+    <type>Checkbox</type>
+</CustomField>

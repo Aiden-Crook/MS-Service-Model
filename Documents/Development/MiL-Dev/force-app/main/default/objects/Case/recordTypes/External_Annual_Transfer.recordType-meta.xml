@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>External_Annual_Transfer</fullName>
+    <active>true</active>
+    <businessProcess>External Annual Transfer</businessProcess>
+    <label>External Annual Transfer</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>External Transfer out of MIL</fullName><default>false</default></values>
+        <values><fullName>External Transfer into MIL</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

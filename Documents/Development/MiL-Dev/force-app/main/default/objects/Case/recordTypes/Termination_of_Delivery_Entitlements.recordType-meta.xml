@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Termination_of_Delivery_Entitlements</fullName>
+    <active>true</active>
+    <businessProcess>Termination of Delivery Entitlements</businessProcess>
+    <label>Termination of Delivery Entitlements</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Termination of Delivery Entitlements</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

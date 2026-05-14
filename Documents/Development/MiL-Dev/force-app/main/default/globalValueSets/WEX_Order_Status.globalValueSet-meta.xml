@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Listed</fullName>
+        <default>true</default>
+        <label>Listed</label>
+    </customValue>
+    <customValue>
+        <fullName>Active</fullName>
+        <default>false</default>
+        <label>Active</label>
+    </customValue>
+    <customValue>
+        <fullName>Part_Filled</fullName>
+        <default>false</default>
+        <label>Part Filled</label>
+    </customValue>
+    <customValue>
+        <fullName>Filled</fullName>
+        <default>false</default>
+        <label>Filled</label>
+    </customValue>
+    <customValue>
+        <fullName>Cancelled</fullName>
+        <default>false</default>
+        <label>Cancelled</label>
+    </customValue>
+    <customValue>
+        <fullName>Part_Filled_Cancelled</fullName>
+        <default>false</default>
+        <label>Part Filled — Cancelled</label>
+    </customValue>
+    <customValue>
+        <fullName>Expired</fullName>
+        <default>false</default>
+        <label>Expired</label>
+    </customValue>
+    <masterLabel>WEX Order Status</masterLabel>
+</GlobalValueSet>

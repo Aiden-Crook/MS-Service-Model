@@ -1,0 +1,38 @@
+<template>
+    <div class="mil-portal-home">
+
+        <div class="mil-hero">
+            <div class="mil-hero__content">
+                <template if:true={isAuthenticated}>
+                    <h1 class="mil-hero__title">Welcome to Murray Irrigation<br/>Water Exchange</h1>
+                    <p class="mil-hero__subtitle">Manage your water allocation accounts, place buy and sell orders, and track your transaction history.</p>
+                    <div class="mil-action-group">
+                        <lightning-button label="My Accounts"  variant="brand"   onclick={navigateToMyAccounts}></lightning-button>
+                        <lightning-button label="Place an Order" variant="brand" onclick={navigateToPlaceOrder}></lightning-button>
+                        <lightning-button label="My Orders"    variant="neutral" onclick={navigateToMyOrders}></lightning-button>
+                        <lightning-button label="Market"       variant="neutral" onclick={navigateToMarket}></lightning-button>
+                    </div>
+                </template>
+                <template if:false={isAuthenticated}>
+                    <h1 class="mil-hero__title">Murray Irrigation Water Exchange</h1>
+                    <p class="mil-hero__subtitle">View live market prices below. Log in to manage your allocation accounts and place orders.</p>
+                    <div class="mil-action-group">
+                        <lightning-button label="Log In" variant="brand" onclick={navigateToLogin}></lightning-button>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div class="mil-market-section">
+            <div class="slds-grid slds-gutters slds-wrap">
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_medium">
+                    <c-wex-market-ticker></c-wex-market-ticker>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_medium">
+                    <c-wex-public-market-view></c-wex-public-market-view>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</template>

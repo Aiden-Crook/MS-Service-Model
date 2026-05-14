@@ -1,0 +1,22 @@
+:host {
+    --sds-c-card-heading-color-text: #0065a4;
+    --sds-c-card-color-border: #cde4f5;
+}
+
+.slds-table thead th {
+    background-color: #0065a4;
+    color: #ffffff;
+}
+
+a {
+    color: #0065a4;
+}
+
+a:hover {
+    color: #004d7a;
+}
+
+.action-cell {
+    white-space: nowrap;
+    width: 80px;
+}

@@ -1,0 +1,51 @@
+<template>
+    <div class="slds-p-around_medium">
+        <div class="slds-m-bottom_medium">
+            <lightning-button label="Back to My Accounts" icon-name="utility:back" onclick={handleBack} variant="base"></lightning-button>
+        </div>
+
+        <template if:true={recordId}>
+            <div class="slds-tabs_default">
+                <ul class="slds-tabs_default__nav" role="tablist">
+                    <li class={overviewTabClass} title="Overview" role="presentation">
+                        <a class="slds-tabs_default__link" role="tab" onclick={handleOverviewTab}>Overview</a>
+                    </li>
+                    <li class={ordersTabClass} title="Orders" role="presentation">
+                        <a class="slds-tabs_default__link" role="tab" onclick={handleOrdersTab}>Orders</a>
+                    </li>
+                    <li class={transactionsTabClass} title="Transactions" role="presentation">
+                        <a class="slds-tabs_default__link" role="tab" onclick={handleTransactionsTab}>Transactions</a>
+                    </li>
+                    <li class={transfersTabClass} title="Transfers" role="presentation">
+                        <a class="slds-tabs_default__link" role="tab" onclick={handleTransfersTab}>Transfers</a>
+                    </li>
+                    <li class={notificationsTabClass} title="Notifications" role="presentation">
+                        <a class="slds-tabs_default__link" role="tab" onclick={handleNotificationsTab}>Notifications</a>
+                    </li>
+                </ul>
+
+                <div class={overviewPanelClass} role="tabpanel">
+                    <c-wex-allocation-dashboard record-id={recordId}></c-wex-allocation-dashboard>
+                </div>
+                <div class={ordersPanelClass} role="tabpanel">
+                    <c-wex-my-orders record-id={recordId}></c-wex-my-orders>
+                </div>
+                <div class={transactionsPanelClass} role="tabpanel">
+                    <c-wex-transaction-history record-id={recordId}></c-wex-transaction-history>
+                </div>
+                <div class={transfersPanelClass} role="tabpanel">
+                    <c-wex-internal-transfer></c-wex-internal-transfer>
+                </div>
+                <div class={notificationsPanelClass} role="tabpanel">
+                    <c-wex-notification-manager record-id={recordId}></c-wex-notification-manager>
+                </div>
+            </div>
+        </template>
+
+        <template if:false={recordId}>
+            <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                <p>No allocation account selected. Please go back and select an account.</p>
+            </div>
+        </template>
+    </div>
+</template>

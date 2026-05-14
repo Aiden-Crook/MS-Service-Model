@@ -1,0 +1,31 @@
+:host {
+    --sds-c-card-heading-color-text: #0065a4;
+    --sds-c-card-color-border: #cde4f5;
+}
+
+.escrow-notice {
+    background: #fff8e1;
+    border-left: 4px solid #f58426;
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+}
+
+.buy-notice {
+    background: #e6f3fa;
+    border-left: 4px solid #0065a4;
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+}
+
+.success-panel {
+    background: #e6f9ee;
+    border: 1px solid #00a94f;
+    border-radius: 6px;
+    padding: 0.875rem 1rem;
+}
+
+.payment-due {
+    color: #004d7a;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}

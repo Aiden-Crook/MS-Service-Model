@@ -1,0 +1,9 @@
+h1.slds-text-heading_large {
+    color: #0065a4;
+    font-weight: 700;
+}
+
+.slds-table thead th {
+    background-color: #0065a4;
+    color: #ffffff;
+}

@@ -1,0 +1,13 @@
+{
+  "orgName": "WEX Test Org",
+  "edition": "Enterprise",
+  "features": ["EnableSetPasswordInApi", "CustomerCommunity"],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "mobileSettings": {
+      "enableS1EncryptedStoragePref2": false
+    }
+  }
+}

@@ -1,0 +1,53 @@
+<template>
+    <lightning-card title="Water Exchange Market" icon-name="utility:chart">
+        <div class="slds-p-around_medium">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+            <template if:false={isLoading}>
+                <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                    <div class="slds-col slds-size_1-of-2">
+                        <div class="slds-box slds-text-align_center" style="background: #e6f9ee;">
+                            <p class="slds-text-heading_large" style="color: #00a94f;">{openBuyCount}</p>
+                            <p class="slds-text-color_weak">Open Buy Orders</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <div class="slds-box slds-text-align_center" style="background: #ffebee;">
+                            <p class="slds-text-heading_large" style="color: #c62828;">{openSellCount}</p>
+                            <p class="slds-text-color_weak">Open Sell Orders</p>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="slds-text-heading_small slds-m-bottom_small">Recent Market Prices</h3>
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <thead>
+                        <tr>
+                            <th>Water Type</th>
+                            <th>Avg Price ($/ML)</th>
+                            <th>Highest Buy</th>
+                            <th>Lowest Sell</th>
+                            <th>Volume (ML)</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={prices} for:item="row">
+                            <tr key={row.Id}>
+                                <td>{row.Water_Type__c}</td>
+                                <td>{row.Weighted_Avg_Price__c}</td>
+                                <td>{row.Highest_Buy_Price__c}</td>
+                                <td>{row.Lowest_Sell_Price__c}</td>
+                                <td>{row.Total_Volume__c}</td>
+                                <td>{row.Record_Date__c}</td>
+                            </tr>
+                        </template>
+                        <template if:false={hasPrices}>
+                            <tr><td colspan="6" class="slds-text-align_center slds-text-color_weak">No market data available.</td></tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+        </div>
+    </lightning-card>
+</template>

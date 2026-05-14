@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>No_Edit_When_Suspended</fullName>
+    <active>true</active>
+    <description>Cannot modify Authority All while the account is suspended.</description>
+    <errorConditionFormula>AND(Is_Suspended__c, ISCHANGED(Authority_All__c))</errorConditionFormula>
+    <errorMessage>Cannot modify a suspended allocation account</errorMessage>
+</ValidationRule>

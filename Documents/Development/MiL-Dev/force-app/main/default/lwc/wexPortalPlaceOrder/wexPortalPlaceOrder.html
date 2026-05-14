@@ -1,0 +1,68 @@
+<template>
+    <div class="slds-p-around_medium">
+        <div class="slds-m-bottom_medium">
+            <lightning-button
+                label="Back"
+                icon-name="utility:back"
+                onclick={handleBack}
+                variant="base"
+            ></lightning-button>
+        </div>
+
+        <h1 class="slds-text-heading_large slds-m-bottom_medium">Place an Order</h1>
+
+        <template if:true={isLoadingAccounts}>
+            <lightning-spinner alternative-text="Loading accounts" size="small"></lightning-spinner>
+        </template>
+        <template if:true={needsAccountSelector}>
+            <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+                <lightning-combobox
+                    label="Select Allocation Account"
+                    options={accountOptions}
+                    onchange={handleAccountSelect}
+                    required>
+                </lightning-combobox>
+            </div>
+        </template>
+
+        <template if:false={hasAccountId}>
+            <template if:false={isLoadingAccounts}>
+                <template if:false={needsAccountSelector}>
+                    <p class="slds-text-color_weak">No allocation accounts found. Please contact your administrator.</p>
+                </template>
+            </template>
+        </template>
+
+        <template if:true={hasAccountId}>
+        <div class="slds-grid slds-gutters slds-wrap">
+            <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_medium">
+                <div class="slds-card">
+                    <div class="slds-card__header">
+                        <h2 class="slds-card__header-title">Quote Calculator</h2>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <c-wex-quote-calculator
+                            record-id={_resolvedAccountId}
+                            onquoteready={handleQuoteReady}
+                        ></c-wex-quote-calculator>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_medium">
+                <div class="slds-card">
+                    <div class="slds-card__header">
+                        <h2 class="slds-card__header-title">Order Details</h2>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <c-wex-place-order
+                            record-id={_resolvedAccountId}
+                            onordercreated={handleOrderCreated}
+                        ></c-wex-place-order>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </template>
+    </div>
+</template>
