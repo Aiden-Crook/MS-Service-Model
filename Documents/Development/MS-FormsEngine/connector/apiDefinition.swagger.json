@@ -121,7 +121,9 @@
               "type": "object",
               "properties": { "id": { "type": "string" } }
             }
-          }
+          },
+          "400": { "description": "Invalid request body" },
+          "502": { "description": "Dataverse write failed" }
         }
       }
     },
