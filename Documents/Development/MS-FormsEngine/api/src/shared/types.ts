@@ -1,0 +1,69 @@
+// Dataverse entity interfaces for all fp_* platform tables.
+// Column names use the fp_ prefix as stored in Dataverse.
+// Optional fields reflect that OData select clauses may omit columns.
+
+export interface FpFormDefinition {
+  fp_formdefinitionid?: string;
+  fp_title: string;
+  fp_schemajson: string;        // JSON string of FormDefinition
+  fp_status: 1 | 2 | 3;        // 1=draft, 2=active, 3=archived
+  fp_ownerid?: string;
+  createdon?: string;
+  modifiedon?: string;
+}
+
+export interface FpFormVersion {
+  fp_formversionid?: string;
+  fp_formdefinitionid: string;  // FK
+  fp_versionnumber: number;
+  fp_schemajson: string;
+  fp_publishedat?: string;
+}
+
+export interface FpFormDraft {
+  fp_formdraftid?: string;
+  fp_formdefinitionid: string;  // FK
+  fp_assignedto: string;        // AAD user OID
+  fp_currentpageindex: number;
+  fp_valuesjson: string;        // JSON blob of FormValues
+  fp_lastsavedat?: string;
+  fp_expiresat?: string;
+  fp_status: 1 | 2 | 3;        // 1=active, 2=abandoned, 3=promoted
+}
+
+export interface FpFormSubmission {
+  fp_formsubmissionid?: string;
+  fp_formversionid: string;     // FK — pins schema at submit time
+  fp_submittedby?: string;      // AAD user OID (null for anonymous)
+  fp_submittedat?: string;
+  fp_valuesjson: string;
+  fp_status: 1 | 2 | 3 | 4;   // 1=received, 2=processing, 3=complete, 4=rejected
+}
+
+export interface FpWorkflowInstance {
+  fp_workflowinstanceid?: string;
+  fp_workflowtemplateid: string;
+  fp_triggerid?: string;
+  fp_contextjson: string;       // variable bag JSON
+  fp_status: 1 | 2 | 3 | 4;   // 1=running, 2=suspended, 3=complete, 4=failed
+  fp_startedat?: string;
+  fp_endedat?: string;
+}
+
+export interface FpTenantConfig {
+  fp_tenantconfigid?: string;
+  fp_tenantid: string;          // AAD tenant GUID
+  fp_enginebaseurl: string;
+  fp_licensetier: 1 | 2 | 3;   // 1=trial, 2=standard, 3=enterprise
+  fp_featureflagsjson?: string;
+}
+
+// Service Bus message payload sent when a form is submitted.
+export interface WorkflowTriggerMessage {
+  tenantId: string;
+  formDefinitionId: string;
+  formSubmissionId: string;
+  submittedBy: string | null;
+  submittedAt: string;
+  valuesJson: string;
+}
