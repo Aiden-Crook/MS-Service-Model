@@ -34,7 +34,7 @@ export interface FpFormDraft {
 export interface FpFormSubmission {
   fp_formsubmissionid?: string;
   fp_formversionid: string;     // FK — pins schema at submit time
-  fp_submittedby?: string;      // AAD user OID (null for anonymous)
+  fp_submittedby?: string | null; // AAD user OID (null for anonymous)
   fp_submittedat?: string;
   fp_valuesjson: string;
   fp_status: 1 | 2 | 3 | 4;   // 1=received, 2=processing, 3=complete, 4=rejected
