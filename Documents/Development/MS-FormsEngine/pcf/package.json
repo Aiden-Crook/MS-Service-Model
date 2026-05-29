@@ -1,0 +1,25 @@
+{
+  "name": "forms-platform-pcf",
+  "version": "1.0.0",
+  "description": "PCF control wrapping the Forms Platform React renderer",
+  "scripts": {
+    "build": "pcf-scripts build",
+    "clean": "pcf-scripts clean",
+    "rebuild": "pcf-scripts rebuild",
+    "start": "pcf-scripts start watch"
+  },
+  "dependencies": {
+    "@fluentui/react-components": "^9.54.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.53.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.5",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "pcf-scripts": "^1",
+    "pcf-start": "^1",
+    "typescript": "^5.6.2"
+  }
+}
