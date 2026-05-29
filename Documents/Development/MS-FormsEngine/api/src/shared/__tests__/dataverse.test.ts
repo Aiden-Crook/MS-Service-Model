@@ -54,8 +54,16 @@ describe("upsertRecord", () => {
     await upsertRecord("fp_formdrafts", "draft-id", { fp_currentpageindex: 2 });
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining("fp_formdrafts(draft-id)"),
-      expect.objectContaining({ method: "PATCH" })
+      expect.objectContaining({
+        method: "PATCH",
+        headers: expect.objectContaining({ "If-Match": "*" }),
+      })
     );
+  });
+
+  it("resolves with undefined on 204", async () => {
+    mockFetch.mockResolvedValueOnce({ ok: true, status: 204 });
+    await expect(upsertRecord("fp_formdrafts", "id", { fp_test: true })).resolves.toBeUndefined();
   });
 
   it("throws on non-ok response", async () => {
