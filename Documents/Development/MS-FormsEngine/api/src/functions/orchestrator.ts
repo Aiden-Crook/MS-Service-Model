@@ -17,7 +17,7 @@ export interface OrchestratorInput {
   graph: WorkflowGraph;
 }
 
-export function* workflowOrchestrator(context: df.OrchestrationContext): Generator {
+export function* workflowOrchestrator(context: df.OrchestrationContext): Generator<df.Task> {
   const { message, graph } = context.df.getInput<OrchestratorInput>();
 
   const workflowContext: Record<string, unknown> = {
