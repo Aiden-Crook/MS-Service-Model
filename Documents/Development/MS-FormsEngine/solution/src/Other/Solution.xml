@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.24.10355"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  statecode="0">
+  <SolutionManifest>
+    <UniqueName>FormsPlatform</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Forms Platform" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Forms Platform — orchestration engine and admin tools." languagecode="1033" />
+    </Descriptions>
+    <Version>2.0.0.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>FormsPlatformPublisher</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Forms Platform Publisher" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress />
+      <SupportingWebsiteUrl />
+      <CustomizationPrefix>fp</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>10000</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City /><Country /><Line1 /><Line2 />
+          <PostalCode /><StateOrProvince /><Telephone1 />
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="80" schemaName="fp_formdefinition" behavior="0" />
+      <RootComponent type="80" schemaName="fp_formsubmission" behavior="0" />
+      <RootComponent type="80" schemaName="fp_formdraft" behavior="0" />
+      <RootComponent type="80" schemaName="fp_workflowtemplate" behavior="0" />
+      <RootComponent type="80" schemaName="fp_workflowinstance" behavior="0" />
+      <RootComponent type="80" schemaName="fp_nodeexecution" behavior="0" />
+      <RootComponent type="80" schemaName="fp_tenantconfig" behavior="0" />
+      <RootComponent type="80" schemaName="fp_auditlog" behavior="0" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

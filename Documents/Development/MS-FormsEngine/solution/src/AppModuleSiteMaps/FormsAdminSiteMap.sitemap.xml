@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SiteMap>
+  <Area Id="FormsAdminArea" Title="Forms Platform" ShowGroups="true">
+    <Group Id="fg_forms" Title="Forms">
+      <SubArea Id="fp_formdefinition_sa" Entity="fp_formdefinition" Title="Form Definitions" />
+      <SubArea Id="fp_formsubmission_sa" Entity="fp_formsubmission" Title="Submissions" />
+      <SubArea Id="fp_formdraft_sa" Entity="fp_formdraft" Title="Drafts" />
+    </Group>
+    <Group Id="fg_workflow" Title="Workflow">
+      <SubArea Id="fp_workflowtemplate_sa" Entity="fp_workflowtemplate" Title="Templates" />
+      <SubArea Id="fp_workflowinstance_sa" Entity="fp_workflowinstance" Title="Runs" />
+      <SubArea Id="fp_nodeexecution_sa" Entity="fp_nodeexecution" Title="Node Executions" />
+    </Group>
+    <Group Id="fg_admin" Title="Admin">
+      <SubArea Id="fp_tenantconfig_sa" Entity="fp_tenantconfig" Title="Tenant Config" />
+      <SubArea Id="fp_auditlog_sa" Entity="fp_auditlog" Title="Audit Log" />
+    </Group>
+  </Area>
+</SiteMap>
