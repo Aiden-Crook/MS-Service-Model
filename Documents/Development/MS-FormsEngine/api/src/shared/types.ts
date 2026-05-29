@@ -67,3 +67,50 @@ export interface WorkflowTriggerMessage {
   submittedAt: string;
   valuesJson: string;
 }
+
+// Workflow node graph — stored as fp_workflowtemplate.fp_graphjson in Dataverse,
+// or read from api/workflowTemplates/<id>.json in local dev.
+
+export interface WorkflowGraph {
+  startNodeId: string;
+  nodes: Record<string, WorkflowNode>;
+}
+
+export type WorkflowNode =
+  | SendEmailNode
+  | SendTeamsMessageNode
+  | ConditionNode
+  | DelayNode;
+
+interface BaseNode {
+  id: string;
+  type: "sendEmail" | "sendTeamsMessage" | "condition" | "delay";
+  next?: string;
+}
+
+export interface SendEmailNode extends BaseNode {
+  type: "sendEmail";
+  config: { to: string; subject: string; body: string };
+}
+
+export interface SendTeamsMessageNode extends BaseNode {
+  type: "sendTeamsMessage";
+  config: { teamId: string; channelId: string; message: string };
+}
+
+export interface ConditionNode extends BaseNode {
+  type: "condition";
+  config: { expression: string };
+  branches: { true: string; false: string };
+}
+
+export interface DelayNode extends BaseNode {
+  type: "delay";
+  config: { durationSeconds: number };
+}
+
+export interface WorkflowTemplate {
+  id: string;
+  name: string;
+  graph: WorkflowGraph;
+}
