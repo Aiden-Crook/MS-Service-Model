@@ -1,0 +1,156 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Forms Platform",
+    "description": "Form submission, retrieval, and draft management for the Forms Platform.",
+    "version": "1.0.0"
+  },
+  "host": "YOUR_FUNCTIONS_APP.azurewebsites.net",
+  "basePath": "/api",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "oauth2_auth": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/common/oauth2/token",
+      "scopes": {
+        "https://YOUR_FUNCTIONS_APP.azurewebsites.net/user_impersonation": "Access Forms Platform API"
+      }
+    }
+  },
+  "security": [{ "oauth2_auth": ["https://YOUR_FUNCTIONS_APP.azurewebsites.net/user_impersonation"] }],
+  "paths": {
+    "/forms/{id}": {
+      "get": {
+        "summary": "Get form definition",
+        "operationId": "GetFormDefinition",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "type": "string" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Form definition",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "pages": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          },
+          "404": { "description": "Form not found" }
+        }
+      }
+    },
+    "/submit/{id}": {
+      "post": {
+        "summary": "Submit form",
+        "operationId": "SubmitForm",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "type": "string" },
+          {
+            "name": "body", "in": "body", "required": true,
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submission accepted",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "mock": { "type": "boolean" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" },
+          "401": { "description": "Authentication required" },
+          "502": { "description": "Dataverse write failed" }
+        }
+      }
+    },
+    "/drafts/{formId}": {
+      "get": {
+        "summary": "Get form draft",
+        "operationId": "GetFormDraft",
+        "parameters": [
+          { "name": "formId", "in": "path", "required": true, "type": "string" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Draft found",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "pageIndex": { "type": "integer" },
+                "values": { "type": "object", "additionalProperties": true },
+                "lastSavedAt": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "404": { "description": "No draft found" }
+        }
+      },
+      "post": {
+        "summary": "Save form draft",
+        "operationId": "SaveFormDraft",
+        "parameters": [
+          { "name": "formId", "in": "path", "required": true, "type": "string" },
+          {
+            "name": "body", "in": "body", "required": true,
+            "schema": {
+              "type": "object",
+              "required": ["pageIndex", "values"],
+              "properties": {
+                "pageIndex": { "type": "integer" },
+                "values": { "type": "object", "additionalProperties": true }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Draft saved",
+            "schema": {
+              "type": "object",
+              "properties": { "id": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "/lookup/{key}": {
+      "get": {
+        "summary": "Get lookup options",
+        "operationId": "GetLookupOptions",
+        "parameters": [
+          { "name": "key", "in": "path", "required": true, "type": "string" },
+          { "name": "q", "in": "query", "required": false, "type": "string" },
+          { "name": "parent", "in": "query", "required": false, "type": "string" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Options list",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": { "type": "string" },
+                  "label": { "type": "string" }
+                }
+              }
+            }
+          },
+          "404": { "description": "Unknown lookup key" }
+        }
+      }
+    }
+  }
+}
