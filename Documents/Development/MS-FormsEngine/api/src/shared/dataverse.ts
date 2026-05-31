@@ -109,3 +109,19 @@ export async function upsertRecord(
     throw new Error(`Dataverse upsert failed (HTTP ${res.status}): ${text}`);
   }
 }
+
+/** Update specific fields on an existing record by GUID. */
+export async function updateRecord(
+  entitySet: string,
+  id: string,
+  data: Record<string, unknown>
+): Promise<void> {
+  const res = await apiFetch(`${entitySet}(${id})`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Dataverse update failed (HTTP ${res.status}): ${text}`);
+  }
+}
