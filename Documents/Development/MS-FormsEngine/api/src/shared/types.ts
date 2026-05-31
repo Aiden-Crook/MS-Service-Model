@@ -58,6 +58,17 @@ export interface FpTenantConfig {
   fp_featureflagsjson?: string;
 }
 
+export interface FpApprovalRequest {
+  fp_approvalrequestid?: string;
+  fp_workflowinstanceid: string;
+  fp_formsubmissionid: string;
+  fp_requestedby?: string;
+  fp_requestedat?: string;
+  fp_outcome?: "approved" | "rejected" | "timedOut";
+  fp_comment?: string;
+  fp_status: 1 | 2 | 3;           // 1=pending, 2=completed, 3=expired
+}
+
 // Service Bus message payload sent when a form is submitted.
 export interface WorkflowTriggerMessage {
   tenantId: string;
@@ -80,11 +91,12 @@ export type WorkflowNode =
   | SendEmailNode
   | SendTeamsMessageNode
   | ConditionNode
-  | DelayNode;
+  | DelayNode
+  | ApprovalNode;
 
 interface BaseNode {
   id: string;
-  type: "sendEmail" | "sendTeamsMessage" | "condition" | "delay";
+  type: "sendEmail" | "sendTeamsMessage" | "condition" | "delay" | "approval";
   next?: string;
 }
 
@@ -107,6 +119,22 @@ export interface ConditionNode extends BaseNode {
 export interface DelayNode extends BaseNode {
   type: "delay";
   config: { durationSeconds: number };
+}
+
+export interface ApprovalNode extends BaseNode {
+  type: "approval";
+  config: {
+    teamId: string;
+    channelId: string;
+    title: string;
+    description: string;
+    timeoutSeconds: number;
+  };
+  branches: {
+    approved: string;
+    rejected: string;
+    timedOut: string;
+  };
 }
 
 export interface WorkflowTemplate {
