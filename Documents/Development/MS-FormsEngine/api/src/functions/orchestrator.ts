@@ -6,11 +6,13 @@ import type {
   SendTeamsMessageNode,
   ConditionNode,
   DelayNode,
+  ApprovalNode,
   WorkflowTriggerMessage,
 } from "../shared/types";
 import type { SendEmailInput } from "./activities/sendEmail";
 import type { SendTeamsMessageInput } from "./activities/sendTeamsMessage";
 import type { ConditionInput } from "./activities/condition";
+import type { SendTeamsApprovalInput } from "./activities/sendTeamsApproval";
 
 export interface OrchestratorInput {
   message: WorkflowTriggerMessage;
@@ -62,6 +64,33 @@ export function* workflowOrchestrator(context: df.OrchestrationContext): Generat
       );
       yield context.df.createTimer(fireAt);
       nodeId = n.next;
+    } else if (node.type === "approval") {
+      const n = node as ApprovalNode;
+      const approvalInput: SendTeamsApprovalInput = {
+        instanceId: message.formSubmissionId,
+        formSubmissionId: message.formSubmissionId,
+        teamId: n.config.teamId,
+        channelId: n.config.channelId,
+        title: n.config.title,
+        description: n.config.description,
+        timeoutSeconds: n.config.timeoutSeconds,
+        context: workflowContext,
+      };
+      yield context.df.callActivity("SendTeamsApprovalActivity", approvalInput);
+
+      const responseTask = context.df.waitForExternalEvent("ApprovalResponse");
+      const deadline = new Date(
+        context.df.currentUtcDateTime.getTime() + n.config.timeoutSeconds * 1000
+      );
+      const timerTask = context.df.createTimer(deadline);
+      yield context.df.Task.any([responseTask, timerTask]);
+
+      if (timerTask.isCompleted) {
+        nodeId = n.branches.timedOut;
+      } else {
+        const response = (responseTask as unknown as { result: { outcome: "approved" | "rejected" } }).result;
+        nodeId = n.branches[response.outcome];
+      }
     } else {
       break;
     }
