@@ -1,31 +1,53 @@
 import { IInputs, IOutputs } from "./generated/ManifestTypes";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
+import { FormRenderer } from "../../src/engine/FormRenderer";
+import { setApiBaseUrl } from "../../src/api-client";
+import type { FormDefinition } from "../../src/engine/schema";
 
-// Sprint 1 renders a placeholder. Sprint 5 replaces this with the full
-// MS-FormsEngine renderer imported as a shared library.
-function FormRendererPlaceholder(props: {
+type LoadState =
+  | { status: "loading" }
+  | { status: "ready"; form: FormDefinition }
+  | { status: "error"; message: string };
+
+function FormRendererHost(props: {
   formDefinitionId: string;
-  onSubmit: (submissionId: string) => void;
+  baseUrl: string;
 }): React.ReactElement {
-  return React.createElement(
-    "div",
-    {
-      style: {
-        padding: "1.5rem",
-        fontFamily: "Segoe UI, sans-serif",
-        border: "1px solid #D9DDE5",
-        borderRadius: "4px",
-        color: "#111827",
-      },
-    },
-    React.createElement("p", null, `Form: ${props.formDefinitionId}`),
-    React.createElement(
-      "p",
-      { style: { color: "#5F6B7A", fontSize: "0.875rem" } },
-      "PCF scaffold active — Sprint 5 wires the full renderer."
-    )
-  );
+  const [state, setState] = React.useState<LoadState>({ status: "loading" });
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `${props.baseUrl}/api/forms/${encodeURIComponent(props.formDefinitionId)}`
+        );
+        if (!res.ok) throw new Error(`Failed to load form (HTTP ${res.status})`);
+        const form = (await res.json()) as FormDefinition;
+        if (!cancelled) setState({ status: "ready", form });
+      } catch (err) {
+        if (!cancelled) setState({ status: "error", message: (err as Error).message });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [props.formDefinitionId, props.baseUrl]);
+
+  if (state.status === "loading") {
+    return React.createElement(
+      "div",
+      { style: { padding: "1rem", fontFamily: "Segoe UI, sans-serif", color: "#5F6B7A" } },
+      "Loading form…"
+    );
+  }
+  if (state.status === "error") {
+    return React.createElement(
+      "div",
+      { style: { padding: "1rem", fontFamily: "Segoe UI, sans-serif", color: "#D13438" } },
+      `Error: ${state.message}`
+    );
+  }
+  return React.createElement(FormRenderer, { form: state.form });
 }
 
 export class FormRendererControl
@@ -52,16 +74,11 @@ export class FormRendererControl
 
   private renderReact(context: ComponentFramework.Context<IInputs>): void {
     const formDefinitionId = context.parameters.formDefinitionId.raw ?? "";
+    const baseUrl = (context.parameters.formEngineBaseUrl?.raw ?? "").replace(/\/$/, "");
+    setApiBaseUrl(baseUrl);
 
     ReactDOM.render(
-      React.createElement(FormRendererPlaceholder, {
-        formDefinitionId,
-        onSubmit: (id: string) => {
-          this.submissionId = id;
-          this.notifyOutputChanged();
-          context.events.OnSubmit();
-        },
-      }),
+      React.createElement(FormRendererHost, { formDefinitionId, baseUrl }),
       this.container
     );
   }
