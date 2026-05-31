@@ -229,12 +229,20 @@ describe("workflowOrchestrator — approval node", () => {
     ctx.df.waitForExternalEvent.mockReturnValue(responseTask);
     ctx.df.createTimer.mockReturnValue(timerTask);
     ctx.df.Task.any.mockReturnValue({ result: timerTask });
-    ctx.df.callActivity.mockReturnValueOnce(undefined);
+    ctx.df.callActivity.mockReturnValueOnce(undefined); // MarkApprovalExpiredActivity
+    ctx.df.callActivity.mockReturnValueOnce(undefined); // SendEmailActivity (n4)
 
     const gen = workflowOrchestrator(ctx as never);
-    gen.next();
-    gen.next(approvalOutput);
-    gen.next({ result: timerTask });
+    gen.next();                       // yield 1: SendTeamsApprovalActivity
+    gen.next(approvalOutput);         // yield 2: Task.any race
+    gen.next({ result: timerTask });  // yield 3: MarkApprovalExpiredActivity
+
+    expect(ctx.df.callActivity).toHaveBeenCalledWith(
+      "MarkApprovalExpiredActivity",
+      expect.objectContaining({ approvalRequestId: "req-2" })
+    );
+
+    gen.next(undefined);              // yield 4: SendEmailActivity (n4)
 
     expect(ctx.df.callActivity).toHaveBeenLastCalledWith(
       "SendEmailActivity",

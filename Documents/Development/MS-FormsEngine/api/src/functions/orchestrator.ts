@@ -13,6 +13,7 @@ import type { SendEmailInput } from "./activities/sendEmail";
 import type { SendTeamsMessageInput } from "./activities/sendTeamsMessage";
 import type { ConditionInput } from "./activities/condition";
 import type { SendTeamsApprovalInput } from "./activities/sendTeamsApproval";
+import type { MarkApprovalExpiredInput } from "./activities/markApprovalExpired";
 
 export interface OrchestratorInput {
   message: WorkflowTriggerMessage;
@@ -76,7 +77,10 @@ export function* workflowOrchestrator(context: df.OrchestrationContext): Generat
         timeoutSeconds: n.config.timeoutSeconds,
         context: workflowContext,
       };
-      yield context.df.callActivity("SendTeamsApprovalActivity", approvalInput);
+      const approvalResult: { approvalRequestId: string } = yield context.df.callActivity(
+        "SendTeamsApprovalActivity",
+        approvalInput
+      );
 
       const responseTask = context.df.waitForExternalEvent("ApprovalResponse");
       const deadline = new Date(
@@ -86,6 +90,10 @@ export function* workflowOrchestrator(context: df.OrchestrationContext): Generat
       yield context.df.Task.any([responseTask, timerTask]);
 
       if (timerTask.isCompleted) {
+        const expiredInput: MarkApprovalExpiredInput = {
+          approvalRequestId: approvalResult.approvalRequestId,
+        };
+        yield context.df.callActivity("MarkApprovalExpiredActivity", expiredInput);
         nodeId = n.branches.timedOut;
       } else {
         const response = (responseTask as unknown as { result: { outcome: "approved" | "rejected" } }).result;
