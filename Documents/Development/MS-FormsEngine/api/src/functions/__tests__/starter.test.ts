@@ -14,6 +14,7 @@ vi.mock("durable-functions", () => ({
 vi.mock("../../shared/dataverse", () => ({
   isConfigured: vi.fn().mockReturnValue(false),
   queryRecords: vi.fn(),
+  createRecord: vi.fn().mockResolvedValue("wf-instance-999"),
 }));
 
 vi.mock("../../shared/workflowStore", () => ({
@@ -22,6 +23,7 @@ vi.mock("../../shared/workflowStore", () => ({
 
 const { workflowStarterHandler } = await import("../starter");
 const { getWorkflowTemplate } = await import("../../shared/workflowStore");
+const { isConfigured, createRecord, queryRecords } = await import("../../shared/dataverse");
 
 const mockMessage: WorkflowTriggerMessage = {
   tenantId: "tenant-1",
@@ -69,5 +71,26 @@ describe("workflowStarterHandler", () => {
     expect(mockCtx.log).toHaveBeenCalledWith(
       expect.stringContaining("instance-123")
     );
+  });
+
+  it("creates fp_workflowinstance and passes workflowInstanceId when Dataverse configured", async () => {
+    vi.mocked(isConfigured).mockReturnValue(true);
+    vi.mocked(queryRecords).mockResolvedValue([{ fp_workflowtemplateid: "form-1" }]);
+    vi.mocked(createRecord as ReturnType<typeof vi.fn>).mockResolvedValue("wf-instance-999");
+    vi.mocked(getWorkflowTemplate).mockResolvedValue({
+      id: "form-1",
+      name: "Test Workflow",
+      graph: { startNodeId: "n1", nodes: {} },
+    });
+
+    await workflowStarterHandler(mockMessage, mockCtx);
+
+    expect(createRecord).toHaveBeenCalledWith(
+      "fp_workflowinstances",
+      expect.objectContaining({ fp_workflowtemplateid: "form-1", fp_status: 1 })
+    );
+    expect(mockStartNew).toHaveBeenCalledWith("WorkflowOrchestrator", expect.objectContaining({
+      input: expect.objectContaining({ workflowInstanceId: "wf-instance-999" }),
+    }));
   });
 });

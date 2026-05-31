@@ -14,14 +14,16 @@ import type { SendTeamsMessageInput } from "./activities/sendTeamsMessage";
 import type { ConditionInput } from "./activities/condition";
 import type { SendTeamsApprovalInput } from "./activities/sendTeamsApproval";
 import type { MarkApprovalExpiredInput } from "./activities/markApprovalExpired";
+import type { CompleteWorkflowInput } from "./activities/completeWorkflow";
 
 export interface OrchestratorInput {
   message: WorkflowTriggerMessage;
   graph: WorkflowGraph;
+  workflowInstanceId?: string;
 }
 
 export function* workflowOrchestrator(context: df.OrchestrationContext): Generator<df.Task> {
-  const { message, graph } = context.df.getInput<OrchestratorInput>();
+  const { message, graph, workflowInstanceId } = context.df.getInput<OrchestratorInput>();
 
   const workflowContext: Record<string, unknown> = {
     ...JSON.parse(message.valuesJson),
@@ -102,6 +104,11 @@ export function* workflowOrchestrator(context: df.OrchestrationContext): Generat
     } else {
       break;
     }
+  }
+
+  if (workflowInstanceId) {
+    const completeInput: CompleteWorkflowInput = { workflowInstanceId, status: 3 };
+    yield context.df.callActivity("CompleteWorkflowActivity", completeInput);
   }
 }
 

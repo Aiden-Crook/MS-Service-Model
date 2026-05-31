@@ -1,6 +1,6 @@
 import { app, InvocationContext } from "@azure/functions";
 import * as df from "durable-functions";
-import { isConfigured, queryRecords } from "../shared/dataverse";
+import { isConfigured, queryRecords, createRecord } from "../shared/dataverse";
 import { getWorkflowTemplate } from "../shared/workflowStore";
 import type { WorkflowTriggerMessage } from "../shared/types";
 import type { OrchestratorInput } from "./orchestrator";
@@ -33,7 +33,22 @@ export async function workflowStarterHandler(
     return;
   }
 
-  const input: OrchestratorInput = { message, graph: template.graph };
+  let workflowInstanceId: string | undefined;
+  if (isConfigured()) {
+    try {
+      workflowInstanceId = await createRecord("fp_workflowinstances", {
+        fp_workflowtemplateid: template.id,
+        fp_triggerid: message.formSubmissionId,
+        fp_contextjson: message.valuesJson,
+        fp_status: 1,
+        fp_startedat: new Date().toISOString(),
+      });
+    } catch (err) {
+      context.error("Failed to create fp_workflowinstance (continuing):", err);
+    }
+  }
+
+  const input: OrchestratorInput = { message, graph: template.graph, workflowInstanceId };
   const instanceId = await client.startNew("WorkflowOrchestrator", {
     instanceId: message.formSubmissionId,
     input,

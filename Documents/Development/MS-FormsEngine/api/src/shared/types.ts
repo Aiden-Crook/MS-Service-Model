@@ -69,6 +69,17 @@ export interface FpApprovalRequest {
   fp_status: 1 | 2 | 3;           // 1=pending, 2=completed, 3=expired
 }
 
+export interface FpNodeExecution {
+  fp_nodeexecutionid?: string;
+  fp_workflowinstanceid: string;
+  fp_nodeid: string;
+  fp_nodetype: string;
+  fp_status: 1 | 2 | 3;          // 1=running, 2=complete, 3=failed
+  fp_startedat?: string;
+  fp_endedat?: string;
+  fp_outputjson?: string;
+}
+
 // Service Bus message payload sent when a form is submitted.
 export interface WorkflowTriggerMessage {
   tenantId: string;
