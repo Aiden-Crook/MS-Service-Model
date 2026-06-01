@@ -1,0 +1,23 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { FluentProvider } from "@fluentui/react-components";
+import App from "./App";
+import { navyTheme } from "./shell/theme";
+import "./shell/global.css";
+import { BuilderApp } from "./builder/BuilderApp";
+
+if (window.location.pathname.startsWith("/builder")) {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <BuilderApp />
+    </StrictMode>
+  );
+} else {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <FluentProvider theme={navyTheme}>
+        <App />
+      </FluentProvider>
+    </StrictMode>
+  );
+}

@@ -1,0 +1,137 @@
+import * as React from "react";
+import {
+  makeStyles, tokens, Button, Input, FluentProvider,
+  webLightTheme, Spinner, Text, Field,
+} from "@fluentui/react-components";
+import { FieldPalette } from "./FieldPalette";
+import { BuilderCanvas } from "./BuilderCanvas";
+import { FieldPropertyPanel } from "./FieldPropertyPanel";
+import { PageManager } from "./PageManager";
+import { useBuilderStore } from "./useBuilderStore";
+import { draftToFormDefinition } from "./types";
+import { saveFormDefinition } from "../api-client";
+
+const useStyles = makeStyles({
+  shell: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100vh",
+    fontFamily: tokens.fontFamilyBase,
+  },
+  toolbar: {
+    display: "flex",
+    alignItems: "center",
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  title: {
+    fontWeight: tokens.fontWeightSemibold,
+    fontSize: tokens.fontSizeBase400,
+    flex: 1,
+  },
+  body: {
+    display: "flex",
+    flex: 1,
+    overflow: "hidden",
+  },
+  statusBar: {
+    padding: `2px ${tokens.spacingHorizontalM}`,
+    fontSize: tokens.fontSizeBase100,
+    color: tokens.colorNeutralForeground3,
+    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+});
+
+export function BuilderApp(): React.ReactElement {
+  const classes = useStyles();
+  const {
+    state, addField, removeField, reorderFields, updateField,
+    addPage, removePage, selectField, setFormTitle, setFormId,
+  } = useBuilderStore();
+
+  const [activePageId, setActivePageId] = React.useState(state.form.pages[0].id);
+  const [saving, setSaving] = React.useState(false);
+  const [saveStatus, setSaveStatus] = React.useState("");
+
+  const activePage = state.form.pages.find((p) => p.id === activePageId) ?? state.form.pages[0];
+  const selectedField = activePage.fields.find((f) => f.id === state.selectedFieldId) ?? null;
+
+  async function handleSave() {
+    setSaving(true);
+    setSaveStatus("Saving…");
+    try {
+      await saveFormDefinition(state.form.id, draftToFormDefinition(state.form));
+      setSaveStatus("Saved");
+    } catch (err) {
+      setSaveStatus(`Save failed: ${(err as Error).message}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <FluentProvider theme={webLightTheme}>
+      <div className={classes.shell}>
+        <div className={classes.toolbar}>
+          <Text className={classes.title}>Form Builder</Text>
+          <Field label="Form ID">
+            <Input
+              value={state.form.id}
+              onChange={(_, d) => setFormId(d.value)}
+              style={{ width: "180px" }}
+              placeholder="form-id"
+            />
+          </Field>
+          <Field label="Title">
+            <Input
+              value={state.form.title}
+              onChange={(_, d) => setFormTitle(d.value)}
+              style={{ width: "220px" }}
+            />
+          </Field>
+          <Button
+            appearance="primary"
+            onClick={handleSave}
+            disabled={saving}
+            icon={saving ? <Spinner size="tiny" /> : undefined}
+          >
+            Save
+          </Button>
+        </div>
+
+        <PageManager
+          pages={state.form.pages}
+          activePageId={activePage.id}
+          onSelectPage={setActivePageId}
+          onAddPage={addPage}
+          onRemovePage={(id) => {
+            removePage(id);
+            if (activePageId === id) setActivePageId(state.form.pages[0].id);
+          }}
+        />
+
+        <div className={classes.body}>
+          <FieldPalette onAddField={(type) => addField(activePage.id, type)} />
+          <BuilderCanvas
+            page={activePage}
+            selectedFieldId={state.selectedFieldId}
+            onSelectField={selectField}
+            onDeleteField={(id) => removeField(activePage.id, id)}
+            onReorderFields={(ids) => reorderFields(activePage.id, ids)}
+          />
+          <FieldPropertyPanel
+            field={selectedField}
+            onUpdate={(patch) => {
+              if (state.selectedFieldId) updateField(activePage.id, state.selectedFieldId, patch);
+            }}
+          />
+        </div>
+
+        {saveStatus && <div className={classes.statusBar}>{saveStatus}</div>}
+      </div>
+    </FluentProvider>
+  );
+}
