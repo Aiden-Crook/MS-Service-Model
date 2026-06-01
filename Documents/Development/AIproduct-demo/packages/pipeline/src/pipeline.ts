@@ -78,9 +78,8 @@ export async function runPipeline(
     options.sourcePath,
   );
 
-  let outputBuffer: Buffer = options.renderFn
-    ? await options.renderFn(withBodies, slotMapping)
-    : renderDocx(withBodies, slotMapping);
+  const render = options.renderFn ?? ((buf: Buffer, map: SlotMapping) => Promise.resolve(renderDocx(buf, map)));
+  let outputBuffer = await render(withBodies, slotMapping);
   outputBuffer = enforceUniformCapsOnPolicyTitle(outputBuffer);
   outputBuffer = finalizeDocxPackage(outputBuffer);
 
