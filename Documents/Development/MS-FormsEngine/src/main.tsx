@@ -6,10 +6,17 @@ import { navyTheme } from "./shell/theme";
 import "./shell/global.css";
 import { BuilderApp } from "./builder/BuilderApp";
 import { WorkflowBuilderApp } from "./workflow/WorkflowBuilderApp";
+import { AdminApp } from "./admin/AdminApp";
 
 const path = window.location.pathname;
 
-if (path.startsWith("/workflow")) {
+if (path.startsWith("/admin")) {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <AdminApp />
+    </StrictMode>
+  );
+} else if (path.startsWith("/workflow")) {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <WorkflowBuilderApp />
