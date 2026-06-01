@@ -1,0 +1,5 @@
+{
+  "fp_title": "General Enquiry — Sample Form",
+  "fp_schemajson": "{\"id\":\"general-enquiry\",\"title\":\"General Enquiry\",\"pages\":[{\"id\":\"p1\",\"title\":\"Your Details\",\"fields\":[{\"id\":\"fullName\",\"label\":\"Full Name\",\"type\":\"text\",\"validation\":{\"required\":true}},{\"id\":\"email\",\"label\":\"Email Address\",\"type\":\"email\",\"validation\":{\"required\":true}},{\"id\":\"phone\",\"label\":\"Phone Number\",\"type\":\"phone\"},{\"id\":\"organisation\",\"label\":\"Organisation\",\"type\":\"text\"}]},{\"id\":\"p2\",\"title\":\"Your Enquiry\",\"fields\":[{\"id\":\"subject\",\"label\":\"Subject\",\"type\":\"choice\",\"options\":[{\"value\":\"general\",\"label\":\"General Information\"},{\"value\":\"complaint\",\"label\":\"Complaint\"},{\"value\":\"feedback\",\"label\":\"Feedback\"},{\"value\":\"other\",\"label\":\"Other\"}],\"validation\":{\"required\":true}},{\"id\":\"message\",\"label\":\"Message\",\"type\":\"textarea\",\"validation\":{\"required\":true}},{\"id\":\"attachment\",\"label\":\"Supporting Document (optional)\",\"type\":\"file\"}]}]}",
+  "fp_status": 100000002
+}

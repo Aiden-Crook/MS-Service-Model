@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Form Version" OriginalName="fp_formversion">fp_formversion</Name>
+  <EntitySetName>fp_formversions</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_formversion">
+      <LocalizedNames>
+        <LocalizedName description="Form Version" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Form Versions" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Immutable published snapshot of a form schema. Submissions pin to a version." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <attribute PhysicalName="fp_formversionid">
+          <Type>primarykey</Type>
+          <Name>fp_formversionid</Name>
+          <LogicalName>fp_formversionid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Form Version" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_formdefinitionid">
+          <Type>nvarchar</Type>
+          <Name>fp_formdefinitionid</Name>
+          <LogicalName>fp_formdefinitionid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Form Definition ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_versionnumber">
+          <Type>int</Type>
+          <Name>fp_versionnumber</Name>
+          <LogicalName>fp_versionnumber</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MinValue>1</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <LocalizedNames>
+            <LocalizedName description="Version Number" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_schemajson">
+          <Type>memo</Type>
+          <Name>fp_schemajson</Name>
+          <LogicalName>fp_schemajson</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Schema JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_publishedat">
+          <Type>datetime</Type>
+          <Name>fp_publishedat</Name>
+          <LogicalName>fp_publishedat</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <LocalizedNames>
+            <LocalizedName description="Published At" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

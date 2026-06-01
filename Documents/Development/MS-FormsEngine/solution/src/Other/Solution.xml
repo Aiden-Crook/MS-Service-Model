@@ -41,6 +41,8 @@
       <RootComponent type="80" schemaName="fp_nodeexecution" behavior="0" />
       <RootComponent type="80" schemaName="fp_tenantconfig" behavior="0" />
       <RootComponent type="80" schemaName="fp_auditlog" behavior="0" />
+      <RootComponent type="80" schemaName="fp_approvalrequest" behavior="0" />
+      <RootComponent type="80" schemaName="fp_formversion" behavior="0" />
       <!-- Security roles (type=9) -->
       <RootComponent type="9" schemaName="Forms Engine Reader" behavior="0" />
       <RootComponent type="9" schemaName="Forms Engine Editor" behavior="0" />

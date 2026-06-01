@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Approval Request" OriginalName="fp_approvalrequest">fp_approvalrequest</Name>
+  <EntitySetName>fp_approvalrequests</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_approvalrequest">
+      <LocalizedNames>
+        <LocalizedName description="Approval Request" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Approval Requests" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Tracks approval decisions for workflow approval nodes." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <attribute PhysicalName="fp_approvalrequestid">
+          <Type>primarykey</Type>
+          <Name>fp_approvalrequestid</Name>
+          <LogicalName>fp_approvalrequestid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Approval Request" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_workflowinstanceid">
+          <Type>nvarchar</Type>
+          <Name>fp_workflowinstanceid</Name>
+          <LogicalName>fp_workflowinstanceid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Workflow Instance ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_formsubmissionid">
+          <Type>nvarchar</Type>
+          <Name>fp_formsubmissionid</Name>
+          <LogicalName>fp_formsubmissionid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Form Submission ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_requestedby">
+          <Type>nvarchar</Type>
+          <Name>fp_requestedby</Name>
+          <LogicalName>fp_requestedby</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Requested By" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_requestedat">
+          <Type>datetime</Type>
+          <Name>fp_requestedat</Name>
+          <LogicalName>fp_requestedat</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <LocalizedNames>
+            <LocalizedName description="Requested At" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_outcome">
+          <Type>picklist</Type>
+          <Name>fp_outcome</Name>
+          <LogicalName>fp_outcome</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Approved" languagecode="1033" /></option>
+              <option value="100000002"><label description="Rejected" languagecode="1033" /></option>
+              <option value="100000003"><label description="Timed Out" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Outcome" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_comment">
+          <Type>memo</Type>
+          <Name>fp_comment</Name>
+          <LogicalName>fp_comment</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>4000</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Comment" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_status">
+          <Type>picklist</Type>
+          <Name>fp_status</Name>
+          <LogicalName>fp_status</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Pending" languagecode="1033" /></option>
+              <option value="100000002"><label description="Completed" languagecode="1033" /></option>
+              <option value="100000003"><label description="Expired" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Status" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>
