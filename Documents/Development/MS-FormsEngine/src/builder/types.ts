@@ -6,7 +6,7 @@ export type DraftField = Omit<FieldDef, "id"> & {
   label: string;
   required?: boolean;
   placeholder?: string;
-  options?: { value: string; label: string }[];
+  options?: { id?: string; value: string; label: string }[];
   lookupKey?: string;
   visibleTo?: string[];
 };

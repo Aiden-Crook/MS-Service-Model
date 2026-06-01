@@ -44,7 +44,6 @@ const OPTIONS_TYPES = new Set(["dropdown", "radio", "multiselect"]);
 
 interface FieldPropertyPanelProps {
   field: DraftField | null;
-  pageId: string;
   onUpdate: (patch: Partial<DraftField>) => void;
 }
 
@@ -59,20 +58,22 @@ export function FieldPropertyPanel({ field, onUpdate }: FieldPropertyPanelProps)
     );
   }
 
-  const showOptions = OPTIONS_TYPES.has(field.type);
+  const f = field;
+  const showOptions = OPTIONS_TYPES.has(f.type);
 
   function handleAddOption() {
-    const opts = field!.options ?? [];
-    onUpdate({ options: [...opts, { value: `option-${opts.length + 1}`, label: `Option ${opts.length + 1}` }] });
+    const opts = f.options ?? [];
+    const newOpt = { id: `opt-${Date.now()}-${opts.length}`, value: `option-${opts.length + 1}`, label: `Option ${opts.length + 1}` };
+    onUpdate({ options: [...opts, newOpt] });
   }
 
   function handleOptionChange(idx: number, key: "value" | "label", val: string) {
-    const opts = (field!.options ?? []).map((o, i) => i === idx ? { ...o, [key]: val } : o);
+    const opts = (f.options ?? []).map((o, i) => i === idx ? { ...o, [key]: val } : o);
     onUpdate({ options: opts });
   }
 
   function handleRemoveOption(idx: number) {
-    onUpdate({ options: (field!.options ?? []).filter((_, i) => i !== idx) });
+    onUpdate({ options: (f.options ?? []).filter((_, i) => i !== idx) });
   }
 
   return (
@@ -119,7 +120,7 @@ export function FieldPropertyPanel({ field, onUpdate }: FieldPropertyPanelProps)
           <div className={classes.section}>
             <Text className={classes.sectionHeader}>Options</Text>
             {(field.options ?? []).map((opt, idx) => (
-              <div key={idx} className={classes.optionRow}>
+              <div key={(opt as { id?: string }).id ?? opt.value ?? idx} className={classes.optionRow}>
                 <Input
                   style={{ flex: 1 }}
                   placeholder="Label"

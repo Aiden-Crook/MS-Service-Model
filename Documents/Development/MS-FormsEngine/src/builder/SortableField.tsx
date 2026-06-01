@@ -63,7 +63,7 @@ export function SortableField({ field, selected, onSelect, onDelete }: SortableF
       role="button"
       tabIndex={0}
       aria-selected={selected}
-      onKeyDown={(e) => { if (e.key === "Enter") onSelect(); }}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onSelect(); }}
     >
       <span
         className={classes.dragHandle}
