@@ -78,11 +78,12 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
     case "REORDER_FIELDS": {
       const pages = state.form.pages.map((p) => {
         if (p.id !== action.pageId) return p;
+        // Guard: orderedIds must account for all current fields to prevent silent field loss
+        if (action.orderedIds.length !== p.fields.length) return p;
         const fieldMap = Object.fromEntries(p.fields.map((f) => [f.id, f]));
-        return {
-          ...p,
-          fields: action.orderedIds.map((id) => fieldMap[id]).filter(Boolean) as DraftField[],
-        };
+        const reordered = action.orderedIds.map((id) => fieldMap[id]).filter((f): f is DraftField => f !== undefined);
+        if (reordered.length !== p.fields.length) return p;
+        return { ...p, fields: reordered };
       });
       return { ...state, form: { ...state.form, pages }, dirty: true };
     }

@@ -39,7 +39,16 @@ export function draftToFormDefinition(draft: DraftForm): FormDefinition {
     pages: draft.pages.map((p) => ({
       id: p.id,
       title: p.title,
-      fields: p.fields,
+      fields: p.fields.map((f): FieldDef => ({
+        id: f.id,
+        type: f.type,
+        label: f.label,
+        ...(f.placeholder !== undefined && { placeholder: f.placeholder }),
+        ...(f.options !== undefined && { options: f.options }),
+        ...(f.lookupKey !== undefined && { source: { lookupKey: f.lookupKey } }),
+        ...(f.visibleTo !== undefined && { visibleTo: f.visibleTo }),
+        ...(f.required !== undefined && { validation: { required: f.required } }),
+      })),
     })),
-  } as FormDefinition;
+  };
 }

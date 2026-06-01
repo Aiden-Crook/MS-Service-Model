@@ -43,6 +43,15 @@ describe("builderReducer", () => {
     expect(s.form.pages[0].fields[1].id).toBe(f1.id);
   });
 
+  it("REORDER_FIELDS ignores partial orderedIds to prevent field loss", () => {
+    let s = builderReducer(initialState(), { type: "ADD_FIELD", pageId: "page-1", fieldType: "text" });
+    s = builderReducer(s, { type: "ADD_FIELD", pageId: "page-1", fieldType: "email" });
+    const [f1] = s.form.pages[0].fields;
+    // Send only one of the two field ids — should be ignored
+    const after = builderReducer(s, { type: "REORDER_FIELDS", pageId: "page-1", orderedIds: [f1.id] });
+    expect(after.form.pages[0].fields).toHaveLength(2); // unchanged
+  });
+
   it("UPDATE_FIELD patches field properties", () => {
     let s = builderReducer(initialState(), { type: "ADD_FIELD", pageId: "page-1", fieldType: "text" });
     const fieldId = s.form.pages[0].fields[0].id;
