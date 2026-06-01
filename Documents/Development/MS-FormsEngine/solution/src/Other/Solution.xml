@@ -32,6 +32,7 @@
       </Addresses>
     </Publisher>
     <RootComponents>
+      <!-- Tables (type=80) -->
       <RootComponent type="80" schemaName="fp_formdefinition" behavior="0" />
       <RootComponent type="80" schemaName="fp_formsubmission" behavior="0" />
       <RootComponent type="80" schemaName="fp_formdraft" behavior="0" />
@@ -40,6 +41,14 @@
       <RootComponent type="80" schemaName="fp_nodeexecution" behavior="0" />
       <RootComponent type="80" schemaName="fp_tenantconfig" behavior="0" />
       <RootComponent type="80" schemaName="fp_auditlog" behavior="0" />
+      <!-- Security roles (type=9) -->
+      <RootComponent type="9" schemaName="Forms Engine Reader" behavior="0" />
+      <RootComponent type="9" schemaName="Forms Engine Editor" behavior="0" />
+      <RootComponent type="9" schemaName="Forms Engine Administrator" behavior="0" />
+      <!-- Web resources (type=61) -->
+      <RootComponent type="61" schemaName="fp_form_portal.js" behavior="0" />
+      <!-- Web templates (type=9333) -->
+      <RootComponent type="9333" schemaName="Forms Engine - Submission Page" behavior="0" />
     </RootComponents>
     <MissingDependencies />
   </SolutionManifest>

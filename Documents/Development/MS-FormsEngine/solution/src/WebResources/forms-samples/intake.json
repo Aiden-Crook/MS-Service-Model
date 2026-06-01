@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "1.0",
+  "id": "intake-2026",
+  "title": "Client Intake",
+  "description": "A sample form exercising field types, validation and conditional logic.",
+  "auth": { "mode": "anonymous" },
+  "theme": { "globalCss": "/themes/base.css" },
+  "dataverse": {
+    "table": "contact",
+    "map": {
+      "firstName": "firstname",
+      "lastName": "lastname",
+      "email": "emailaddress1",
+      "contactMethod": "preferredcontactmethodcode",
+      "notes": "description"
+    }
+  },
+  "pages": [
+    {
+      "id": "p1",
+      "title": "Your details",
+      "fields": [
+        { "id": "intro", "type": "section", "label": "About you", "helpText": "Tell us who you are." },
+        {
+          "id": "firstName",
+          "type": "text",
+          "label": "First name",
+          "placeholder": "Jane",
+          "validation": { "required": true, "maxLength": 50 }
+        },
+        {
+          "id": "lastName",
+          "type": "text",
+          "label": "Last name",
+          "validation": { "required": true, "maxLength": 50 }
+        },
+        {
+          "id": "email",
+          "type": "email",
+          "label": "Email",
+          "validation": { "required": true, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "message": "Enter a valid email" }
+        },
+        {
+          "id": "age",
+          "type": "number",
+          "label": "Age",
+          "validation": { "min": 18, "max": 120 }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Preferences",
+      "fields": [
+        {
+          "id": "contactMethod",
+          "type": "radio",
+          "label": "Preferred contact method",
+          "options": [
+            { "value": "email", "label": "Email" },
+            { "value": "phone", "label": "Phone" }
+          ],
+          "validation": { "required": true }
+        },
+        {
+          "id": "phone",
+          "type": "text",
+          "label": "Phone number",
+          "placeholder": "+61 ...",
+          "visibleWhen": { "field": "contactMethod", "op": "equals", "value": "phone" },
+          "requiredWhen": { "field": "contactMethod", "op": "equals", "value": "phone" }
+        },
+        {
+          "id": "interests",
+          "type": "multiselect",
+          "label": "Interests",
+          "options": [
+            { "value": "news", "label": "Newsletter" },
+            { "value": "offers", "label": "Offers" },
+            { "value": "events", "label": "Events" }
+          ]
+        },
+        {
+          "id": "subscribe",
+          "type": "checkbox",
+          "label": "Consent",
+          "placeholder": "I agree to be contacted"
+        },
+        {
+          "id": "notes",
+          "type": "textarea",
+          "label": "Anything else?",
+          "placeholder": "Optional notes…"
+        }
+      ]
+    }
+  ]
+}

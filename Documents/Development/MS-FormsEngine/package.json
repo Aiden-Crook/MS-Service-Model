@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:portal": "vite build --config vite.portal.config.ts",
     "preview": "vite preview",
     "swa": "swa start http://localhost:5173 --run \"npm run dev\" --api-location api"
   },

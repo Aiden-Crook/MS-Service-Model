@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role Name="Forms Engine Editor" IntroducedVersion="1.0.0.0"
+      description="Create and edit form definitions and workflow templates. Read access to submissions and runs.">
+  <RolePrivileges>
+    <!-- Form definitions: full CRUD -->
+    <RolePrivilege name="prvCreatefp_formdefinition" level="Basic" />
+    <RolePrivilege name="prvReadfp_formdefinition" level="Basic" />
+    <RolePrivilege name="prvWritefp_formdefinition" level="Basic" />
+    <RolePrivilege name="prvDeletefp_formdefinition" level="Basic" />
+    <!-- Workflow templates: full CRUD -->
+    <RolePrivilege name="prvCreatefp_workflowtemplate" level="Basic" />
+    <RolePrivilege name="prvReadfp_workflowtemplate" level="Basic" />
+    <RolePrivilege name="prvWritefp_workflowtemplate" level="Basic" />
+    <RolePrivilege name="prvDeletefp_workflowtemplate" level="Basic" />
+    <!-- Submissions, drafts, runs: read only -->
+    <RolePrivilege name="prvReadfp_formsubmission" level="Basic" />
+    <RolePrivilege name="prvReadfp_formdraft" level="Basic" />
+    <RolePrivilege name="prvReadfp_workflowinstance" level="Basic" />
+    <RolePrivilege name="prvReadfp_nodeexecution" level="Basic" />
+    <!-- Tenant config and audit: read only -->
+    <RolePrivilege name="prvReadfp_tenantconfig" level="Basic" />
+    <RolePrivilege name="prvReadfp_auditlog" level="Basic" />
+  </RolePrivileges>
+</Role>

@@ -1,0 +1,18 @@
+/* Global baseline applied to every form. Per-form CSS layers on top, scoped
+   under .mfe-form so authors can override without leaking into app chrome. */
+:root {
+  --mfe-font: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--mfe-font);
+  background: #faf9f8;
+  color: #242424;
+}
+
+.mfe-form {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
