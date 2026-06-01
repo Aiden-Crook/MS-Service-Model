@@ -31,8 +31,9 @@ export async function createFormHandler(
   if (!id) return { status: 400, jsonBody: { error: "ID required" } };
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") return { status: 400, jsonBody: { error: "Invalid JSON body" } };
+  const normalizedBody = { ...(body as Record<string, unknown>), id };
   try {
-    await saveForm(id, body);
+    await saveForm(id, normalizedBody);
   } catch {
     return { status: 500, jsonBody: { error: "Failed to save form" } };
   }
@@ -46,9 +47,10 @@ export async function updateFormHandler(
   const id = req.params.id ?? "";
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") return { status: 400, jsonBody: { error: "Invalid JSON body" } };
+  const normalizedBody = { ...(body as Record<string, unknown>), id };
   // Upsert: creates or overwrites the form definition
   try {
-    await saveForm(id, body);
+    await saveForm(id, normalizedBody);
   } catch {
     return { status: 500, jsonBody: { error: "Failed to save form" } };
   }

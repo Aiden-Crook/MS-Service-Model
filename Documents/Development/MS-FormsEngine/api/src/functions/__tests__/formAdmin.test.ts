@@ -49,7 +49,7 @@ describe("formAdmin", () => {
     const { createFormHandler } = await import("../formAdmin");
     const res = await createFormHandler(makeReq({ id: "new-form" }, { title: "New" }), {} as never);
     expect(res.status).toBe(201);
-    expect(saveForm).toHaveBeenCalledWith("new-form", { title: "New" });
+    expect(saveForm).toHaveBeenCalledWith("new-form", { id: "new-form", title: "New" });
   });
 
   it("updateFormHandler returns 200 and calls saveForm", async () => {
@@ -58,7 +58,7 @@ describe("formAdmin", () => {
     const { updateFormHandler } = await import("../formAdmin");
     const res = await updateFormHandler(makeReq({ id: "existing" }, { title: "Updated" }), {} as never);
     expect(res.status).toBe(200);
-    expect(saveForm).toHaveBeenCalledWith("existing", { title: "Updated" });
+    expect(saveForm).toHaveBeenCalledWith("existing", { id: "existing", title: "Updated" });
   });
 
   it("createFormHandler returns 400 when body is invalid", async () => {

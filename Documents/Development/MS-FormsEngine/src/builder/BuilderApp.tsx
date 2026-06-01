@@ -49,12 +49,39 @@ export function BuilderApp(): React.ReactElement {
   const classes = useStyles();
   const {
     state, addField, removeField, reorderFields, updateField,
-    addPage, removePage, selectField, setFormTitle, setFormId,
+    addPage, removePage, selectField, setFormTitle, setFormId, loadForm,
   } = useBuilderStore();
 
   const [activePageId, setActivePageId] = React.useState(state.form.pages[0].id);
   const [saving, setSaving] = React.useState(false);
   const [saveStatus, setSaveStatus] = React.useState("");
+
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    if (!id) return;
+    fetch(`/api/forms/${encodeURIComponent(id)}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (!data) return;
+        // Convert FormDefinition back to DraftForm for editing
+        const draft: import("./types").DraftForm = {
+          id: data.id ?? id,
+          title: data.title ?? id,
+          pages: (data.pages ?? []).map((p: { id: string; title?: string; fields?: unknown[] }) => ({
+            id: p.id,
+            title: p.title ?? p.id,
+            fields: p.fields ?? [],
+          })),
+        };
+        if (draft.pages.length === 0) {
+          draft.pages = [{ id: "page-1", title: "Page 1", fields: [] }];
+        }
+        loadForm(draft);
+        setActivePageId(draft.pages[0].id);
+      })
+      .catch(() => {}); // silently ignore load errors; user starts from empty
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activePage = state.form.pages.find((p) => p.id === activePageId) ?? state.form.pages[0];
   const selectedField = activePage.fields.find((f) => f.id === state.selectedFieldId) ?? null;
