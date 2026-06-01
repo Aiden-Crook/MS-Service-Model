@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Workflow Template" OriginalName="fp_workflowtemplate">fp_workflowtemplate</Name>
+  <EntitySetName>fp_workflowtemplates</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_workflowtemplate">
+      <LocalizedNames>
+        <LocalizedName description="Workflow Template" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Workflow Templates" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <attributes>
+        <attribute PhysicalName="fp_workflowtemplateid">
+          <Type>primarykey</Type>
+          <Name>fp_workflowtemplateid</Name>
+          <LogicalName>fp_workflowtemplateid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Workflow Template" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_name">
+          <Type>nvarchar</Type>
+          <Name>fp_name</Name>
+          <LogicalName>fp_name</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>255</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Name" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_graphjson">
+          <Type>memo</Type>
+          <Name>fp_graphjson</Name>
+          <LogicalName>fp_graphjson</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Graph JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

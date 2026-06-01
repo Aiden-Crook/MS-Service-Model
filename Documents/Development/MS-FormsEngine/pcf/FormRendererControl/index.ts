@@ -2,7 +2,6 @@ import { IInputs, IOutputs } from "./generated/ManifestTypes";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
 import { FormRenderer } from "../../src/engine/FormRenderer";
-import { setApiBaseUrl } from "../../src/api-client";
 import type { FormDefinition } from "../../src/engine/schema";
 
 type LoadState =
@@ -10,29 +9,7 @@ type LoadState =
   | { status: "ready"; form: FormDefinition }
   | { status: "error"; message: string };
 
-function FormRendererHost(props: {
-  formDefinitionId: string;
-  baseUrl: string;
-}): React.ReactElement {
-  const [state, setState] = React.useState<LoadState>({ status: "loading" });
-
-  React.useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(
-          `${props.baseUrl}/api/forms/${encodeURIComponent(props.formDefinitionId)}`
-        );
-        if (!res.ok) throw new Error(`Failed to load form (HTTP ${res.status})`);
-        const form = (await res.json()) as FormDefinition;
-        if (!cancelled) setState({ status: "ready", form });
-      } catch (err) {
-        if (!cancelled) setState({ status: "error", message: (err as Error).message });
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [props.formDefinitionId, props.baseUrl]);
-
+function FormRendererHost({ state }: { state: LoadState }): React.ReactElement {
   if (state.status === "loading") {
     return React.createElement(
       "div",
@@ -65,22 +42,32 @@ export class FormRendererControl
   ): void {
     this.container = container;
     this.notifyOutputChanged = notifyOutputChanged;
-    this.renderReact(context);
+    this.render({ status: "loading" });
+    void this.loadForm(context);
   }
 
   public updateView(context: ComponentFramework.Context<IInputs>): void {
-    this.renderReact(context);
+    void this.loadForm(context);
   }
 
-  private renderReact(context: ComponentFramework.Context<IInputs>): void {
-    const formDefinitionId = context.parameters.formDefinitionId.raw ?? "";
-    const baseUrl = (context.parameters.formEngineBaseUrl?.raw ?? "").replace(/\/$/, "");
-    setApiBaseUrl(baseUrl);
+  private async loadForm(context: ComponentFramework.Context<IInputs>): Promise<void> {
+    const id = context.parameters.formDefinitionId.raw ?? "";
+    if (!id) return;
+    try {
+      const record = await context.webAPI.retrieveRecord(
+        "fp_formdefinition",
+        id,
+        "?$select=fp_schemajson,fp_title"
+      );
+      const form = JSON.parse(record["fp_schemajson"] as string) as FormDefinition;
+      this.render({ status: "ready", form });
+    } catch (err) {
+      this.render({ status: "error", message: (err as Error).message });
+    }
+  }
 
-    ReactDOM.render(
-      React.createElement(FormRendererHost, { formDefinitionId, baseUrl }),
-      this.container
-    );
+  private render(state: LoadState): void {
+    ReactDOM.render(React.createElement(FormRendererHost, { state }), this.container);
   }
 
   public getOutputs(): IOutputs {

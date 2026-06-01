@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Form Submission" OriginalName="fp_formsubmission">fp_formsubmission</Name>
+  <EntitySetName>fp_formsubmissions</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_formsubmission">
+      <LocalizedNames>
+        <LocalizedName description="Form Submission" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Form Submissions" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <attributes>
+        <attribute PhysicalName="fp_formsubmissionid">
+          <Type>primarykey</Type>
+          <Name>fp_formsubmissionid</Name>
+          <LogicalName>fp_formsubmissionid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Form Submission" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_formdefinitionid">
+          <Type>nvarchar</Type>
+          <Name>fp_formdefinitionid</Name>
+          <LogicalName>fp_formdefinitionid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Form Definition ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_valuesjson">
+          <Type>memo</Type>
+          <Name>fp_valuesjson</Name>
+          <LogicalName>fp_valuesjson</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Values JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_submittedby">
+          <Type>nvarchar</Type>
+          <Name>fp_submittedby</Name>
+          <LogicalName>fp_submittedby</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Submitted By" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_submittedat">
+          <Type>datetime</Type>
+          <Name>fp_submittedat</Name>
+          <LogicalName>fp_submittedat</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <LocalizedNames>
+            <LocalizedName description="Submitted At" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_status">
+          <Type>picklist</Type>
+          <Name>fp_status</Name>
+          <LogicalName>fp_status</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Received" languagecode="1033" /></option>
+              <option value="100000002"><label description="Processing" languagecode="1033" /></option>
+              <option value="100000003"><label description="Complete" languagecode="1033" /></option>
+              <option value="100000004"><label description="Rejected" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Status" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

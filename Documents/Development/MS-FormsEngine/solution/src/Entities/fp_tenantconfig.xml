@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Tenant Config" OriginalName="fp_tenantconfig">fp_tenantconfig</Name>
+  <EntitySetName>fp_tenantconfigs</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_tenantconfig">
+      <LocalizedNames>
+        <LocalizedName description="Tenant Config" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Tenant Configs" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <attributes>
+        <attribute PhysicalName="fp_tenantconfigid">
+          <Type>primarykey</Type>
+          <Name>fp_tenantconfigid</Name>
+          <LogicalName>fp_tenantconfigid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Tenant Config" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_tenantid">
+          <Type>nvarchar</Type>
+          <Name>fp_tenantid</Name>
+          <LogicalName>fp_tenantid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Tenant ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_aiimporturl">
+          <Type>nvarchar</Type>
+          <Name>fp_aiimporturl</Name>
+          <LogicalName>fp_aiimporturl</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>500</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="AI Import URL" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_aiimportkey">
+          <Type>nvarchar</Type>
+          <Name>fp_aiimportkey</Name>
+          <LogicalName>fp_aiimportkey</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>500</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="AI Import API Key" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_licensetier">
+          <Type>picklist</Type>
+          <Name>fp_licensetier</Name>
+          <LogicalName>fp_licensetier</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Trial" languagecode="1033" /></option>
+              <option value="100000002"><label description="Standard" languagecode="1033" /></option>
+              <option value="100000003"><label description="Enterprise" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="License Tier" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

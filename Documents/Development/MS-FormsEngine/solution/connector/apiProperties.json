@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "connectionParameters": {
+      "apiKey": {
+        "type": "securestring",
+        "uiDefinition": {
+          "displayName": "API Key",
+          "description": "The Azure Function host key for the AI Import service",
+          "tooltip": "Obtain from Azure Portal > Function App > App keys",
+          "constraints": { "required": "true", "tabIndex": 2, "clearText": false }
+        }
+      },
+      "baseUrl": {
+        "type": "string",
+        "uiDefinition": {
+          "displayName": "Service Base URL",
+          "description": "Base URL of your deployed AI Import Azure Function (e.g. https://myapp.azurewebsites.net)",
+          "tooltip": "Found in Azure Portal > Function App > Overview > URL",
+          "constraints": { "required": "true", "tabIndex": 1 }
+        }
+      }
+    },
+    "iconBrandColor": "#0078D4",
+    "capabilities": ["actions"],
+    "publisher": "Forms Platform Publisher",
+    "stackOwner": "Forms Platform"
+  }
+}

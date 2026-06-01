@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Form Definition" OriginalName="fp_formdefinition">fp_formdefinition</Name>
+  <EntitySetName>fp_formdefinitions</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_formdefinition">
+      <LocalizedNames>
+        <LocalizedName description="Form Definition" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Form Definitions" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Stores form schema JSON and lifecycle state." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <attribute PhysicalName="fp_formdefinitionid">
+          <Type>primarykey</Type>
+          <Name>fp_formdefinitionid</Name>
+          <LogicalName>fp_formdefinitionid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Form Definition" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_title">
+          <Type>nvarchar</Type>
+          <Name>fp_title</Name>
+          <LogicalName>fp_title</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>255</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Title" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_schemajson">
+          <Type>memo</Type>
+          <Name>fp_schemajson</Name>
+          <LogicalName>fp_schemajson</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Schema JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_status">
+          <Type>picklist</Type>
+          <Name>fp_status</Name>
+          <LogicalName>fp_status</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Draft" languagecode="1033" /></option>
+              <option value="100000002"><label description="Active" languagecode="1033" /></option>
+              <option value="100000003"><label description="Archived" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Status" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_workflowtemplateid">
+          <Type>nvarchar</Type>
+          <Name>fp_workflowtemplateid</Name>
+          <LogicalName>fp_workflowtemplateid</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Workflow Template ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

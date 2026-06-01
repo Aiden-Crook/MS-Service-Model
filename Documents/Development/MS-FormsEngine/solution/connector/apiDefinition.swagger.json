@@ -1,0 +1,64 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Forms Engine AI Import",
+    "description": "Converts PDF or Word documents into Forms Engine form definitions using Azure Document Intelligence and Azure OpenAI.",
+    "version": "1.0"
+  },
+  "host": "your-ai-service.azurewebsites.net",
+  "basePath": "/api",
+  "schemes": ["https"],
+  "consumes": ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  "produces": ["application/json"],
+  "paths": {
+    "/import-form": {
+      "post": {
+        "summary": "Import form from document",
+        "description": "Upload a PDF or Word document and receive a FormDefinition JSON ready for use in Forms Engine.",
+        "operationId": "ImportForm",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": { "type": "string", "format": "binary" },
+            "description": "The PDF or DOCX file to convert"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully generated form definition",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "pages": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported content type",
+            "schema": { "type": "object", "properties": { "error": { "type": "string" } } }
+          },
+          "502": {
+            "description": "Document Intelligence extraction failed",
+            "schema": { "type": "object", "properties": { "error": { "type": "string" } } }
+          },
+          "422": {
+            "description": "Form generation failed",
+            "schema": { "type": "object", "properties": { "error": { "type": "string" } } }
+          }
+        },
+        "security": [{ "function_key": [] }]
+      }
+    }
+  },
+  "securityDefinitions": {
+    "function_key": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "x-functions-key"
+    }
+  }
+}

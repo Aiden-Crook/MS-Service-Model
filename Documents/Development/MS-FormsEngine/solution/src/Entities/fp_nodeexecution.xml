@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Node Execution" OriginalName="fp_nodeexecution">fp_nodeexecution</Name>
+  <EntitySetName>fp_nodeexecutions</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_nodeexecution">
+      <LocalizedNames>
+        <LocalizedName description="Node Execution" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Node Executions" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <attributes>
+        <attribute PhysicalName="fp_nodeexecutionid">
+          <Type>primarykey</Type>
+          <Name>fp_nodeexecutionid</Name>
+          <LogicalName>fp_nodeexecutionid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Node Execution" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_workflowinstanceid">
+          <Type>nvarchar</Type>
+          <Name>fp_workflowinstanceid</Name>
+          <LogicalName>fp_workflowinstanceid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Workflow Instance ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_nodeid">
+          <Type>nvarchar</Type>
+          <Name>fp_nodeid</Name>
+          <LogicalName>fp_nodeid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Node ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_nodetype">
+          <Type>nvarchar</Type>
+          <Name>fp_nodetype</Name>
+          <LogicalName>fp_nodetype</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Node Type" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_status">
+          <Type>picklist</Type>
+          <Name>fp_status</Name>
+          <LogicalName>fp_status</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Running" languagecode="1033" /></option>
+              <option value="100000002"><label description="Complete" languagecode="1033" /></option>
+              <option value="100000003"><label description="Failed" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Status" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_outputjson">
+          <Type>memo</Type>
+          <Name>fp_outputjson</Name>
+          <LogicalName>fp_outputjson</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>65536</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Output JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>
