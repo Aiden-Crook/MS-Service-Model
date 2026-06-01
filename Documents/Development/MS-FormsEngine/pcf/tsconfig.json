@@ -2,10 +2,18 @@
   "extends": "./node_modules/pcf-scripts/tsconfig_base.json",
   "compilerOptions": {
     "typeRoots": ["node_modules/@types"],
-    "jsx": "react",
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "jsx": "react-jsx",
     "target": "ES6",
     "lib": ["ES6", "DOM"],
-    "outDir": "out/controls/FormRendererControl"
+    "outDir": "out/controls"
   },
-  "include": ["FormRendererControl/**/*"]
+  "include": [
+    "FormBuilderControl/**/*",
+    "WorkflowBuilderControl/**/*",
+    "FormRendererControl/**/*",
+    "../src/**/*"
+  ]
 }
