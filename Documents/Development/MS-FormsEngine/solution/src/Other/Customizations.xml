@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.0.0.0018"
+  SolutionPackageVersion="9.2"
+  languagecode="1033"
+  generatedBy="CrmLive"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Entities />
+  <Roles>
+    <Role id="{fp000001-0000-0000-0000-000000000001}" name="Forms Engine Reader"
+          CanBeDeleted="1" IsCustomizable="1" IntroducedVersion="2.0.0.0">
+      <RolePrivileges>
+        <RolePrivilege name="prvReadfp_formdefinition" level="Basic" />
+        <RolePrivilege name="prvReadfp_formsubmission" level="Basic" />
+        <RolePrivilege name="prvReadfp_formdraft" level="Basic" />
+        <RolePrivilege name="prvReadfp_workflowtemplate" level="Basic" />
+        <RolePrivilege name="prvReadfp_workflowinstance" level="Basic" />
+        <RolePrivilege name="prvReadfp_nodeexecution" level="Basic" />
+        <RolePrivilege name="prvReadfp_tenantconfig" level="Basic" />
+        <RolePrivilege name="prvReadfp_auditlog" level="Basic" />
+        <RolePrivilege name="prvReadfp_approvalrequest" level="Basic" />
+        <RolePrivilege name="prvReadfp_formversion" level="Basic" />
+      </RolePrivileges>
+    </Role>
+    <Role id="{fp000002-0000-0000-0000-000000000002}" name="Forms Engine Editor"
+          CanBeDeleted="1" IsCustomizable="1" IntroducedVersion="2.0.0.0">
+      <RolePrivileges>
+        <RolePrivilege name="prvCreatefp_formdefinition" level="Basic" />
+        <RolePrivilege name="prvReadfp_formdefinition" level="Basic" />
+        <RolePrivilege name="prvWritefp_formdefinition" level="Basic" />
+        <RolePrivilege name="prvDeletefp_formdefinition" level="Basic" />
+        <RolePrivilege name="prvCreatefp_workflowtemplate" level="Basic" />
+        <RolePrivilege name="prvReadfp_workflowtemplate" level="Basic" />
+        <RolePrivilege name="prvWritefp_workflowtemplate" level="Basic" />
+        <RolePrivilege name="prvDeletefp_workflowtemplate" level="Basic" />
+        <RolePrivilege name="prvReadfp_formsubmission" level="Basic" />
+        <RolePrivilege name="prvReadfp_formdraft" level="Basic" />
+        <RolePrivilege name="prvReadfp_workflowinstance" level="Basic" />
+        <RolePrivilege name="prvReadfp_nodeexecution" level="Basic" />
+        <RolePrivilege name="prvReadfp_tenantconfig" level="Basic" />
+        <RolePrivilege name="prvReadfp_auditlog" level="Basic" />
+        <RolePrivilege name="prvReadfp_approvalrequest" level="Basic" />
+        <RolePrivilege name="prvReadfp_formversion" level="Basic" />
+      </RolePrivileges>
+    </Role>
+    <Role id="{fp000003-0000-0000-0000-000000000003}" name="Forms Engine Administrator"
+          CanBeDeleted="1" IsCustomizable="1" IntroducedVersion="2.0.0.0">
+      <RolePrivileges>
+        <RolePrivilege name="prvCreatefp_formdefinition" level="Global" />
+        <RolePrivilege name="prvReadfp_formdefinition" level="Global" />
+        <RolePrivilege name="prvWritefp_formdefinition" level="Global" />
+        <RolePrivilege name="prvDeletefp_formdefinition" level="Global" />
+        <RolePrivilege name="prvCreatefp_formsubmission" level="Global" />
+        <RolePrivilege name="prvReadfp_formsubmission" level="Global" />
+        <RolePrivilege name="prvWritefp_formsubmission" level="Global" />
+        <RolePrivilege name="prvDeletefp_formsubmission" level="Global" />
+        <RolePrivilege name="prvCreatefp_formdraft" level="Global" />
+        <RolePrivilege name="prvReadfp_formdraft" level="Global" />
+        <RolePrivilege name="prvWritefp_formdraft" level="Global" />
+        <RolePrivilege name="prvDeletefp_formdraft" level="Global" />
+        <RolePrivilege name="prvCreatefp_workflowtemplate" level="Global" />
+        <RolePrivilege name="prvReadfp_workflowtemplate" level="Global" />
+        <RolePrivilege name="prvWritefp_workflowtemplate" level="Global" />
+        <RolePrivilege name="prvDeletefp_workflowtemplate" level="Global" />
+        <RolePrivilege name="prvCreatefp_workflowinstance" level="Global" />
+        <RolePrivilege name="prvReadfp_workflowinstance" level="Global" />
+        <RolePrivilege name="prvWritefp_workflowinstance" level="Global" />
+        <RolePrivilege name="prvDeletefp_workflowinstance" level="Global" />
+        <RolePrivilege name="prvCreatefp_nodeexecution" level="Global" />
+        <RolePrivilege name="prvReadfp_nodeexecution" level="Global" />
+        <RolePrivilege name="prvWritefp_nodeexecution" level="Global" />
+        <RolePrivilege name="prvDeletefp_nodeexecution" level="Global" />
+        <RolePrivilege name="prvCreatefp_tenantconfig" level="Global" />
+        <RolePrivilege name="prvReadfp_tenantconfig" level="Global" />
+        <RolePrivilege name="prvWritefp_tenantconfig" level="Global" />
+        <RolePrivilege name="prvDeletefp_tenantconfig" level="Global" />
+        <RolePrivilege name="prvCreatefp_auditlog" level="Global" />
+        <RolePrivilege name="prvReadfp_auditlog" level="Global" />
+        <RolePrivilege name="prvWritefp_auditlog" level="Global" />
+        <RolePrivilege name="prvDeletefp_auditlog" level="Global" />
+        <RolePrivilege name="prvCreatefp_approvalrequest" level="Global" />
+        <RolePrivilege name="prvReadfp_approvalrequest" level="Global" />
+        <RolePrivilege name="prvWritefp_approvalrequest" level="Global" />
+        <RolePrivilege name="prvDeletefp_approvalrequest" level="Global" />
+        <RolePrivilege name="prvCreatefp_formversion" level="Global" />
+        <RolePrivilege name="prvReadfp_formversion" level="Global" />
+        <RolePrivilege name="prvWritefp_formversion" level="Global" />
+        <RolePrivilege name="prvDeletefp_formversion" level="Global" />
+      </RolePrivileges>
+    </Role>
+  </Roles>
+  <Workflows />
+  <FieldSecurityProfiles />
+  <Templates />
+  <EntityMaps />
+  <EntityRelationships />
+  <OrganizationSettings />
+  <optionsets />
+  <CustomControls />
+  <EntityDataProviders />
+  <SolutionPluginAssemblies />
+  <ProcessComponents />
+</ImportExportXml>
