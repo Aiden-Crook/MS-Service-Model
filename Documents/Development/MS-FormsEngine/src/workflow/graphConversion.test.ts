@@ -160,6 +160,15 @@ describe("flowToGraph round-trip", () => {
     expect(c1.branches.true).toBe("yes");
     expect(c1.branches.false).toBe("no");
   });
+
+  it("round-trips an approval graph", () => {
+    const { nodes, edges } = graphToFlow(approvalGraph);
+    const result = flowToGraph(nodes, edges, "a1");
+    const aNode = result.nodes["a1"] as any;
+    expect(aNode.branches.approved).toBe("done");
+    expect(aNode.branches.rejected).toBe("fail");
+    expect(aNode.branches.timedOut).toBe("timeout");
+  });
 });
 
 // ---------------------------------------------------------------------------

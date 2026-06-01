@@ -204,6 +204,8 @@ export function flowToGraph(
         };
         break;
       }
+      default:
+        throw new Error(`flowToGraph: unhandled nodeType "${(d as WFNodeData).nodeType}" on node "${id}"`);
     }
   }
 
