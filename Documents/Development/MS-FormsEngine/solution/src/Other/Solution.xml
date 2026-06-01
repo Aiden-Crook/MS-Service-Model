@@ -47,6 +47,10 @@
       <RootComponent type="9" schemaName="Forms Engine Reader" behavior="0" />
       <RootComponent type="9" schemaName="Forms Engine Editor" behavior="0" />
       <RootComponent type="9" schemaName="Forms Engine Administrator" behavior="0" />
+      <!-- PCF custom controls (type=66) -->
+      <RootComponent type="66" schemaName="FormsPlatform.FormBuilderControl" behavior="0" />
+      <RootComponent type="66" schemaName="FormsPlatform.WorkflowBuilderControl" behavior="0" />
+      <RootComponent type="66" schemaName="FormsPlatform.FormRendererControl" behavior="0" />
       <!-- Web resources (type=61) -->
       <RootComponent type="61" schemaName="fp_form_portal.js" behavior="0" />
       <!-- Web templates (type=9333) -->

@@ -82,4 +82,48 @@
       </attributes>
     </entity>
   </EntityInfo>
+  <savedqueries>
+    <savedquery>
+      <savedqueryid>{b2c3d4e5-0001-0001-0001-000000000001}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>1</IsDefault>
+      <IsQuickFindQuery>0</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Recent Submissions</Name>
+      <QueryType>0</QueryType>
+      <ReturnedTypeCode>fp_formsubmission</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_formdefinitionid" select="1" preview="1" icon="1"><row name="result" id="fp_formsubmissionid"><cell name="fp_formdefinitionid" width="200" /><cell name="fp_submittedby" width="150" /><cell name="fp_submittedat" width="150" /><cell name="fp_status" width="120" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formsubmission"><attribute name="fp_formdefinitionid" /><attribute name="fp_submittedby" /><attribute name="fp_submittedat" /><attribute name="fp_status" /><attribute name="fp_formsubmissionid" /><filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter><order attribute="fp_submittedat" descending="true" /></entity></fetch>]]></fetchxml>
+    </savedquery>
+    <savedquery>
+      <savedqueryid>{b2c3d4e5-0001-0001-0001-000000000002}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>0</IsDefault>
+      <IsQuickFindQuery>1</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Quick Find Recent Submissions</Name>
+      <QueryType>4</QueryType>
+      <ReturnedTypeCode>fp_formsubmission</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_formdefinitionid" select="1" preview="1" icon="1"><row name="result" id="fp_formsubmissionid"><cell name="fp_formdefinitionid" width="200" /><cell name="fp_submittedby" width="150" /><cell name="fp_status" width="120" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formsubmission"><attribute name="fp_formdefinitionid" /><attribute name="fp_submittedby" /><attribute name="fp_status" /><attribute name="fp_formsubmissionid" /><filter type="or"><condition attribute="fp_submittedby" operator="like" value="{0}" /><condition attribute="fp_formdefinitionid" operator="like" value="{0}" /></filter></entity></fetch>]]></fetchxml>
+    </savedquery>
+    <savedquery>
+      <savedqueryid>{b2c3d4e5-0001-0001-0001-000000000003}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>0</IsDefault>
+      <IsQuickFindQuery>0</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Received Submissions</Name>
+      <QueryType>0</QueryType>
+      <ReturnedTypeCode>fp_formsubmission</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_formdefinitionid" select="1" preview="1" icon="1"><row name="result" id="fp_formsubmissionid"><cell name="fp_formdefinitionid" width="200" /><cell name="fp_submittedby" width="150" /><cell name="fp_submittedat" width="150" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formsubmission"><attribute name="fp_formdefinitionid" /><attribute name="fp_submittedby" /><attribute name="fp_submittedat" /><attribute name="fp_formsubmissionid" /><filter type="and"><condition attribute="fp_status" operator="eq" value="100000001" /></filter><order attribute="fp_submittedat" descending="true" /></entity></fetch>]]></fetchxml>
+    </savedquery>
+  </savedqueries>
 </Entity>

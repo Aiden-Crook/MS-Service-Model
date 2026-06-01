@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:portal": "vite build --config vite.portal.config.ts",
+    "build:pcf": "cd pcf && npm run build && cd .. && node scripts/copy-pcf-bundles.mjs",
+    "build:solution": "npm run build:pcf && npm run build:portal",
     "preview": "vite preview",
     "swa": "swa start http://localhost:5173 --run \"npm run dev\" --api-location api"
   },

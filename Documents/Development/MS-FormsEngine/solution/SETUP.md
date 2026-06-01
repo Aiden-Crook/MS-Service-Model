@@ -29,11 +29,13 @@ pac org who
 ## 2. Build the Solution
 
 ```bash
-# From repo root
+# From repo root — install all dependencies
 npm install
+cd pcf && npm install && cd ..
 
-# Build portal JS bundle (deploys to solution/src/WebResources/)
-npm run build:portal
+# Build PCF controls + copy bundles into solution/src/Controls/,
+# then build the Power Pages portal bundle into solution/src/WebResources/
+npm run build:solution
 
 # Pack the unmanaged solution
 mkdir -p dist

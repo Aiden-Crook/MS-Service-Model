@@ -44,4 +44,95 @@
       </attributes>
     </entity>
   </EntityInfo>
+  <savedqueries>
+    <savedquery>
+      <savedqueryid>{c3d4e5f6-0001-0001-0001-000000000001}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>1</IsDefault>
+      <IsQuickFindQuery>0</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Active Workflow Templates</Name>
+      <QueryType>0</QueryType>
+      <ReturnedTypeCode>fp_workflowtemplate</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_name" select="1" preview="1" icon="1"><row name="result" id="fp_workflowtemplateid"><cell name="fp_name" width="300" /><cell name="createdon" width="150" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_workflowtemplate"><attribute name="fp_name" /><attribute name="fp_workflowtemplateid" /><attribute name="createdon" /><filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter><order attribute="fp_name" descending="false" /></entity></fetch>]]></fetchxml>
+    </savedquery>
+    <savedquery>
+      <savedqueryid>{c3d4e5f6-0001-0001-0001-000000000002}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>0</IsDefault>
+      <IsQuickFindQuery>1</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Quick Find Active Workflow Templates</Name>
+      <QueryType>4</QueryType>
+      <ReturnedTypeCode>fp_workflowtemplate</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_name" select="1" preview="1" icon="1"><row name="result" id="fp_workflowtemplateid"><cell name="fp_name" width="300" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_workflowtemplate"><attribute name="fp_name" /><attribute name="fp_workflowtemplateid" /><filter type="or"><condition attribute="fp_name" operator="like" value="{0}" /></filter></entity></fetch>]]></fetchxml>
+    </savedquery>
+  </savedqueries>
+  <FormXml>
+    <forms type="main">
+      <systemform unmodified="1">
+        <formid>{c3d4e5f6-0001-0002-0001-000000000001}</formid>
+        <name>Information</name>
+        <objecttypecode>fp_workflowtemplate</objecttypecode>
+        <type>2</type>
+        <formactivationstate>1</formactivationstate>
+        <isairmerged>0</isairmerged>
+        <form>
+          <tabs>
+            <tab name="tab_general" id="{c3d4e5f6-0001-0002-0001-000000000010}" IsUserDefined="0" locklevel="0" showlabel="true" expanded="true">
+              <labels>
+                <label description="General" languagecode="1033" />
+              </labels>
+              <columns>
+                <column width="100%">
+                  <sections>
+                    <section name="header_section" id="{c3d4e5f6-0001-0002-0001-000000000011}" IsUserDefined="0" locklevel="0" showlabel="false" columns="1">
+                      <rows>
+                        <row>
+                          <cell id="{c3d4e5f6-0001-0002-0001-000000000020}" showlabel="true" colspan="1">
+                            <labels><label description="Name" languagecode="1033" /></labels>
+                            <control id="fp_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="fp_name" disabled="false" />
+                          </cell>
+                        </row>
+                      </rows>
+                    </section>
+                    <section name="builder_section" id="{c3d4e5f6-0001-0002-0001-000000000012}" IsUserDefined="0" locklevel="0" showlabel="false" columns="1">
+                      <labels>
+                        <label description="Workflow Builder" languagecode="1033" />
+                      </labels>
+                      <rows>
+                        <row>
+                          <cell id="{c3d4e5f6-0001-0002-0001-000000000030}" showlabel="false" colspan="1" rowspan="20">
+                            <labels><label description="Graph JSON" languagecode="1033" /></labels>
+                            <control id="fp_graphjson" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="fp_graphjson" disabled="false">
+                              <customControl id="fp_graphjson" formFactor="0" name="FormsPlatform.WorkflowBuilderControl">
+                                <parameters>
+                                  <workflowTemplateId type="Attribute">fp_workflowtemplateid</workflowTemplateId>
+                                </parameters>
+                              </customControl>
+                              <customControl id="fp_graphjson" formFactor="2" name="FormsPlatform.WorkflowBuilderControl">
+                                <parameters>
+                                  <workflowTemplateId type="Attribute">fp_workflowtemplateid</workflowTemplateId>
+                                </parameters>
+                              </customControl>
+                            </control>
+                          </cell>
+                        </row>
+                      </rows>
+                    </section>
+                  </sections>
+                </column>
+              </columns>
+            </tab>
+          </tabs>
+        </form>
+      </systemform>
+    </forms>
+  </FormXml>
 </Entity>
