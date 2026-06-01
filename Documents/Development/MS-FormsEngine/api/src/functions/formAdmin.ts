@@ -5,8 +5,12 @@ export async function listFormsHandler(
   _req: HttpRequest,
   _ctx: InvocationContext
 ): Promise<HttpResponseInit> {
-  const forms = await listForms();
-  return { status: 200, jsonBody: forms };
+  try {
+    const forms = await listForms();
+    return { status: 200, jsonBody: forms };
+  } catch {
+    return { status: 500, jsonBody: { error: "Failed to list forms" } };
+  }
 }
 
 export async function getFormAdminHandler(
@@ -27,7 +31,11 @@ export async function createFormHandler(
   if (!id) return { status: 400, jsonBody: { error: "ID required" } };
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") return { status: 400, jsonBody: { error: "Invalid JSON body" } };
-  await saveForm(id, body);
+  try {
+    await saveForm(id, body);
+  } catch {
+    return { status: 500, jsonBody: { error: "Failed to save form" } };
+  }
   return { status: 201, jsonBody: { id } };
 }
 
@@ -38,7 +46,12 @@ export async function updateFormHandler(
   const id = req.params.id ?? "";
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") return { status: 400, jsonBody: { error: "Invalid JSON body" } };
-  await saveForm(id, body);
+  // Upsert: creates or overwrites the form definition
+  try {
+    await saveForm(id, body);
+  } catch {
+    return { status: 500, jsonBody: { error: "Failed to save form" } };
+  }
   return { status: 200, jsonBody: { id } };
 }
 
