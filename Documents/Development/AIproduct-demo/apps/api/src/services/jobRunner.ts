@@ -69,10 +69,6 @@ export async function runJobAsync(
     };
 
     const fullMapping = report.mapping as Record<string, unknown> | undefined;
-    const slotValues =
-      fullMapping && typeof fullMapping === 'object' && 'slots' in fullMapping
-        ? (fullMapping.slots as object)
-        : fullMapping;
 
     await prisma.job.update({
       where: { id: jobId },
