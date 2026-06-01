@@ -65,6 +65,7 @@ export function BuilderApp(): React.ReactElement {
     try {
       await saveFormDefinition(state.form.id, draftToFormDefinition(state.form));
       setSaveStatus("Saved");
+      setTimeout(() => setSaveStatus(""), 3000);
     } catch (err) {
       setSaveStatus(`Save failed: ${(err as Error).message}`);
     } finally {
@@ -108,8 +109,11 @@ export function BuilderApp(): React.ReactElement {
           onSelectPage={setActivePageId}
           onAddPage={addPage}
           onRemovePage={(id) => {
+            if (activePageId === id) {
+              const remaining = state.form.pages.filter((p) => p.id !== id);
+              setActivePageId(remaining[0]?.id ?? state.form.pages[0].id);
+            }
             removePage(id);
-            if (activePageId === id) setActivePageId(state.form.pages[0].id);
           }}
         />
 
