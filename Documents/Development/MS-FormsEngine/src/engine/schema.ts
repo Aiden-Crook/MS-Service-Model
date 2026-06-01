@@ -80,7 +80,7 @@ export interface FieldDef {
   visibleWhen?: Rule;
   requiredWhen?: Rule;
   disabledWhen?: Rule;
-  /** AAD role strings; undefined = visible to everyone */
+  /** AAD role strings. undefined or [] = visible to everyone; non-empty = restricted to listed roles. */
   visibleTo?: string[];
 }
 

@@ -236,7 +236,7 @@ export function FormRenderer({ form, userRoles }: { form: FormDefinition; userRo
     for (const p of form.pages) {
       for (const f of p.fields) {
         if (f.type === "section") continue;
-        if (evaluateRule(f.visibleWhen, all)) out[f.id] = all[f.id];
+        if (evaluateRule(f.visibleWhen, all) && isFieldVisible(f, userRoles ?? [])) out[f.id] = all[f.id];
       }
     }
     return out;
