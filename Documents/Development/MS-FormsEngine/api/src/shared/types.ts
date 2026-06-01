@@ -153,3 +153,8 @@ export interface WorkflowTemplate {
   name: string;
   graph: WorkflowGraph;
 }
+
+export interface StoredFormMeta {
+  id: string;
+  title: string;
+}

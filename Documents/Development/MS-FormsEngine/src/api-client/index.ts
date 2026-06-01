@@ -1,6 +1,6 @@
 // Thin client over the SWA-managed Functions API. Keeps Dataverse credentials
 // and CORS concerns entirely server-side.
-import type { FormValues } from "../engine/schema";
+import type { FormValues, FormDefinition } from "../engine/schema";
 
 let _baseUrl = "";
 
@@ -62,4 +62,24 @@ export async function submitForm(formId: string, values: FormValues): Promise<Su
   const body = (await res.json().catch(() => ({}))) as Partial<SubmitResult>;
   if (!res.ok) return { ok: false, error: body.error ?? `Submit failed (HTTP ${res.status})` };
   return { ok: true, id: body.id };
+}
+
+export interface FormMeta {
+  id: string;
+  title: string;
+}
+
+export async function listFormDefinitions(): Promise<FormMeta[]> {
+  const res = await fetch(`${_baseUrl}/api/forms`);
+  if (!res.ok) throw new Error(`listForms failed (HTTP ${res.status})`);
+  return res.json() as Promise<FormMeta[]>;
+}
+
+export async function saveFormDefinition(id: string, form: FormDefinition): Promise<void> {
+  const res = await fetch(`${_baseUrl}/api/forms/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(form),
+  });
+  if (!res.ok) throw new Error(`saveForm failed (HTTP ${res.status})`);
 }
