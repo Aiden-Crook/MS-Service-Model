@@ -8,7 +8,6 @@ import {
   Link,
   Divider,
 } from "@fluentui/react-components";
-import { listFormDefinitions, listWorkflowTemplates } from "../api-client";
 import type { FormMeta, WorkflowTemplateMeta } from "../api-client";
 import { navyTheme } from "../shell/theme";
 
@@ -71,18 +70,34 @@ function AdminAppInner() {
   const [forms, setForms] = useState<FormMeta[]>([]);
   const [templates, setTemplates] = useState<WorkflowTemplateMeta[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([listFormDefinitions(), listWorkflowTemplates()])
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+
+    Promise.all([
+      fetch("/api/forms", { signal: controller.signal }).then((r) => r.json() as Promise<FormMeta[]>),
+      fetch("/api/workflow-templates", { signal: controller.signal }).then((r) => r.json() as Promise<WorkflowTemplateMeta[]>),
+    ])
       .then(([f, t]) => { setForms(f); setTemplates(t); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .catch(() => setError("Could not reach the API. Is the Functions host running? (cd api && npm start)"))
+      .finally(() => { clearTimeout(timeout); setLoading(false); });
   }, []);
 
   if (loading) {
     return (
       <div className={css.root}>
         <Spinner label="Loading…" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={css.root}>
+        <Text className={css.heading}>Forms Engine — Admin</Text>
+        <Text style={{ color: tokens.colorStatusDangerForeground1 }}>{error}</Text>
       </div>
     );
   }
