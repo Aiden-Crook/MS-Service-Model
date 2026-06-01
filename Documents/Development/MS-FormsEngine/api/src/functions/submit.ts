@@ -52,28 +52,29 @@ export async function submit(
     return { status: 400, jsonBody: { error: `Missing required fields: ${missing.join(", ")}` } };
   }
 
-  if (!form.dataverse) {
-    return { status: 400, jsonBody: { error: "Form has no Dataverse target configured" } };
-  }
-
-  const record: Record<string, unknown> = {};
-  for (const [fieldId, column] of Object.entries(form.dataverse.map)) {
-    if (values[fieldId] !== undefined) record[column] = values[fieldId];
-  }
-
   let submissionId: string;
 
-  if (!isConfigured()) {
-    submissionId = `mock-${id}-${Date.now()}`;
-    ctx.log(`[mock submit] ${form.dataverse.table}`, record, "submitter:", principal?.userDetails);
+  if (!form.dataverse) {
+    submissionId = `local-${id}-${Date.now()}`;
+    ctx.log(`[no-dataverse submit] form=${id} submitter=${principal?.userDetails ?? "anonymous"}`);
   } else {
-    try {
-      const entitySet = pluralize(form.dataverse.table);
-      submissionId = await createRecord(entitySet, record);
-      ctx.log(`Created ${entitySet} ${submissionId} for form ${id}`);
-    } catch (err) {
-      ctx.error(err);
-      return { status: 502, jsonBody: { error: "Failed to write to Dataverse" } };
+    const record: Record<string, unknown> = {};
+    for (const [fieldId, column] of Object.entries(form.dataverse.map)) {
+      if (values[fieldId] !== undefined) record[column] = values[fieldId];
+    }
+
+    if (!isConfigured()) {
+      submissionId = `mock-${id}-${Date.now()}`;
+      ctx.log(`[mock submit] ${form.dataverse.table}`, record, "submitter:", principal?.userDetails);
+    } else {
+      try {
+        const entitySet = pluralize(form.dataverse.table);
+        submissionId = await createRecord(entitySet, record);
+        ctx.log(`Created ${entitySet} ${submissionId} for form ${id}`);
+      } catch (err) {
+        ctx.error(err);
+        return { status: 502, jsonBody: { error: "Failed to write to Dataverse" } };
+      }
     }
   }
 

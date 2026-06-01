@@ -69,4 +69,13 @@ describe("submit", () => {
     await submit(makeRequest({}, { id: "test" }), mockCtx);
     expect(enqueueWorkflowTrigger).not.toHaveBeenCalled();
   });
+
+  it("returns 200 when form has no dataverse config", async () => {
+    vi.mocked(getForm).mockResolvedValue({
+      id: "test", title: "Test",
+      pages: [{ id: "p1", fields: [] }],
+    } as never);
+    const res = await submit(makeRequest({}, { id: "test" }), mockCtx);
+    expect(res.status).toBe(200);
+  });
 });
