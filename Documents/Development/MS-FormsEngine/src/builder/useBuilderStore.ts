@@ -53,6 +53,10 @@ export function useBuilderStore() {
     (form: DraftForm) => dispatch({ type: "LOAD_FORM", form }),
     []
   );
+  const setWorkflowTemplateId = React.useCallback(
+    (templateId: string) => dispatch({ type: "SET_WORKFLOW_TEMPLATE_ID", templateId }),
+    []
+  );
 
   return {
     state,
@@ -66,5 +70,6 @@ export function useBuilderStore() {
     setFormTitle,
     setFormId,
     loadForm,
+    setWorkflowTemplateId,
   };
 }

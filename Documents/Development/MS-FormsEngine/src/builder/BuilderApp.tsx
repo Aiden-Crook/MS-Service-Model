@@ -49,7 +49,7 @@ export function BuilderApp(): React.ReactElement {
   const classes = useStyles();
   const {
     state, addField, removeField, reorderFields, updateField,
-    addPage, removePage, selectField, setFormTitle, setFormId, loadForm,
+    addPage, removePage, selectField, setFormTitle, setFormId, loadForm, setWorkflowTemplateId,
   } = useBuilderStore();
 
   const [activePageId, setActivePageId] = React.useState(state.form.pages[0].id);
@@ -118,6 +118,14 @@ export function BuilderApp(): React.ReactElement {
               value={state.form.title}
               onChange={(_, d) => setFormTitle(d.value)}
               style={{ width: "220px" }}
+            />
+          </Field>
+          <Field label="Linked Workflow Template">
+            <Input
+              value={state.form.workflowTemplateId ?? ""}
+              onChange={(_, d) => setWorkflowTemplateId(d.value)}
+              placeholder="template-id (optional)"
+              style={{ width: "200px" }}
             />
           </Field>
           <Button

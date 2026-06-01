@@ -18,6 +18,7 @@ export interface StoredForm {
   title: string;
   auth?: { mode: "anonymous" | "entra" };
   dataverse?: { table: string; map: Record<string, string> };
+  workflowTemplateId?: string;
   pages: Array<{
     id: string;
     fields: Array<{

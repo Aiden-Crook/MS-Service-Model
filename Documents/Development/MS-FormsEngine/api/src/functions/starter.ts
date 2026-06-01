@@ -2,11 +2,15 @@ import { app, InvocationContext } from "@azure/functions";
 import * as df from "durable-functions";
 import { isConfigured, queryRecords, createRecord } from "../shared/dataverse";
 import { getWorkflowTemplate } from "../shared/workflowStore";
+import { getForm } from "../shared/formsStore";
 import type { WorkflowTriggerMessage } from "../shared/types";
 import type { OrchestratorInput } from "./orchestrator";
 
 async function resolveTemplateId(formDefinitionId: string): Promise<string | null> {
-  if (!isConfigured()) return formDefinitionId;
+  if (!isConfigured()) {
+    const form = await getForm(formDefinitionId);
+    return form?.workflowTemplateId ?? formDefinitionId;
+  }
   const rows = await queryRecords(
     "fp_workflowtriggers",
     `$filter=fp_type eq 'form_submit' and fp_formdefinitionid eq '${formDefinitionId}' and statecode eq 0&$select=fp_workflowtemplateid&$top=1`

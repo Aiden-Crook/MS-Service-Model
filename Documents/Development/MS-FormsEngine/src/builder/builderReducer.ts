@@ -11,7 +11,8 @@ export type BuilderAction =
   | { type: "ADD_PAGE" }
   | { type: "REMOVE_PAGE"; pageId: string }
   | { type: "SELECT_FIELD"; fieldId: string | null }
-  | { type: "LOAD_FORM"; form: DraftForm };
+  | { type: "LOAD_FORM"; form: DraftForm }
+  | { type: "SET_WORKFLOW_TEMPLATE_ID"; templateId: string };
 
 export interface BuilderState {
   form: DraftForm;
@@ -123,6 +124,9 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
 
     case "SELECT_FIELD":
       return { ...state, selectedFieldId: action.fieldId };
+
+    case "SET_WORKFLOW_TEMPLATE_ID":
+      return { ...state, form: { ...state.form, workflowTemplateId: action.templateId }, dirty: true };
 
     default:
       return state;

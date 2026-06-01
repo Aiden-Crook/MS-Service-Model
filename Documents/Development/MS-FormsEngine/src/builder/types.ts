@@ -20,6 +20,7 @@ export interface DraftPage {
 export interface DraftForm {
   id: string;
   title: string;
+  workflowTemplateId?: string;
   pages: DraftPage[];
 }
 
@@ -36,6 +37,7 @@ export function draftToFormDefinition(draft: DraftForm): FormDefinition {
     schemaVersion: "1",
     id: draft.id,
     title: draft.title,
+    ...(draft.workflowTemplateId !== undefined && { workflowTemplateId: draft.workflowTemplateId }),
     pages: draft.pages.map((p) => ({
       id: p.id,
       title: p.title,
