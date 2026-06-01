@@ -83,3 +83,29 @@ export async function saveFormDefinition(id: string, form: FormDefinition): Prom
   });
   if (!res.ok) throw new Error(`saveForm failed (HTTP ${res.status})`);
 }
+
+export interface WorkflowTemplateMeta {
+  id: string;
+  name: string;
+}
+
+export async function listWorkflowTemplates(): Promise<WorkflowTemplateMeta[]> {
+  const res = await fetch(`${_baseUrl}/api/workflow-templates`);
+  if (!res.ok) throw new Error(`listWorkflowTemplates: ${res.status}`);
+  return res.json() as Promise<WorkflowTemplateMeta[]>;
+}
+
+export async function getWorkflowTemplate(id: string): Promise<unknown> {
+  const res = await fetch(`${_baseUrl}/api/workflow-templates/${id}`);
+  if (!res.ok) throw new Error(`getWorkflowTemplate: ${res.status}`);
+  return res.json();
+}
+
+export async function saveWorkflowTemplate(id: string, template: unknown): Promise<void> {
+  const res = await fetch(`${_baseUrl}/api/workflow-templates/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(template),
+  });
+  if (!res.ok) throw new Error(`saveWorkflowTemplate: ${res.status}`);
+}
