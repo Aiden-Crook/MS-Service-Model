@@ -5,8 +5,17 @@ import App from "./App";
 import { navyTheme } from "./shell/theme";
 import "./shell/global.css";
 import { BuilderApp } from "./builder/BuilderApp";
+import { WorkflowBuilderApp } from "./workflow/WorkflowBuilderApp";
 
-if (window.location.pathname.startsWith("/builder")) {
+const path = window.location.pathname;
+
+if (path.startsWith("/workflow")) {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <WorkflowBuilderApp />
+    </StrictMode>
+  );
+} else if (path.startsWith("/builder")) {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <BuilderApp />
