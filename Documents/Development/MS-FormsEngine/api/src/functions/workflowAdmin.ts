@@ -22,9 +22,13 @@ export async function getTemplate(
   _ctx: InvocationContext
 ): Promise<HttpResponseInit> {
   const id = req.params.id ?? "";
-  const template = await storeGetTemplate(id);
-  if (!template) return { status: 404, jsonBody: { error: "Not found" } };
-  return { status: 200, jsonBody: template };
+  try {
+    const template = await storeGetTemplate(id);
+    if (!template) return { status: 404, jsonBody: { error: "Not found" } };
+    return { status: 200, jsonBody: template };
+  } catch {
+    return { status: 500, jsonBody: { error: "Failed to get template" } };
+  }
 }
 
 export async function createTemplate(
@@ -49,6 +53,7 @@ export async function updateTemplate(
   _ctx: InvocationContext
 ): Promise<HttpResponseInit> {
   const id = req.params.id ?? "";
+  if (!id) return { status: 400, jsonBody: { error: "ID required" } };
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") return { status: 400, jsonBody: { error: "Invalid JSON body" } };
   const normalized = { ...(body as Record<string, unknown>), id };

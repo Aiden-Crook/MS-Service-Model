@@ -49,6 +49,13 @@ describe("getTemplate handler", () => {
     const res = await getTemplate(makeReq({ id: "missing" }), ctx);
     expect(res.status).toBe(404);
   });
+
+  it("returns 500 on store error", async () => {
+    vi.mocked(store.getTemplate).mockRejectedValue(new Error("read error"));
+    const res = await getTemplate(makeReq({ id: "t1" }), ctx);
+    expect(res.status).toBe(500);
+    expect((res.jsonBody as { error: string }).error).toMatch(/get template/i);
+  });
 });
 
 describe("createTemplate handler", () => {
@@ -95,5 +102,13 @@ describe("updateTemplate handler", () => {
     const req = { params: { id: "t1" }, json: async () => { throw new Error("bad json"); } } as unknown as HttpRequest;
     const res = await updateTemplate(req, ctx);
     expect(res.status).toBe(400);
+  });
+
+  it("returns 500 on store error", async () => {
+    vi.mocked(store.saveTemplate).mockRejectedValue(new Error("write error"));
+    const body = { name: "Updated", graph: { startNodeId: "n1", nodes: {} } };
+    const res = await updateTemplate(makeReq({ id: "t1" }, body), ctx);
+    expect(res.status).toBe(500);
+    expect((res.jsonBody as { error: string }).error).toMatch(/save workflow template/i);
   });
 });
