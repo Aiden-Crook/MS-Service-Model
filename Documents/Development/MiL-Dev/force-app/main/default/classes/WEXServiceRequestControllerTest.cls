@@ -14,7 +14,7 @@ private class WEXServiceRequestControllerTest {
                         External_Status__c = 'Draft');
 
         Test.startTest();
-        List<Case> results = WEXServiceRequestController.getMyServiceRequests(null, null, null, null);
+        List<Case> results = WEXServiceRequestController.getMyServiceRequests(null, null, null, null, null);
         Test.stopTest();
 
         System.assertNotEquals(null, results);
@@ -23,7 +23,7 @@ private class WEXServiceRequestControllerTest {
     @IsTest
     static void testGetMyServiceRequests_withStatusFilter() {
         Test.startTest();
-        List<Case> results = WEXServiceRequestController.getMyServiceRequests('Received', null, null, null);
+        List<Case> results = WEXServiceRequestController.getMyServiceRequests('Received', null, null, null, null);
         Test.stopTest();
 
         System.assertNotEquals(null, results);
@@ -36,7 +36,7 @@ private class WEXServiceRequestControllerTest {
     static void testGetMyServiceRequests_withDateFilter() {
         Test.startTest();
         String today = String.valueOf(Date.today());
-        List<Case> results = WEXServiceRequestController.getMyServiceRequests(null, null, today, today);
+        List<Case> results = WEXServiceRequestController.getMyServiceRequests(null, null, today, today, null);
         Test.stopTest();
 
         System.assertNotEquals(null, results);

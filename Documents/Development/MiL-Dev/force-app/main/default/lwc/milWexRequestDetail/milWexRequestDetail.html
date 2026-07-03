@@ -159,6 +159,12 @@
                                         <dt>Type</dt>
                                         <dd>{caseRecord.Type}</dd>
                                     </div>
+                                    <template if:true={caseRecord.Land_Account__r}>
+                                        <div class="rd-field">
+                                            <dt>Related Account</dt>
+                                            <dd>{caseRecord.Land_Account__r.Name}</dd>
+                                        </div>
+                                    </template>
                                 </dl>
                             </div>
 

@@ -14,6 +14,18 @@
             </button>
         </div>
 
+        <!-- Open / Closed / All toggle — always visible -->
+        <div class="sr-open-toggle">
+            <template for:each={openOptions} for:item="opt">
+                <button key={opt.value}
+                        class={opt.btnClass}
+                        data-value={opt.value}
+                        onclick={handleOpenFilter}>
+                    {opt.label}
+                </button>
+            </template>
+        </div>
+
         <template if:true={filtersOpen}>
             <div class="sr-filters">
 
@@ -90,8 +102,8 @@
                             <thead>
                                 <tr>
                                     <th scope="col">Case #</th>
-                                    <th scope="col">CIRAS ID</th>
                                     <th scope="col">Type</th>
+                                    <th scope="col">Related Account</th>
                                     <th scope="col">Subject</th>
                                     <th scope="col">Status</th>
                                     <th scope="col">Submitted</th>
@@ -104,8 +116,8 @@
                                         tabindex="0" role="button"
                                         aria-label={c.Subject}>
                                         <td class="sr-table__case-num">{c.CaseNumber}</td>
-                                        <td class="sr-table__ciras">{c.CIRAS_Case_ID__c}</td>
                                         <td>{c.Type}</td>
+                                        <td class="sr-table__account">{c.LandAccountName}</td>
                                         <td class="sr-table__subject">{c.Subject}</td>
                                         <td><c-mil-wex-status-badge status={c.External_Status__c}></c-mil-wex-status-badge></td>
                                         <td class="sr-table__date">{c.formattedDate}</td>
@@ -129,6 +141,7 @@
                                     <span class="sr-card__type">{c.Type}</span>
                                     <span class="sr-card__date">{c.formattedDate}</span>
                                 </div>
+                                <p class="sr-card__account">{c.LandAccountName}</p>
                                 <p class="sr-card__subject">{c.Subject}</p>
                             </div>
                         </template>
