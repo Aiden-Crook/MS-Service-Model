@@ -8,13 +8,13 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: #0065a4;
+    color: #000000 !important;
     font-size: 0.875rem;
     font-weight: 600;
-    text-decoration: none;
+    text-decoration: none !important;
     margin-bottom: 1.25rem;
 }
-.rd-back:hover { text-decoration: underline; }
+.rd-back:hover { text-decoration: underline !important; }
 
 /* ── Page header ─────────────────────────────────────────────────────────── */
 .rd-header {
