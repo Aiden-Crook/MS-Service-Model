@@ -1,5 +1,5 @@
 .rd-page {
-    max-width: 860px;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
 }
@@ -12,109 +12,75 @@
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
-
 .rd-back:hover { text-decoration: underline; }
 
-.rd-loading {
-    display: flex;
-    justify-content: center;
-    padding: 3rem 0;
-}
-
-.rd-error-card {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    padding: 1.5rem;
-}
-
-.rd-error-card__msg  { color: #c23934; margin: 0 0 0.75rem; font-size: 0.95rem; }
-.rd-error-card__link { color: #0065a4; font-size: 0.875rem; font-weight: 600; }
-
+/* ── Page header ─────────────────────────────────────────────────────────── */
 .rd-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 1rem;
     margin-bottom: 1.75rem;
     padding-bottom: 1.25rem;
-    border-bottom: 2px solid #e5e7eb;
-}
-
-.rd-header__ids {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    border-bottom: 1px solid #e5e7eb;
     flex-wrap: wrap;
 }
 
-.rd-header__case-num {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: #0065a4;
-}
-
-.rd-header__sep  { color: #9ca3af; font-size: 1.2rem; }
-
-.rd-header__ciras {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #6b7280;
-}
-
-.rd-section {
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    margin-bottom: 0.75rem;
-    overflow: hidden;
-}
-
-.rd-section__toggle {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.9rem 1.25rem;
-    background: #f8f9fa;
-    border: none;
-    cursor: pointer;
-    font-size: 0.95rem;
+.rd-header__title {
+    font-size: 1.5rem;
     font-weight: 700;
     color: #1a1a1a;
-    text-align: left;
-    transition: background 120ms;
+    margin: 0 0 0.25rem;
+    line-height: 1.3;
 }
 
-.rd-section__toggle:hover { background: #f0f4f8; }
-
-.rd-section__title { flex: 1; }
-
-.rd-section__chevron {
-    font-size: 1.4rem;
+.rd-header__meta {
+    font-size: 0.825rem;
     color: #6b7280;
-    line-height: 1;
-    transform: rotate(0deg);
-    transition: transform 200ms;
-    display: inline-block;
+    margin: 0;
 }
 
-.rd-section__chevron--open {
-    transform: rotate(90deg);
+/* ── 2-column layout ─────────────────────────────────────────────────────── */
+.rd-layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 1.25rem;
+    align-items: start;
 }
 
-.rd-section__body {
+.rd-main    { display: flex; flex-direction: column; gap: 1.25rem; }
+.rd-sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.rd-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
     padding: 1.25rem 1.5rem;
-    border-top: 1px solid #e5e7eb;
 }
 
+.rd-card__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+/* ── Field grid ──────────────────────────────────────────────────────────── */
 .rd-fields {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 1rem 1.5rem;
     margin: 0;
+}
+
+.rd-fields--compact {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
 }
 
 .rd-field {
@@ -123,16 +89,14 @@
     gap: 3px;
 }
 
-.rd-field--full {
-    grid-column: 1 / -1;
-}
+.rd-field--full { grid-column: 1 / -1; }
 
 .rd-field dt {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #6b7280;
+    color: #9ca3af;
 }
 
 .rd-field dd {
@@ -147,10 +111,104 @@
 
 .rd-field__description {
     white-space: pre-wrap;
-    line-height: 1.5;
+    line-height: 1.6;
+    color: #374151;
 }
 
-@media (max-width: 600px) {
-    .rd-page { padding: 1.25rem 1rem; }
-    .rd-fields { grid-template-columns: 1fr; }
+.rd-field__case-num {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0065a4;
+}
+
+/* ── Status sidebar card ─────────────────────────────────────────────────── */
+.rd-status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.rd-status__date {
+    font-size: 0.78rem;
+    color: #9ca3af;
+    margin: 0;
+}
+
+/* ── Audit timeline ──────────────────────────────────────────────────────── */
+.rd-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.rd-timeline__item {
+    display: flex;
+    gap: 0.75rem;
+    position: relative;
+    padding-bottom: 1.25rem;
+}
+
+.rd-timeline__item:last-child { padding-bottom: 0; }
+
+.rd-timeline__item::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 18px;
+    bottom: 0;
+    width: 1px;
+    background: #e5e7eb;
+}
+
+.rd-timeline__item:last-child::before { display: none; }
+
+.rd-timeline__dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #0065a4;
+    flex-shrink: 0;
+    margin-top: 3px;
+    border: 2px solid #dbeafe;
+}
+
+.rd-timeline__content { flex: 1; }
+
+.rd-timeline__event {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 2px;
+}
+
+.rd-timeline__meta {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin: 0;
+}
+
+/* ── Loading / error ─────────────────────────────────────────────────────── */
+.rd-loading {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 0;
+}
+
+.rd-error-card {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.rd-error-card p { color: #c23934; margin: 0 0 0.75rem; }
+.rd-error-card a { color: #0065a4; font-weight: 600; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .rd-page   { padding: 1.25rem 1rem; }
+    .rd-layout { grid-template-columns: 1fr; }
+    .rd-sidebar { order: -1; }
 }

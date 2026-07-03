@@ -41,4 +41,24 @@ public with sharing class WEXServiceRequestController {
         if (cases.isEmpty()) throw new AuraHandledException('Access denied.');
         return cases[0];
     }
+
+    @AuraEnabled(cacheable=true)
+    public static List<CaseHistory> getCaseHistory(Id caseId) {
+        if (caseId == null) throw new AuraHandledException('Case ID is required.');
+        Id accountId = getCurrentAccountId();
+        List<Case> access = [
+            SELECT Id FROM Case
+            WHERE Id = :caseId
+            AND (AccountId = :accountId OR Actioning_Account__c = :accountId)
+            LIMIT 1
+        ];
+        if (access.isEmpty()) throw new AuraHandledException('Access denied.');
+        return [
+            SELECT Id, Field, OldValue, NewValue, CreatedDate, CreatedBy.Name
+            FROM CaseHistory
+            WHERE CaseId = :caseId
+            ORDER BY CreatedDate ASC
+            LIMIT 50
+        ];
+    }
 }

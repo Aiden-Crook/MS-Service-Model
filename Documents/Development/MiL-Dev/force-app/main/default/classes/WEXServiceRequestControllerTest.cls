@@ -72,4 +72,32 @@ private class WEXServiceRequestControllerTest {
 
         System.assertEquals(true, threw, 'Expected AuraHandledException for inaccessible case');
     }
+
+    @IsTest
+    static void testGetCaseHistory_returnsHistory() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Case c = new Case(Subject = 'History Test', AccountId = acc.Id,
+                          External_Status__c = 'Draft');
+        insert c;
+
+        Test.startTest();
+        List<CaseHistory> history = WEXServiceRequestController.getCaseHistory(c.Id);
+        Test.stopTest();
+
+        System.assertNotEquals(null, history, 'Expected non-null history list');
+    }
+
+    @IsTest
+    static void testGetCaseHistory_nullIdThrows() {
+        Test.startTest();
+        Boolean threw = false;
+        try {
+            WEXServiceRequestController.getCaseHistory(null);
+        } catch (AuraHandledException e) {
+            threw = true;
+        }
+        Test.stopTest();
+
+        System.assertEquals(true, threw, 'Expected AuraHandledException for null caseId');
+    }
 }

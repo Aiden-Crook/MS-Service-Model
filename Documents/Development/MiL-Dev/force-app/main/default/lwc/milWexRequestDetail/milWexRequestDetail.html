@@ -13,8 +13,8 @@
 
             <template if:true={hasError}>
                 <div class="rd-error-card">
-                    <p class="rd-error-card__msg">{error}</p>
-                    <a href={backUrl} class="rd-error-card__link">&#8592; Back to My Service Requests</a>
+                    <p>{error}</p>
+                    <a href={backUrl}>&#8592; Back to My Service Requests</a>
                 </div>
             </template>
 
@@ -22,63 +22,30 @@
                 <template if:true={caseRecord}>
 
                     <div class="rd-header">
-                        <div class="rd-header__ids">
-                            <span class="rd-header__case-num">{caseRecord.CaseNumber}</span>
-                            <template if:true={caseRecord.CIRAS_Case_ID__c}>
-                                <span class="rd-header__sep" aria-hidden="true">·</span>
-                                <span class="rd-header__ciras">{caseRecord.CIRAS_Case_ID__c}</span>
-                            </template>
+                        <div class="rd-header__left">
+                            <h1 class="rd-header__title">{caseRecord.Subject}</h1>
+                            <p class="rd-header__meta">
+                                {caseRecord.CaseNumber}
+                                <template if:true={caseRecord.CIRAS_Case_ID__c}>
+                                    &#160;&#183;&#160;{caseRecord.CIRAS_Case_ID__c}
+                                </template>
+                                &#160;&#183;&#160;{formattedCreatedDate}
+                            </p>
                         </div>
                         <c-mil-wex-status-badge status={caseRecord.External_Status__c}></c-mil-wex-status-badge>
                     </div>
 
-                    <!-- Overview -->
-                    <div class="rd-section">
-                        <button class="rd-section__toggle" onclick={toggleSection} data-section="overview"
-                                aria-expanded={sections.overview}>
-                            <span class="rd-section__title">Overview</span>
-                            <span class={overviewChevronClass} aria-hidden="true">&#8250;</span>
-                        </button>
-                        <template if:true={sections.overview}>
-                            <div class="rd-section__body">
+                    <div class="rd-layout">
+
+                        <div class="rd-main">
+
+                            <div class="rd-card">
+                                <h2 class="rd-card__title">Request Details</h2>
                                 <dl class="rd-fields">
                                     <div class="rd-field">
                                         <dt>Type</dt>
                                         <dd>{caseRecord.Type}</dd>
                                     </div>
-                                    <div class="rd-field">
-                                        <dt>Status</dt>
-                                        <dd>{caseRecord.External_Status__c}</dd>
-                                    </div>
-                                    <div class="rd-field">
-                                        <dt>Submitted</dt>
-                                        <dd>{formattedCreatedDate}</dd>
-                                    </div>
-                                    <div class="rd-field">
-                                        <dt>Last Updated</dt>
-                                        <dd>{formattedLastModified}</dd>
-                                    </div>
-                                    <template if:true={caseRecord.Expected_Settlement__c}>
-                                        <div class="rd-field">
-                                            <dt>Expected Settlement</dt>
-                                            <dd>{formattedExpectedSettlement}</dd>
-                                        </div>
-                                    </template>
-                                </dl>
-                            </div>
-                        </template>
-                    </div>
-
-                    <!-- Request Details -->
-                    <div class="rd-section">
-                        <button class="rd-section__toggle" onclick={toggleSection} data-section="details"
-                                aria-expanded={sections.details}>
-                            <span class="rd-section__title">Request Details</span>
-                            <span class={detailsChevronClass} aria-hidden="true">&#8250;</span>
-                        </button>
-                        <template if:true={sections.details}>
-                            <div class="rd-section__body">
-                                <dl class="rd-fields">
                                     <template if:true={caseRecord.Subject}>
                                         <div class="rd-field">
                                             <dt>Subject</dt>
@@ -91,42 +58,45 @@
                                             <dd class="rd-field__description">{caseRecord.Description}</dd>
                                         </div>
                                     </template>
-                                    <template if:true={caseRecord.Customer_Name__c}>
-                                        <div class="rd-field">
-                                            <dt>Contact Name</dt>
-                                            <dd>{caseRecord.Customer_Name__c}</dd>
-                                        </div>
-                                    </template>
-                                    <template if:true={caseRecord.Customer_Email__c}>
-                                        <div class="rd-field">
-                                            <dt>Email</dt>
-                                            <dd><a href={emailHref}>{caseRecord.Customer_Email__c}</a></dd>
-                                        </div>
-                                    </template>
-                                    <template if:true={caseRecord.Customer_Contact_Phone__c}>
-                                        <div class="rd-field">
-                                            <dt>Phone</dt>
-                                            <dd><a href={phoneHref}>{caseRecord.Customer_Contact_Phone__c}</a></dd>
-                                        </div>
-                                    </template>
                                 </dl>
                             </div>
-                        </template>
-                    </div>
 
-                    <!-- Key Dates -->
-                    <div class="rd-section">
-                        <button class="rd-section__toggle" onclick={toggleSection} data-section="dates"
-                                aria-expanded={sections.dates}>
-                            <span class="rd-section__title">Key Dates</span>
-                            <span class={datesChevronClass} aria-hidden="true">&#8250;</span>
-                        </button>
-                        <template if:true={sections.dates}>
-                            <div class="rd-section__body">
+                            <template if:true={hasCustomerInfo}>
+                                <div class="rd-card">
+                                    <h2 class="rd-card__title">Customer Information</h2>
+                                    <dl class="rd-fields">
+                                        <template if:true={caseRecord.Customer_Name__c}>
+                                            <div class="rd-field">
+                                                <dt>Name</dt>
+                                                <dd>{caseRecord.Customer_Name__c}</dd>
+                                            </div>
+                                        </template>
+                                        <template if:true={caseRecord.Customer_Email__c}>
+                                            <div class="rd-field">
+                                                <dt>Email</dt>
+                                                <dd><a href={emailHref}>{caseRecord.Customer_Email__c}</a></dd>
+                                            </div>
+                                        </template>
+                                        <template if:true={caseRecord.Customer_Contact_Phone__c}>
+                                            <div class="rd-field">
+                                                <dt>Phone</dt>
+                                                <dd><a href={phoneHref}>{caseRecord.Customer_Contact_Phone__c}</a></dd>
+                                            </div>
+                                        </template>
+                                    </dl>
+                                </div>
+                            </template>
+
+                            <div class="rd-card">
+                                <h2 class="rd-card__title">Key Dates</h2>
                                 <dl class="rd-fields">
                                     <div class="rd-field">
-                                        <dt>Created</dt>
+                                        <dt>Submitted</dt>
                                         <dd>{formattedCreatedDate}</dd>
+                                    </div>
+                                    <div class="rd-field">
+                                        <dt>Last Updated</dt>
+                                        <dd>{formattedLastModified}</dd>
                                     </div>
                                     <template if:true={caseRecord.Expected_Settlement__c}>
                                         <div class="rd-field">
@@ -142,7 +112,58 @@
                                     </template>
                                 </dl>
                             </div>
-                        </template>
+
+                            <template if:true={hasHistory}>
+                                <div class="rd-card">
+                                    <h2 class="rd-card__title">Activity</h2>
+                                    <ul class="rd-timeline">
+                                        <template for:each={historyEntries} for:item="entry">
+                                            <li key={entry.id} class="rd-timeline__item">
+                                                <span class="rd-timeline__dot"></span>
+                                                <div class="rd-timeline__content">
+                                                    <p class="rd-timeline__event">{entry.label}</p>
+                                                    <p class="rd-timeline__meta">{entry.date} &#183; {entry.actor}</p>
+                                                </div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </template>
+
+                        </div>
+
+                        <div class="rd-sidebar">
+
+                            <div class="rd-card">
+                                <h2 class="rd-card__title">Status</h2>
+                                <div class="rd-status">
+                                    <c-mil-wex-status-badge status={caseRecord.External_Status__c}></c-mil-wex-status-badge>
+                                    <p class="rd-status__date">Updated {formattedLastModified}</p>
+                                </div>
+                            </div>
+
+                            <div class="rd-card">
+                                <h2 class="rd-card__title">Reference</h2>
+                                <dl class="rd-fields rd-fields--compact">
+                                    <div class="rd-field">
+                                        <dt>Case #</dt>
+                                        <dd class="rd-field__case-num">{caseRecord.CaseNumber}</dd>
+                                    </div>
+                                    <template if:true={caseRecord.CIRAS_Case_ID__c}>
+                                        <div class="rd-field">
+                                            <dt>CIRAS ID</dt>
+                                            <dd>{caseRecord.CIRAS_Case_ID__c}</dd>
+                                        </div>
+                                    </template>
+                                    <div class="rd-field">
+                                        <dt>Type</dt>
+                                        <dd>{caseRecord.Type}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                        </div>
+
                     </div>
 
                 </template>
