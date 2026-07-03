@@ -1,0 +1,153 @@
+<template>
+    <div class="sr-page">
+
+        <div class="sr-page__header">
+            <h1 class="sr-page__title">My Service Requests</h1>
+            <button class="sr-filter-btn" onclick={toggleFilters}>
+                <svg class="sr-filter-btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3 5h14M6 10h8M9 15h2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                </svg>
+                Filters
+                <template if:true={hasActiveFilters}>
+                    <span class="sr-filter-btn__dot" aria-label="filters active"></span>
+                </template>
+            </button>
+        </div>
+
+        <template if:true={filtersOpen}>
+            <div class="sr-filters">
+
+                <div class="sr-filters__group">
+                    <span class="sr-filters__label">Status</span>
+                    <div class="sr-filters__pills">
+                        <template for:each={statusOptions} for:item="opt">
+                            <button key={opt.value}
+                                    class={opt.btnClass}
+                                    data-value={opt.value}
+                                    onclick={handleStatusFilter}>
+                                {opt.label}
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="sr-filters__row">
+                    <div class="sr-filters__group">
+                        <label class="sr-filters__label" for="typeFilter">Type</label>
+                        <select id="typeFilter" class="sr-filters__select" onchange={handleTypeFilter}>
+                            <option value="">All Types</option>
+                            <template for:each={typeOptions} for:item="opt">
+                                <option key={opt} value={opt}>{opt}</option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div class="sr-filters__group">
+                        <span class="sr-filters__label">Date Submitted</span>
+                        <div class="sr-filters__dates">
+                            <div class="sr-filters__date-field">
+                                <label class="sr-filters__date-label" for="fromDate">From</label>
+                                <input id="fromDate" type="date" class="sr-filters__date-input"
+                                       value={fromDate} onchange={handleFromDate}/>
+                            </div>
+                            <div class="sr-filters__date-field">
+                                <label class="sr-filters__date-label" for="toDate">To</label>
+                                <input id="toDate" type="date" class="sr-filters__date-input"
+                                       value={toDate} onchange={handleToDate}/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <template if:true={hasActiveFilters}>
+                    <button class="sr-filters__clear" onclick={clearFilters}>Clear filters</button>
+                </template>
+
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="sr-loading">
+                <lightning-spinner alternative-text="Loading requests" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+
+            <template if:true={hasError}>
+                <div class="sr-error">
+                    <p class="sr-error__msg">{error}</p>
+                </div>
+            </template>
+
+            <template if:false={hasError}>
+
+                <p class="sr-count">{resultLabel}</p>
+
+                <template if:true={hasCases}>
+
+                    <div class="sr-table-wrap">
+                        <table class="sr-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Case #</th>
+                                    <th scope="col">CIRAS ID</th>
+                                    <th scope="col">Type</th>
+                                    <th scope="col">Subject</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={cases} for:item="c">
+                                    <tr key={c.Id} class="sr-table__row"
+                                        onclick={handleRowClick} data-id={c.Id}
+                                        tabindex="0" role="button"
+                                        aria-label={c.Subject}>
+                                        <td class="sr-table__case-num">{c.CaseNumber}</td>
+                                        <td class="sr-table__ciras">{c.CIRAS_Case_ID__c}</td>
+                                        <td>{c.Type}</td>
+                                        <td class="sr-table__subject">{c.Subject}</td>
+                                        <td><c-mil-wex-status-badge status={c.External_Status__c}></c-mil-wex-status-badge></td>
+                                        <td class="sr-table__date">{c.formattedDate}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="sr-cards">
+                        <template for:each={cases} for:item="c">
+                            <div key={c.Id} class="sr-card"
+                                 onclick={handleRowClick} data-id={c.Id}
+                                 role="button" tabindex="0"
+                                 aria-label={c.Subject}>
+                                <div class="sr-card__top">
+                                    <span class="sr-card__num">{c.CaseNumber}</span>
+                                    <c-mil-wex-status-badge status={c.External_Status__c}></c-mil-wex-status-badge>
+                                </div>
+                                <div class="sr-card__mid">
+                                    <span class="sr-card__type">{c.Type}</span>
+                                    <span class="sr-card__date">{c.formattedDate}</span>
+                                </div>
+                                <p class="sr-card__subject">{c.Subject}</p>
+                            </div>
+                        </template>
+                    </div>
+
+                </template>
+
+                <template if:false={hasCases}>
+                    <div class="sr-empty">
+                        <p class="sr-empty__msg">No service requests found.</p>
+                        <template if:true={hasActiveFilters}>
+                            <button class="sr-filters__clear" onclick={clearFilters}>Clear filters</button>
+                        </template>
+                    </div>
+                </template>
+
+            </template>
+        </template>
+
+    </div>
+</template>
