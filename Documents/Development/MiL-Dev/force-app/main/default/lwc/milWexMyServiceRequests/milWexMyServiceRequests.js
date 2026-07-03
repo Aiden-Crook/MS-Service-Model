@@ -26,6 +26,7 @@ export default class MilWexMyServiceRequests extends LightningElement {
         toDate: '$toDate'
     })
     wiredCases({ data, error }) {
+        if (data === undefined && error === undefined) return;  // C1: skip initial undefined fire
         this.isLoading = false;
         if (data) {
             this.cases = data.map(c => ({
@@ -41,7 +42,7 @@ export default class MilWexMyServiceRequests extends LightningElement {
                       })
                     : '—',
             }));
-            if (this._typeOptions.length === 0 && !this.typeFilter) {
+            if (this._typeOptions.length === 0) {  // C6: always populate options on unfiltered data
                 this._typeOptions = [...new Set(data.map(c => c.Type).filter(Boolean))].sort();
             }
             this.error = null;
@@ -64,9 +65,21 @@ export default class MilWexMyServiceRequests extends LightningElement {
         ];
     }
 
-    get typeOptions() { return this._typeOptions; }
-    get hasCases()    { return this.cases.length > 0; }
-    get hasError()    { return !!this.error; }
+    get typeOptions()   { return this._typeOptions; }
+
+    // C3: pre-compute options with selected flag so the template can bind selected={opt.selected}
+    // (LWC does not allow value= on <select> or function calls in templates)
+    get typeSelectOptions() {
+        const current = this.typeFilter ?? '';
+        return [
+            { value: '', label: 'All Types', selected: current === '' },
+            ...this._typeOptions.map(o => ({ value: o, label: o, selected: o === current }))
+        ];
+    }
+    get hasCases()      { return this.cases.length > 0; }
+    get hasError()      { return !!this.error; }
+    get fromDateValue() { return this.fromDate ?? ''; }   // C5: return '' so DOM date input clears
+    get toDateValue()   { return this.toDate ?? ''; }     // C5: return '' so DOM date input clears
 
     get hasActiveFilters() {
         return !!(this.statusFilter || this.typeFilter || this.fromDate || this.toDate);
@@ -81,6 +94,7 @@ export default class MilWexMyServiceRequests extends LightningElement {
 
     handleStatusFilter(evt) {
         const val = evt.currentTarget.dataset.value;
+        if (val === (this.statusFilter ?? '')) return;  // C7: prevent spinner lock on active pill
         this.isLoading = true;
         this.statusFilter = val || null;
     }
@@ -111,5 +125,12 @@ export default class MilWexMyServiceRequests extends LightningElement {
     handleRowClick(evt) {
         const id = evt.currentTarget.dataset.id;
         window.location.href = `${this.base}/request-detail?caseId=${id}`;
+    }
+
+    handleKeyDown(evt) {   // C8: keyboard navigation for table rows and cards
+        if (evt.key === 'Enter' || evt.key === ' ') {
+            evt.preventDefault();
+            this.handleRowClick(evt);
+        }
     }
 }

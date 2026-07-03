@@ -35,9 +35,8 @@
                     <div class="sr-filters__group">
                         <label class="sr-filters__label" for="typeFilter">Type</label>
                         <select id="typeFilter" class="sr-filters__select" onchange={handleTypeFilter}>
-                            <option value="">All Types</option>
-                            <template for:each={typeOptions} for:item="opt">
-                                <option key={opt} value={opt}>{opt}</option>
+                            <template for:each={typeSelectOptions} for:item="opt">
+                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
                             </template>
                         </select>
                     </div>
@@ -48,12 +47,12 @@
                             <div class="sr-filters__date-field">
                                 <label class="sr-filters__date-label" for="fromDate">From</label>
                                 <input id="fromDate" type="date" class="sr-filters__date-input"
-                                       value={fromDate} onchange={handleFromDate}/>
+                                       value={fromDateValue} onchange={handleFromDate}/>
                             </div>
                             <div class="sr-filters__date-field">
                                 <label class="sr-filters__date-label" for="toDate">To</label>
                                 <input id="toDate" type="date" class="sr-filters__date-input"
-                                       value={toDate} onchange={handleToDate}/>
+                                       value={toDateValue} onchange={handleToDate}/>
                             </div>
                         </div>
                     </div>
@@ -101,7 +100,7 @@
                             <tbody>
                                 <template for:each={cases} for:item="c">
                                     <tr key={c.Id} class="sr-table__row"
-                                        onclick={handleRowClick} data-id={c.Id}
+                                        onclick={handleRowClick} onkeydown={handleKeyDown} data-id={c.Id}
                                         tabindex="0" role="button"
                                         aria-label={c.Subject}>
                                         <td class="sr-table__case-num">{c.CaseNumber}</td>
@@ -119,7 +118,7 @@
                     <div class="sr-cards">
                         <template for:each={cases} for:item="c">
                             <div key={c.Id} class="sr-card"
-                                 onclick={handleRowClick} data-id={c.Id}
+                                 onclick={handleRowClick} onkeydown={handleKeyDown} data-id={c.Id}
                                  role="button" tabindex="0"
                                  aria-label={c.Subject}>
                                 <div class="sr-card__top">
