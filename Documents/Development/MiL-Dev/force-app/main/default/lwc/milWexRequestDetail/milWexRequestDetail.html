@@ -1,0 +1,153 @@
+<template>
+    <div class="rd-page">
+
+        <a href={backUrl} class="rd-back">&#8592; My Service Requests</a>
+
+        <template if:true={isLoading}>
+            <div class="rd-loading">
+                <lightning-spinner alternative-text="Loading request" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+
+            <template if:true={hasError}>
+                <div class="rd-error-card">
+                    <p class="rd-error-card__msg">{error}</p>
+                    <a href={backUrl} class="rd-error-card__link">&#8592; Back to My Service Requests</a>
+                </div>
+            </template>
+
+            <template if:false={hasError}>
+                <template if:true={caseRecord}>
+
+                    <div class="rd-header">
+                        <div class="rd-header__ids">
+                            <span class="rd-header__case-num">{caseRecord.CaseNumber}</span>
+                            <template if:true={caseRecord.CIRAS_Case_ID__c}>
+                                <span class="rd-header__sep" aria-hidden="true">·</span>
+                                <span class="rd-header__ciras">{caseRecord.CIRAS_Case_ID__c}</span>
+                            </template>
+                        </div>
+                        <c-mil-wex-status-badge status={caseRecord.External_Status__c}></c-mil-wex-status-badge>
+                    </div>
+
+                    <!-- Overview -->
+                    <div class="rd-section">
+                        <button class="rd-section__toggle" onclick={toggleSection} data-section="overview"
+                                aria-expanded={sections.overview}>
+                            <span class="rd-section__title">Overview</span>
+                            <span class={overviewChevronClass} aria-hidden="true">&#8250;</span>
+                        </button>
+                        <template if:true={sections.overview}>
+                            <div class="rd-section__body">
+                                <dl class="rd-fields">
+                                    <div class="rd-field">
+                                        <dt>Type</dt>
+                                        <dd>{caseRecord.Type}</dd>
+                                    </div>
+                                    <div class="rd-field">
+                                        <dt>Status</dt>
+                                        <dd>{caseRecord.External_Status__c}</dd>
+                                    </div>
+                                    <div class="rd-field">
+                                        <dt>Submitted</dt>
+                                        <dd>{formattedCreatedDate}</dd>
+                                    </div>
+                                    <div class="rd-field">
+                                        <dt>Last Updated</dt>
+                                        <dd>{formattedLastModified}</dd>
+                                    </div>
+                                    <template if:true={caseRecord.Expected_Settlement__c}>
+                                        <div class="rd-field">
+                                            <dt>Expected Settlement</dt>
+                                            <dd>{formattedExpectedSettlement}</dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Request Details -->
+                    <div class="rd-section">
+                        <button class="rd-section__toggle" onclick={toggleSection} data-section="details"
+                                aria-expanded={sections.details}>
+                            <span class="rd-section__title">Request Details</span>
+                            <span class={detailsChevronClass} aria-hidden="true">&#8250;</span>
+                        </button>
+                        <template if:true={sections.details}>
+                            <div class="rd-section__body">
+                                <dl class="rd-fields">
+                                    <template if:true={caseRecord.Subject}>
+                                        <div class="rd-field">
+                                            <dt>Subject</dt>
+                                            <dd>{caseRecord.Subject}</dd>
+                                        </div>
+                                    </template>
+                                    <template if:true={caseRecord.Description}>
+                                        <div class="rd-field rd-field--full">
+                                            <dt>Description</dt>
+                                            <dd class="rd-field__description">{caseRecord.Description}</dd>
+                                        </div>
+                                    </template>
+                                    <template if:true={caseRecord.Customer_Name__c}>
+                                        <div class="rd-field">
+                                            <dt>Contact Name</dt>
+                                            <dd>{caseRecord.Customer_Name__c}</dd>
+                                        </div>
+                                    </template>
+                                    <template if:true={caseRecord.Customer_Email__c}>
+                                        <div class="rd-field">
+                                            <dt>Email</dt>
+                                            <dd><a href={emailHref}>{caseRecord.Customer_Email__c}</a></dd>
+                                        </div>
+                                    </template>
+                                    <template if:true={caseRecord.Customer_Contact_Phone__c}>
+                                        <div class="rd-field">
+                                            <dt>Phone</dt>
+                                            <dd><a href={phoneHref}>{caseRecord.Customer_Contact_Phone__c}</a></dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Key Dates -->
+                    <div class="rd-section">
+                        <button class="rd-section__toggle" onclick={toggleSection} data-section="dates"
+                                aria-expanded={sections.dates}>
+                            <span class="rd-section__title">Key Dates</span>
+                            <span class={datesChevronClass} aria-hidden="true">&#8250;</span>
+                        </button>
+                        <template if:true={sections.dates}>
+                            <div class="rd-section__body">
+                                <dl class="rd-fields">
+                                    <div class="rd-field">
+                                        <dt>Created</dt>
+                                        <dd>{formattedCreatedDate}</dd>
+                                    </div>
+                                    <template if:true={caseRecord.Expected_Settlement__c}>
+                                        <div class="rd-field">
+                                            <dt>Expected Settlement</dt>
+                                            <dd>{formattedExpectedSettlement}</dd>
+                                        </div>
+                                    </template>
+                                    <template if:true={caseRecord.Completion_Date__c}>
+                                        <div class="rd-field">
+                                            <dt>Completion Date</dt>
+                                            <dd>{formattedCompletionDate}</dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </div>
+                        </template>
+                    </div>
+
+                </template>
+            </template>
+        </template>
+
+    </div>
+</template>
