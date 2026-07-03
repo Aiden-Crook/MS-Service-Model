@@ -2,7 +2,15 @@ import { LightningElement, wire, track } from 'lwc';
 import getMyServiceRequests from '@salesforce/apex/WEXServiceRequestController.getMyServiceRequests';
 import communityBasePath from '@salesforce/community/basePath';
 
-const STATUSES = ['Received', 'In Progress', 'Awaiting Information', 'Completed', 'Cancelled'];
+const STATUSES = [
+    { value: 'Draft',       label: 'Draft' },
+    { value: 'New',         label: 'New' },
+    { value: 'Submitted',   label: 'Submitted' },
+    { value: 'In_Progress', label: 'In Progress' },
+    { value: 'Completed',   label: 'Completed' },
+    { value: 'Cancelled',   label: 'Cancelled' },
+    { value: 'On_Hold',     label: 'On Hold' },
+];
 
 export default class MilWexMyServiceRequests extends LightningElement {
     @track isLoading = true;
@@ -59,8 +67,8 @@ export default class MilWexMyServiceRequests extends LightningElement {
                 btnClass: `sr-filter-pill${!this.statusFilter ? ' sr-filter-pill--active' : ''}`
             },
             ...STATUSES.map(s => ({
-                label: s, value: s,
-                btnClass: `sr-filter-pill${this.statusFilter === s ? ' sr-filter-pill--active' : ''}`
+                label: s.label, value: s.value,
+                btnClass: `sr-filter-pill${this.statusFilter === s.value ? ' sr-filter-pill--active' : ''}`
             }))
         ];
     }
