@@ -15,6 +15,24 @@ private class WEXProfileControllerTest {
             MobilePhone = '0411111111', AccountId = acc.Id
         );
         insert con;
+        // The Account owner must have a role before a portal user can be inserted.
+        // System.runAs lifts the mixed-DML restriction so we can update the running
+        // user's role and insert the Community user in the same test setup block.
+        UserRole r = [SELECT Id FROM UserRole LIMIT 1];
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            update new User(Id = UserInfo.getUserId(), UserRoleId = r.Id);
+            Profile p = [SELECT Id FROM Profile WHERE Name = 'Customer Community Plus User' LIMIT 1];
+            User u = new User(
+                FirstName = 'Jane', LastName = 'Doe',
+                Email = 'jane@example.com',
+                Username = 'jane@example.com.profiletest',
+                Alias = 'jdoe', ProfileId = p.Id, ContactId = con.Id,
+                LocaleSidKey = 'en_AU', LanguageLocaleKey = 'en_US',
+                TimeZoneSidKey = 'Australia/Sydney', EmailEncodingKey = 'UTF-8',
+                CommunityNickname = 'jdoe001'
+            );
+            insert u;
+        }
     }
 
     @IsTest
@@ -78,5 +96,31 @@ private class WEXProfileControllerTest {
         }
         Test.stopTest();
         System.assertEquals(true, threw, 'Expected AuraHandledException for blank password');
+    }
+
+    @IsTest
+    static void testGetMyProfile_withContact() {
+        User portalUser = [SELECT Id FROM User WHERE Username = 'jane@example.com.profiletest' LIMIT 1];
+        Test.startTest();
+        Map<String, String> profile;
+        System.runAs(portalUser) {
+            profile = WEXProfileController.getMyProfile();
+        }
+        Test.stopTest();
+        System.assertEquals('Jane', profile.get('firstName'), 'Expected firstName to be Jane');
+        System.assertEquals('jane@example.com', profile.get('email'), 'Expected email to be jane@example.com');
+    }
+
+    @IsTest
+    static void testUpdateMyProfile_updatesContact() {
+        User portalUser = [SELECT Id, ContactId FROM User WHERE Username = 'jane@example.com.profiletest' LIMIT 1];
+        Test.startTest();
+        System.runAs(portalUser) {
+            WEXProfileController.updateMyProfile('Updated', 'Name', 'updated@example.com', '0299998888', '0411998877');
+        }
+        Test.stopTest();
+        Contact con = [SELECT FirstName, Phone FROM Contact WHERE Id = :portalUser.ContactId LIMIT 1];
+        System.assertEquals('Updated', con.FirstName, 'Expected FirstName to be Updated');
+        System.assertEquals('0299998888', con.Phone, 'Expected Phone to be 0299998888');
     }
 }

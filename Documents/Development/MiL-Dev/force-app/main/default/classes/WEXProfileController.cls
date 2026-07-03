@@ -39,16 +39,26 @@ public with sharing class WEXProfileController {
             throw new AuraHandledException('No contact record found for your user.');
         }
         try {
-            update new Contact(
+            // The Customer Community Plus User profile has read-only on Contact at
+            // the object level, so we elevate to without sharing for this DML only.
+            // The query above (which determines WHICH contact to update) still runs
+            // with sharing so a user cannot update a contact they do not own.
+            new ContactWriter().write(new Contact(
                 Id          = u.ContactId,
                 FirstName   = firstName,
                 LastName    = lastName,
                 Email       = email,
                 Phone       = phone,
                 MobilePhone = mobilePhone
-            );
+            ));
         } catch (Exception e) {
             throw new AuraHandledException('Unable to save profile: ' + e.getMessage());
+        }
+    }
+
+    private without sharing class ContactWriter {
+        void write(Contact c) {
+            update c;
         }
     }
 
