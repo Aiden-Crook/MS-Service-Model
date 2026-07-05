@@ -118,66 +118,6 @@
             </div>
         </div>
 
-        <!-- ── Price Alerts ─────────────────────────────── -->
-        <div class="prof-card">
-            <div class="prof-card__header">
-                <h2 class="prof-card__title">Price Alerts</h2>
-                <button class="prof-btn prof-btn--primary" onclick={openAlertModal}>
-                    New Alert
-                </button>
-            </div>
-
-            <template if:true={alertsLoading}>
-                <div class="prof-loading">
-                    <lightning-spinner alternative-text="Loading alerts" size="small"></lightning-spinner>
-                </div>
-            </template>
-
-            <template if:true={hasAlerts}>
-                <div class="prof-table-wrap">
-                    <table class="prof-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Resource</th>
-                                <th scope="col">Direction</th>
-                                <th scope="col">Threshold</th>
-                                <th scope="col">Method</th>
-                                <th scope="col">Contact</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Last Triggered</th>
-                                <th scope="col"><span class="prof-sr-only">Actions</span></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template for:each={alertRows} for:item="row">
-                                <tr key={row.id}>
-                                    <td>{row.resource}</td>
-                                    <td>{row.direction}</td>
-                                    <td>{row.threshold}</td>
-                                    <td>{row.method}</td>
-                                    <td>{row.contact}</td>
-                                    <td>{row.status}</td>
-                                    <td>{row.lastTriggered}</td>
-                                    <td>
-                                        <button class="prof-btn prof-btn--danger-ghost"
-                                                data-id={row.id} onclick={cancelAlert}>
-                                            Cancel
-                                        </button>
-                                    </td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </div>
-            </template>
-
-            <template if:false={hasAlerts}>
-                <template if:false={alertsLoading}>
-                    <p class="prof-empty">No active price alerts. Create one above.</p>
-                </template>
-            </template>
-        </div>
-
     </div>
 
     <!-- ── Change Password Modal ──────────────────────── -->
@@ -227,72 +167,6 @@
                     </button>
                 </div>
             </template>
-        </div>
-    </template>
-
-    <!-- ── New Alert Modal ──────────────────────────────── -->
-    <template if:true={_alertOpen}>
-        <div class="prof-modal-backdrop" onclick={closeAlertModal}></div>
-        <div class="prof-modal" role="dialog" aria-modal="true" aria-labelledby="alertModalTitle">
-            <div class="prof-modal__header">
-                <h2 id="alertModalTitle" class="prof-modal__title">New Price Alert</h2>
-                <button class="prof-modal__close" onclick={closeAlertModal}
-                        aria-label="Close">&#x2715;</button>
-            </div>
-            <div class="prof-modal__body">
-                <div class="prof-form__group">
-                    <label class="prof-form__label" for="alertResource">Resource</label>
-                    <select id="alertResource" class="prof-form__select"
-                            data-field="resource" onchange={handleAlertChange}>
-                        <option value="">Select&#x2026;</option>
-                        <template for:each={resourceOptions} for:item="opt">
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        </template>
-                    </select>
-                </div>
-                <div class="prof-form__group">
-                    <label class="prof-form__label" for="alertDirection">Trigger When Price Is</label>
-                    <select id="alertDirection" class="prof-form__select"
-                            data-field="direction" onchange={handleAlertChange}>
-                        <template for:each={directionOptions} for:item="opt">
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        </template>
-                    </select>
-                </div>
-                <div class="prof-form__group">
-                    <label class="prof-form__label" for="alertThreshold">Threshold ($/ML)</label>
-                    <input id="alertThreshold" type="number" class="prof-form__input"
-                           min="0" step="0.01" value={_newAlert.threshold}
-                           data-field="threshold" onchange={handleAlertChange}/>
-                </div>
-                <div class="prof-form__group">
-                    <label class="prof-form__label" for="alertMethod">Notification Method</label>
-                    <select id="alertMethod" class="prof-form__select"
-                            data-field="method" onchange={handleAlertChange}>
-                        <template for:each={methodOptions} for:item="opt">
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        </template>
-                    </select>
-                </div>
-                <div class="prof-form__group">
-                    <label class="prof-form__label" for="alertContact">Contact Detail</label>
-                    <input id="alertContact" type="text" class="prof-form__input"
-                           value={_newAlert.contact} data-field="contact"
-                           placeholder="Email address or mobile number"
-                           onchange={handleAlertChange}/>
-                </div>
-                <template if:true={_alertError}>
-                    <p class="prof-error">{_alertError}</p>
-                </template>
-            </div>
-            <div class="prof-modal__footer">
-                <button class="prof-btn prof-btn--ghost" onclick={closeAlertModal}>Cancel</button>
-                <button class="prof-btn prof-btn--primary" onclick={saveAlert}
-                        disabled={_alertSaving}>
-                    <template if:true={_alertSaving}>Saving&#x2026;</template>
-                    <template if:false={_alertSaving}>Save Alert</template>
-                </button>
-            </div>
         </div>
     </template>
 
