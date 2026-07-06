@@ -134,7 +134,8 @@ export default class MilWexHeader extends NavigationMixin(LightningElement) {
         localStorage.setItem('wex_activeAccountId', id);
         this.dispatchEvent(new CustomEvent('accountswitch', {
             detail: { accountId: id, accountName: name },
-            bubbles: true
+            bubbles: true,
+            composed: true
         }));
     }
 
