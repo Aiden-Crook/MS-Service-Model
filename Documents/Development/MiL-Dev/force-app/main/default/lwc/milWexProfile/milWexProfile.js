@@ -21,6 +21,17 @@ export default class MilWexProfile extends LightningElement {
     get isEditing()      { return this._editing; }
     get isViewing()      { return !this._editing; }
 
+    get hasMailingAddress() {
+        const p = this.profile;
+        return p && (p.mailingStreet || p.mailingCity || p.mailingState || p.mailingPostalCode);
+    }
+
+    get mailingAddressFormatted() {
+        const p = this.profile || {};
+        return [p.mailingStreet, p.mailingCity, p.mailingState, p.mailingPostalCode, p.mailingCountry]
+            .filter(Boolean).join(', ');
+    }
+
     startEdit() {
         const p = this.profile || {};
         this._draft = {

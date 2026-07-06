@@ -47,6 +47,12 @@
                             <dt>Mobile</dt>
                             <dd>{profile.mobilePhone}</dd>
                         </div>
+                        <template if:true={hasMailingAddress}>
+                            <div class="prof-field prof-field--full">
+                                <dt>Postal Address</dt>
+                                <dd class="prof-field__address">{mailingAddressFormatted}</dd>
+                            </div>
+                        </template>
                     </dl>
                 </template>
             </template>

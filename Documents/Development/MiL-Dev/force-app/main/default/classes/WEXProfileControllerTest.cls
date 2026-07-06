@@ -12,7 +12,9 @@ private class WEXProfileControllerTest {
         Contact con = new Contact(
             FirstName = 'Jane', LastName = 'Doe',
             Email = 'jane@example.com', Phone = '0299999999',
-            MobilePhone = '0411111111', AccountId = acc.Id
+            MobilePhone = '0411111111', AccountId = acc.Id,
+            MailingStreet = '1 River Road', MailingCity = 'Deniliquin',
+            MailingState = 'NSW', MailingPostalCode = '2710', MailingCountry = 'Australia'
         );
         insert con;
         // The Account owner must have a role before a portal user can be inserted.
@@ -116,6 +118,9 @@ private class WEXProfileControllerTest {
         Test.stopTest();
         System.assertEquals('Jane', profile.get('firstName'), 'Expected firstName to be Jane');
         System.assertEquals('jane@example.com', profile.get('email'), 'Expected email to be jane@example.com');
+        System.assertEquals('1 River Road', profile.get('mailingStreet'), 'Expected mailingStreet');
+        System.assertEquals('Deniliquin', profile.get('mailingCity'), 'Expected mailingCity');
+        System.assertEquals('2710', profile.get('mailingPostalCode'), 'Expected mailingPostalCode');
     }
 
     @IsTest

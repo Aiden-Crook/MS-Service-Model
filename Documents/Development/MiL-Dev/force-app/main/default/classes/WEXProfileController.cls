@@ -14,15 +14,21 @@ public with sharing class WEXProfileController {
                 };
             }
             Contact c = [
-                SELECT FirstName, LastName, Email, Phone, MobilePhone
+                SELECT FirstName, LastName, Email, Phone, MobilePhone,
+                       MailingStreet, MailingCity, MailingState, MailingPostalCode, MailingCountry
                 FROM Contact WHERE Id = :u.ContactId LIMIT 1
             ];
             return new Map<String, String>{
-                'firstName'   => c.FirstName   != null ? c.FirstName   : '',
-                'lastName'    => c.LastName     != null ? c.LastName    : '',
-                'email'       => c.Email        != null ? c.Email       : '',
-                'phone'       => c.Phone        != null ? c.Phone       : '',
-                'mobilePhone' => c.MobilePhone  != null ? c.MobilePhone : ''
+                'firstName'       => c.FirstName       != null ? c.FirstName       : '',
+                'lastName'        => c.LastName        != null ? c.LastName        : '',
+                'email'           => c.Email           != null ? c.Email           : '',
+                'phone'           => c.Phone           != null ? c.Phone           : '',
+                'mobilePhone'     => c.MobilePhone     != null ? c.MobilePhone     : '',
+                'mailingStreet'   => c.MailingStreet   != null ? c.MailingStreet   : '',
+                'mailingCity'     => c.MailingCity     != null ? c.MailingCity     : '',
+                'mailingState'    => c.MailingState    != null ? c.MailingState    : '',
+                'mailingPostalCode' => c.MailingPostalCode != null ? c.MailingPostalCode : '',
+                'mailingCountry'  => c.MailingCountry  != null ? c.MailingCountry  : ''
             };
         } catch (Exception e) {
             throw new AuraHandledException('Unable to load profile: ' + e.getMessage());
