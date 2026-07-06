@@ -1,0 +1,121 @@
+<template>
+    <header class="mil-header">
+        <div class="mil-header__inner">
+
+            <!-- Logo -->
+            <a href="#" onclick={navigateHome} class="mil-header__logo" aria-label="Murray Irrigation home">
+                <img src={siteLogo} alt="Murray Irrigation" class="mil-logo__img"/>
+            </a>
+
+            <!-- Desktop nav -->
+            <nav class="mil-nav" aria-label="Portal navigation">
+                <template for:each={navItems} for:item="item">
+                    <template if:true={item.hasChildren}>
+                        <div key={item.label} class="mil-nav__item">
+                            <button class={item.btnClass} data-label={item.label}
+                                    aria-haspopup="true" aria-expanded={item.isOpen}
+                                    onclick={toggleDropdown}>
+                                {item.label}
+                                <svg class="mil-nav__chevron" xmlns="http://www.w3.org/2000/svg"
+                                     width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                                    <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5"
+                                          fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <div class={item.dropdownClass} role="menu">
+                                <template for:each={item.children} for:item="child">
+                                    <a key={child.label} href={child.href}
+                                       class="mil-nav__dropdown-link" role="menuitem"
+                                       onclick={closeAll}>
+                                        {child.label}
+                                    </a>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <template if:false={item.hasChildren}>
+                        <a key={item.label} href={item.href} class={item.cssClass}>{item.label}</a>
+                    </template>
+                </template>
+            </nav>
+
+            <!-- Account switcher (desktop only) -->
+            <template if:true={activeAccountName}>
+                <div class="mil-account-switcher">
+                    <span class="mil-account-switcher__label">Account</span>
+                    <span class="mil-account-switcher__name">{activeAccountName}</span>
+                    <template if:true={hasMultipleAccounts}>
+                        <div class="mil-account-switcher__control">
+                            <button class="mil-account-switcher__btn"
+                                    aria-haspopup="true" aria-expanded={accountMenuOpen}
+                                    onclick={toggleAccountMenu}>
+                                Switch
+                                <svg class="mil-nav__chevron" xmlns="http://www.w3.org/2000/svg"
+                                     width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                                    <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5"
+                                          fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <div class={accountMenuClass} role="menu">
+                                <template for:each={_accounts} for:item="acct">
+                                    <button key={acct.id} class="mil-account-menu__item" role="menuitem"
+                                            data-id={acct.id} data-name={acct.name}
+                                            onclick={selectAccount}>{acct.name}</button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Profile avatar (desktop) -->
+            <a href={profileUrl} class="mil-avatar-link" aria-label="My Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+            </a>
+
+            <!-- Hamburger (mobile) -->
+            <button class="mil-hamburger" aria-label="Open menu" aria-expanded={menuOpen} onclick={toggleMenu}>
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+
+        <!-- Mobile drawer -->
+        <template if:true={menuOpen}>
+            <nav class="mil-nav-mobile" aria-label="Mobile navigation">
+                <template for:each={mobileNavItems} for:item="item">
+                    <template if:true={item.isGroup}>
+                        <span key={item.label} class="mil-nav-mobile__group">{item.label}</span>
+                    </template>
+                    <template if:false={item.isGroup}>
+                        <a key={item.label} href={item.href}
+                           class="mil-nav-mobile__link" onclick={closeMenu}>
+                            {item.label}
+                        </a>
+                    </template>
+                </template>
+
+                <!-- Account switcher in mobile drawer -->
+                <template if:true={activeAccountName}>
+                    <div class="mil-nav-mobile__account">
+                        <span class="mil-nav-mobile__account-label">Active Account</span>
+                        <span class="mil-nav-mobile__account-name">{activeAccountName}</span>
+                        <template if:true={hasMultipleAccounts}>
+                            <template for:each={_accounts} for:item="acct">
+                                <button key={acct.id} class="mil-nav-mobile__account-item"
+                                        data-id={acct.id} data-name={acct.name}
+                                        onclick={selectAccount}>{acct.name}</button>
+                            </template>
+                        </template>
+                    </div>
+                </template>
+                <a href={profileUrl} class="mil-nav-mobile__link" onclick={closeMenu}>My Profile</a>
+            </nav>
+        </template>
+    </header>
+</template>
