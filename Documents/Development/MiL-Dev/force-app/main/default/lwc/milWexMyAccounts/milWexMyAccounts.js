@@ -19,6 +19,7 @@ export default class MilWexMyAccounts extends LightningElement {
         this._activeAccountId = localStorage.getItem(ACTIVE_ACCOUNT_KEY) || null;
         this._onAccountSwitch = (evt) => {
             this._activeAccountId = evt.detail.accountId;
+            localStorage.setItem(ACTIVE_ACCOUNT_KEY, evt.detail.accountId);
         };
         window.addEventListener('accountswitch', this._onAccountSwitch);
     }
@@ -59,6 +60,7 @@ export default class MilWexMyAccounts extends LightningElement {
 
     get accounts()        { return this.wiredAccounts?.data ?? []; }
     get accountsLoading() { return !this.wiredAccounts?.data && !this.wiredAccounts?.error; }
+    get accountsError()   { return this.wiredAccounts?.error?.body?.message ?? null; }
 
     get accountRows() {
         return this.accounts.map(a => ({

@@ -7,6 +7,54 @@
             </div>
         </template>
 
+        <!-- ── Zone 2: Water Accounts List ───────────── -->
+        <div class="acct-card">
+            <div class="acct-card__header">
+                <h2 class="acct-card__title">Water Accounts</h2>
+            </div>
+            <template if:true={accountsLoading}>
+                <div class="acct-loading">
+                    <lightning-spinner alternative-text="Loading accounts" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template if:true={accountsError}>
+                <p class="acct-error">{accountsError}</p>
+            </template>
+            <template if:false={accountsLoading}>
+                <template if:false={accountsError}>
+                    <div class="acct-table-wrap">
+                        <table class="acct-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Account Name</th>
+                                    <th scope="col">LRNO</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Area</th>
+                                    <th scope="col">Water Entitlements</th>
+                                    <th scope="col">Shares</th>
+                                    <th scope="col"><span class="acct-sr-only">View</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={accountRows} for:item="row">
+                                    <tr key={row.id} class={row.rowClass}
+                                        data-id={row.id} onclick={navigateToDetail}>
+                                        <td class="acct-table__name">{row.name}</td>
+                                        <td>{row.lrno}</td>
+                                        <td>{row.status}</td>
+                                        <td>{row.areaFmt}</td>
+                                        <td>{row.entFmt}</td>
+                                        <td>{row.sharesFmt}</td>
+                                        <td class="acct-table__arrow">&#8250;</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+            </template>
+        </div>
+
         <template if:false={noAccountSelected}>
 
             <!-- ── Zone 1: Account Summary ────────────────── -->
@@ -43,49 +91,6 @@
                             </div>
                         </template>
                     </dl>
-                </template>
-            </div>
-
-            <!-- ── Zone 2: Water Accounts List ───────────── -->
-            <div class="acct-card">
-                <div class="acct-card__header">
-                    <h2 class="acct-card__title">Water Accounts</h2>
-                </div>
-                <template if:true={accountsLoading}>
-                    <div class="acct-loading">
-                        <lightning-spinner alternative-text="Loading accounts" size="small"></lightning-spinner>
-                    </div>
-                </template>
-                <template if:false={accountsLoading}>
-                    <div class="acct-table-wrap">
-                        <table class="acct-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Account Name</th>
-                                    <th scope="col">LRNO</th>
-                                    <th scope="col">Status</th>
-                                    <th scope="col">Area</th>
-                                    <th scope="col">Water Entitlements</th>
-                                    <th scope="col">Shares</th>
-                                    <th scope="col"><span class="acct-sr-only">View</span></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <template for:each={accountRows} for:item="row">
-                                    <tr key={row.id} class={row.rowClass}
-                                        data-id={row.id} onclick={navigateToDetail}>
-                                        <td class="acct-table__name">{row.name}</td>
-                                        <td>{row.lrno}</td>
-                                        <td>{row.status}</td>
-                                        <td>{row.areaFmt}</td>
-                                        <td>{row.entFmt}</td>
-                                        <td>{row.sharesFmt}</td>
-                                        <td class="acct-table__arrow">&#8250;</td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
                 </template>
             </div>
 
