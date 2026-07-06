@@ -11,13 +11,12 @@
                 "backgroundImageConfig": "",
                 "backgroundImageOverlay": "rgba(0,0,0,0)",
                 "componentSpacerSize": "",
-                "dxpStyle": {},
                 "layoutDirectionDesktop": "row",
                 "layoutDirectionMobile": "column",
                 "layoutDirectionTablet": "column",
                 "maxContentWidth": "",
                 "sectionColumnGutterWidth": "",
-                "sectionConfig": "{\"UUID\": \"38aaa65c-1896-413a-b8b0-4311b79cab23\", \"columns\": [{\"UUID\": \"1076f208-c397-4e67-8942-538fd4147b9e\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionConfig": "{\"UUID\": \"fa2abec3-6a44-44d9-9d0d-ef9c5ae1f915\", \"columns\": [{\"UUID\": \"406e018f-0fe9-44f3-8a92-9837edb82f4e\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": []}]}",
                 "sectionMinHeight": "",
                 "sectionVerticalAlign": "flex-start"
               },
@@ -31,18 +30,18 @@
                       "type": "component"
                     }
                   ],
-                  "id": "5a0e0867-2cc5-4245-905c-5dffab5d7368",
+                  "id": "406e018f-0fe9-44f3-8a92-9837edb82f4e",
                   "name": "col1",
                   "title": "Column 1",
                   "type": "region"
                 }
               ],
               "definition": "community_layout:section",
-              "id": "e2327e75-a83f-4f53-a26c-d17c3846d675",
+              "id": "fa2abec3-6a44-44d9-9d0d-ef9c5ae1f915",
               "type": "component"
             }
           ],
-          "id": "6edc8a5a-9310-4dae-8e64-cb05430ae073",
+          "id": "d4a9b3bf-85e1-4a66-8a91-8ad9e74845c8",
           "name": "content",
           "title": "Content",
           "type": "region"
@@ -53,27 +52,26 @@
               "attributes": {
                 "customHeadTags": "",
                 "description": "",
-                "dxpStyle": {},
                 "pageTitle": "My Accounts",
                 "recordId": "{!recordId}"
               },
               "definition": "community_builder:seoAssistant",
-              "id": "05e3d543-2da7-4770-b611-12b79124920b",
+              "id": "3bdc028e-1061-4cc0-bce9-774b89afcbf4",
               "type": "component"
             }
           ],
-          "id": "a6ba855d-e951-4062-9b12-73fcfe9e84ae",
+          "id": "dfc412e8-c5cc-4266-9a45-89c39a9e2c79",
           "name": "sfdcHiddenRegion",
           "title": "sfdcHiddenRegion",
           "type": "region"
         }
       ],
       "definition": "community_layout:sldsFlexibleLayout",
-      "id": "76de8f37-5b08-44a1-a3d6-756536053879",
+      "id": "e5e0b4b4-009c-4be6-8e4e-d52a91dbadaf",
       "type": "component"
     },
     "dataProviders": [],
-    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "themeLayoutType": "Inner",
     "viewType": "custom-my-accounts"
   },
   "urlName": "my-accounts"
