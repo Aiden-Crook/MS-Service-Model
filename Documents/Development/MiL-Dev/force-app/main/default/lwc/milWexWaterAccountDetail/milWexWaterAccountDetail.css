@@ -1,0 +1,93 @@
+.wad-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.wad-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #0065a4;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.wad-back:hover { text-decoration: underline; }
+
+.wad-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 0 0.5rem;
+}
+.wad-header__name { font-size: 1.4rem; font-weight: 700; color: #1a1a1a; margin: 0 0 4px; }
+.wad-header__meta { font-size: 0.875rem; color: #6b7280; margin: 0; }
+
+.wad-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #e8f5e9;
+    color: #2e7d32;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.wad-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+.wad-card__title { font-size: 1rem; font-weight: 700; color: #1a1a1a; margin: 0 0 1.25rem; }
+
+.wad-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem 2rem;
+    margin: 0;
+}
+.wad-stat__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 6px;
+}
+.wad-stat__note  { font-size: 0.68rem; font-weight: 400; color: #9ca3af; text-transform: none; letter-spacing: 0; }
+.wad-stat__value { font-size: 1.5rem; font-weight: 700; color: #0065a4; margin: 0; }
+
+.wad-osr-hint { font-size: 0.875rem; color: #6b7280; margin: 0 0 1rem; }
+
+.wad-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.wad-btn--ghost { background: #ffffff; color: #374151; border-color: #d1d5db; }
+.wad-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.wad-loading { display: flex; justify-content: center; padding: 3rem 0; }
+.wad-error   { color: #c23934; font-size: 0.875rem; }
+
+@media (max-width: 640px) {
+    .wad-page  { padding: 1.25rem 1rem; }
+    .wad-stats { grid-template-columns: 1fr 1fr; }
+}
