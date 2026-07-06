@@ -61,7 +61,8 @@ public with sharing class WEXServiceRequestController {
             SELECT Id, Field, OldValue, NewValue, CreatedDate, CreatedBy.Name
             FROM CaseHistory
             WHERE CaseId = :caseId
-            ORDER BY CreatedDate ASC
+            AND Field IN ('External_Status__c', 'Status', 'Subject', 'Description', 'created')
+            ORDER BY CreatedDate DESC
             LIMIT 50
         ];
     }

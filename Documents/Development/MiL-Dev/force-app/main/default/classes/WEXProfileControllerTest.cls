@@ -18,7 +18,14 @@ private class WEXProfileControllerTest {
         // The Account owner must have a role before a portal user can be inserted.
         // System.runAs lifts the mixed-DML restriction so we can update the running
         // user's role and insert the Community user in the same test setup block.
-        UserRole r = [SELECT Id FROM UserRole LIMIT 1];
+        UserRole r;
+        List<UserRole> roles = [SELECT Id FROM UserRole LIMIT 1];
+        if (roles.isEmpty()) {
+            r = new UserRole(Name = 'Test Role', DeveloperName = 'Test_Role', RollupDescription = 'Test');
+            insert r;
+        } else {
+            r = roles[0];
+        }
         System.runAs(new User(Id = UserInfo.getUserId())) {
             update new User(Id = UserInfo.getUserId(), UserRoleId = r.Id);
             Profile p = [SELECT Id FROM Profile WHERE Name = 'Customer Community Plus User' LIMIT 1];
