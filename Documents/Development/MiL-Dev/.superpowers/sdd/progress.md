@@ -46,3 +46,6 @@ Worktree: skipped by user consent (2026-07-07) — repo root is $HOME with many 
 
 ## Post-build addition: New Customer Setup global action
 - [x] Added Global Quick Action (`New_Customer_Setup`, type Flow → Create_Account_Flow) to the org's "+" global actions menu, per user's follow-up request after confirming deployment (commit 53926b55). Retrieved the existing `Global-Global Layout` from the org first to avoid wiping its 9 existing default actions on deploy (a Layout deploy is a full replacement, not additive).
+
+## Bug found during Task 4 human verification (fixed)
+- [x] "Existing Company" lookup search returned zero results for any search term (commit dd5d158d). Root cause: `flowruntime:lookup`'s `fieldApiName` input parameter must reference an actual lookup/master-detail field — the build had it set to `Name` (a plain Text field), which silently breaks the component's search regardless of what's typed. Fixed to `ParentId` (Account's own self-referencing lookup field), confirmed against 2 independent web sources. Verified first that this wasn't a data or sharing/visibility issue (queried the org directly — the "Smith" accounts exist and are owned by the same user running the flow).
