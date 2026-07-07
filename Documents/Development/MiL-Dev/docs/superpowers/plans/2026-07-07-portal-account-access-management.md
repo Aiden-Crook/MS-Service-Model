@@ -222,7 +222,7 @@ private class WEXAccountAccessControllerTest {
             result = WEXAccountAccessController.getCompanyAccessList(landAcc.Id);
         }
         Test.stopTest();
-        System.assertEquals(3, result.size(), 'Owner should see all 3 access rows under the company');
+        System.assertEquals(4, result.size(), 'Owner should see all 4 access rows under the company (including the water-account row used by testGrantAccess_waterAccountSucceeds setup)');
     }
 
     @isTest
@@ -244,14 +244,17 @@ private class WEXAccountAccessControllerTest {
     @isTest
     static void testGetCompanyAccounts_ownerSucceeds() {
         Account landAcc = landAccount();
+        Account waterAcc = waterAccount();
         Test.startTest();
         List<Map<String, String>> result;
         System.runAs(ownerUser()) {
             result = WEXAccountAccessController.getCompanyAccounts(landAcc.Id);
         }
         Test.stopTest();
-        System.assertEquals(1, result.size(), 'Should return the one land account under this company');
-        System.assertEquals(landAcc.Id, result[0].get('id'));
+        System.assertEquals(2, result.size(), 'Should return both the land and water accounts under this company');
+        Set<String> returnedIds = new Set<String>{ result[0].get('id'), result[1].get('id') };
+        System.assert(returnedIds.contains(landAcc.Id), 'Should include the land account');
+        System.assert(returnedIds.contains(waterAcc.Id), 'Should include the water account');
     }
 
     @isTest
