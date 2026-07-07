@@ -4,7 +4,9 @@
 
 **Goal:** Build the Water Orders tab of the MiL WEX portal — the Water Orders list page, Order Detail page, the three Screen Flows that create and cancel orders, and retirement of the legacy `wexWaterOrder` component.
 
-**Architecture:** New `WEXWaterOrdersController` Apex class (`without sharing` + `isAccountAccessible()` guard, same shape as `WEXAccountsController`) serves two new LWCs — `milWexWaterOrders` (list) and `milWexOrderDetail` (detail) — which replace the `water_orders`/`order_detail` DXP view stubs. Order creation and cancellation are handled by three Screen Flows (`FLO_CreateStandardWaterOrder`, `FLO_CreateMultiflowWaterOrder`, `FLO_CancelWaterOrder`) sharing one reusable `SUB_UserAccessCheck` subflow, each hosted on its own new DXP route via Experience Builder's built-in Flow component. **Screen Flow tasks in this plan (6–9) follow a different build method than the Apex/LWC tasks**: Salesforce Screen Flows are built in Flow Builder's visual UI against a real org, not hand-typed as XML — no Screen Flow currently exists anywhere in this portal to pattern-match against (the Form 9/11/etc. routes reference host components that were never built either), so each flow task gives the complete element/screen/formula/decision spec to build against, then retrieves the resulting metadata into source once built.
+**Architecture:** New `WEXWaterOrdersController` Apex class (`without sharing` + `isAccountAccessible()` guard, same shape as `WEXAccountsController`) serves two new LWCs — `milWexWaterOrders` (list) and `milWexOrderDetail` (detail) — which replace the `water_orders`/`order_detail` DXP view stubs. Order creation and cancellation are handled by three Screen Flows (`FLO_CreateStandardWaterOrder`, `FLO_CreateMultiflowWaterOrder`, `FLO_CancelWaterOrder`) sharing one reusable `SUB_UserAccessCheck` subflow. **Every declarative/visual-builder surface in this plan is hand-authored as metadata instead** — no implementer subagent has browser/GUI access to Flow Builder or Experience Builder:
+- The `.flow-meta.xml` for each flow is hand-authored directly from the documented element/screen/formula/decision spec. Flow metadata is intricate — treat `sf project deploy start` the way you'd treat a failing test: a deploy error names the exact element and problem; fix the XML and redeploy, the same debug loop as a red Apex test. `recordChoiceSets` (record-backed choice lists) is the most likely first-pass deploy error. Screens deliberately use plain `DisplayText` summaries instead of the `flowruntime:dataTable` component for showing multiple records — hand-authoring that component's JSON-shaped input parameters blind is the single highest-risk pattern in Flow metadata, so this plan avoids it entirely. This is a real fidelity trade-off against the source design docs (which show a proper data table), not an oversight.
+- Each flow is hosted on its own new DXP route via a small dedicated LWC (`milCreateStandardWaterOrderHost`, `milCreateMultiflowWaterOrderHost`, `milCancelWaterOrderHost`) wrapping the standard `lightning-flow` base component, rather than Experience Builder's built-in Flow component — this plan has no verified example of that component's page-JSON "definition" string, whereas `lightning-flow` is a stable, documented base Lightning component and the DXP wiring pattern (swap the child component in `col1`) is already proven against the deployed `Water_Account_Detail__c` page. The host LWC's `onstatuschange` handler does the "redirect to `/water-orders` on completion" work the source docs assign to the page's Finish Behavior.
 
 **Tech Stack:** Salesforce Apex (API 62, `without sharing`), LWC (API 62, `if:true`/`if:false`, `for:each`/`for:item`), Salesforce Screen Flows, Experience Cloud LWR portal, `@salesforce/community/basePath`, `lightning/navigation` `CurrentPageReference`.
 
@@ -35,11 +37,14 @@
 - `force-app/main/default/classes/WEXWaterOrdersControllerTest.cls` (+ `.cls-meta.xml`)
 - `force-app/main/default/lwc/milWexWaterOrders/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
 - `force-app/main/default/lwc/milWexOrderDetail/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
-- `force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml` (built in Flow Builder, retrieved)
-- `force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml` (built in Flow Builder, retrieved)
-- `force-app/main/default/flows/FLO_CreateMultiflowWaterOrder.flow-meta.xml` (built in Flow Builder, retrieved)
-- `force-app/main/default/flows/FLO_CancelWaterOrder.flow-meta.xml` (built in Flow Builder, retrieved)
-- New DXP routes/views under `Portal1`: `create-water-order`, `create-multiflow-water-order`, `cancel-water-order` (built in Experience Builder, retrieved)
+- `force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml` (hand-authored, deployed via `sf`)
+- `force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml` (hand-authored, deployed via `sf`)
+- `force-app/main/default/flows/FLO_CreateMultiflowWaterOrder.flow-meta.xml` (hand-authored, deployed via `sf`)
+- `force-app/main/default/flows/FLO_CancelWaterOrder.flow-meta.xml` (hand-authored, deployed via `sf`)
+- `force-app/main/default/lwc/milCreateStandardWaterOrderHost/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
+- `force-app/main/default/lwc/milCreateMultiflowWaterOrderHost/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
+- `force-app/main/default/lwc/milCancelWaterOrderHost/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
+- New DXP routes/views under `Portal1` (all hand-authored, matching the deployed `Water_Account_Detail__c`/`water_account_detail` pattern): `Create_Water_Order__c`/`create_water_order`, `Create_Multiflow_Water_Order__c`/`create_multiflow_water_order`, `Cancel_Water_Order__c`/`cancel_water_order`
 
 **Modify:**
 - `force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/water_orders/content.json`
@@ -1410,45 +1415,120 @@ git commit -m "chore(water-orders): retire legacy wexWaterOrder LWC and WEXPorta
 ## Task 6: SUB_UserAccessCheck Subflow
 
 **Files:**
-- Create: `force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml` (built via Flow Builder, then retrieved)
+- Create: `force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml`
 
 **Interfaces:**
 - Produces: a callable subflow with two input variables (`varPermissionValue` Boolean, `varAccessExpiry` Date) and no output — ends normally if access is granted, shows an access-denied screen and stops if not. Consumed by Tasks 7–9.
 
-Build this in Flow Builder against the `MiL-Dev` org, following this spec exactly (drawn from the Cancel Water Order and Customer Portal technical design docs, where every other transactional flow on the portal is documented as calling this same subflow):
+This is the simplest of the four flows in this plan — one decision, one screen, no record operations — a good first flow to confirm the deploy/debug loop works before tackling Tasks 7–9.
 
-- [ ] **Step 1: Create a new Flow in Flow Builder**
-  - Setup → Flow → New Flow → **Screen Flow** (must support a screen when invoked as a subflow)
-  - Label: `SUB_UserAccessCheck`, API Name: `SUB_UserAccessCheck`
+- [ ] **Step 1: Write the flow metadata**
 
-- [ ] **Step 2: Add the two input variables**
-  - `varPermissionValue` — Data Type: Boolean, **Available for input** = true, Available for output = false
-  - `varAccessExpiry` — Data Type: Date, **Available for input** = true, Available for output = false (not required — callers may omit it if the permission field has no expiry concept)
+```xml
+<!-- force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>SUB_UserAccessCheck {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SUB_UserAccessCheck</label>
+    <processType>Flow</processType>
+    <status>Active</status>
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>DEC_AccessGranted</targetReference>
+        </connector>
+    </start>
+    <variables>
+        <name>varPermissionValue</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varAccessExpiry</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <decisions>
+        <name>DEC_AccessGranted</name>
+        <label>DEC_AccessGranted</label>
+        <locationX>200</locationX>
+        <locationY>50</locationY>
+        <defaultConnector>
+            <targetReference>SCR_AccessDenied</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Denied</defaultConnectorLabel>
+        <rules>
+            <name>Granted</name>
+            <label>Granted</label>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <conditions>
+                <leftValueReference>varPermissionValue</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varAccessExpiry</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varAccessExpiry</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDate</elementReference>
+                </rightValue>
+            </conditions>
+        </rules>
+    </decisions>
+    <screens>
+        <name>SCR_AccessDenied</name>
+        <label>SCR_AccessDenied</label>
+        <locationX>400</locationX>
+        <locationY>150</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtAccessDenied</name>
+            <fieldText>&lt;p&gt;You do not have permission to perform this action. Contact Murray Irrigation if you believe this is incorrect.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+</Flow>
+```
 
-- [ ] **Step 3: Add DEC_AccessGranted decision element**
-  - Outcome "Granted" (this becomes the default path — the flow just ends with no further elements): `{!varPermissionValue} = true` AND (`{!varAccessExpiry} {Is Null} true` OR `{!varAccessExpiry} >= {!$Flow.CurrentDate}`)
-  - Default outcome routes to a new Screen element `SCR_AccessDenied`
+The "Granted" rule has no `<connector>` — reaching it ends the flow immediately with no further elements, which is valid and intentional (there is nothing left to do when access is granted; control simply returns to the caller).
 
-- [ ] **Step 4: Add SCR_AccessDenied screen**
-  - One Display Text component: "You do not have permission to perform this action. Contact Murray Irrigation if you believe this is incorrect."
-  - No further screen components — this is a terminal message screen, followed immediately by an End element
-
-- [ ] **Step 5: Save and activate the flow**
-  - Save as `SUB_UserAccessCheck`, click **Activate**
-
-- [ ] **Step 6: Manually verify both paths**
-  - Debug the flow with `varPermissionValue = true`, `varAccessExpiry = null` → flow ends immediately, no screen shown
-  - Debug with `varPermissionValue = true`, `varAccessExpiry` set to yesterday → `SCR_AccessDenied` shown
-  - Debug with `varPermissionValue = false` → `SCR_AccessDenied` shown
-
-- [ ] **Step 7: Retrieve the flow into source**
+- [ ] **Step 2: Deploy**
 
 ```bash
-sf project retrieve start --metadata Flow:SUB_UserAccessCheck --target-org MiL-Dev
+sf project deploy start \
+  --source-dir force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml \
+  --ignore-conflicts --target-org MiL-Dev
 ```
-Expected: `force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml` created.
+Expected: Succeeded. If it fails, the error will name the exact element and attribute at fault — fix and redeploy.
 
-- [ ] **Step 8: Commit**
+- [ ] **Step 3: Manually verify both paths**
+
+In Setup → Flow → `SUB_UserAccessCheck` → Debug:
+  - `varPermissionValue = true`, `varAccessExpiry` empty → flow ends immediately, no screen shown
+  - `varPermissionValue = true`, `varAccessExpiry` set to yesterday → `SCR_AccessDenied` shown
+  - `varPermissionValue = false` → `SCR_AccessDenied` shown
+
+- [ ] **Step 4: Commit**
 
 ```bash
 git add force-app/main/default/flows/SUB_UserAccessCheck.flow-meta.xml
@@ -1460,223 +1540,2464 @@ git commit -m "feat(water-orders): add SUB_UserAccessCheck reusable permission-g
 ## Task 7: FLO_CreateStandardWaterOrder Screen Flow
 
 **Files:**
-- Create: `force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml` (built via Flow Builder, then retrieved)
-- New DXP route + view under `Portal1`: `create-water-order` (built via Experience Builder, then retrieved)
+- Create: `force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml`
+- Create: `force-app/main/default/lwc/milCreateStandardWaterOrderHost/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
+- Create: DXP route + view under `Portal1`: `Create_Water_Order__c`/`create_water_order` (hand-authored)
 
 **Interfaces:**
 - Consumes: `SUB_UserAccessCheck` subflow (Task 6)
 - Produces: one `Water_Order__c` (Draft) + one `Flow_Request__c` (Draft) on submission; ends by returning the user to `/water-orders`
 
-Build this in Flow Builder against `MiL-Dev`, following the full spec below (from `Flow Execution & Technical Design - Customer Portal.docx`, section on Create Standard Water Order):
+**Two deliberate simplifications vs. the source design doc** (both flagged in the plan's Architecture section — apply the same two to Task 8):
+1. Crop Usage is a plain optional text input (`varCropUsage`), not a picklist bound to the `Crop_Usage__c` field's values — binding a Screen field to an object picklist's values via `dynamicChoiceSets` is a corner of Flow metadata this plan has lower confidence hand-authoring correctly than a plain text field.
+2. The outlet's `Min_Flow_Rate__c`/`Max_Flow_Rate__c` bounds message and the duration/volume estimate are shown as static instructional text on `SCR_EnterOrderDetails` rather than as conditionally-visible inline validation messages — `DEC_OrderValuesValid` still gates progression correctly either way, this only affects how the user learns why they were sent back.
 
-- [ ] **Step 1: Create the Screen Flow**
-  - Label: `Create Standard Water Order`, API Name: `FLO_CreateStandardWaterOrder`
+- [ ] **Step 1: Write the flow metadata**
 
-- [ ] **Step 2: Access gate**
-  - `GET_AccountAccess`: Get Records on `Account_Access__c`, filter `PersonAccount__c = {!$User.AccountId}`, store first record → `rRunningUserAccess`
-  - Call `SUB_UserAccessCheck`: `varPermissionValue = {!rRunningUserAccess.Create_Water_Orders__c}`, `varAccessExpiry = {!rRunningUserAccess.Access_Expiry__c}`
+```xml
+<!-- force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>Create Standard Water Order {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Create Standard Water Order</label>
+    <processType>Flow</processType>
+    <status>Active</status>
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>GET_AccountAccess</targetReference>
+        </connector>
+    </start>
 
-- [ ] **Step 3: Outlet selection**
-  - `GET_EligibleOutlets`: Get Records on `Outlet__c` where `Status__c = 'Active'` AND `DMS_Sync_Status__c = 'Synced'` → `colEligibleOutlets` (all matching)
-  - `DEC_OutletsAvailable`: if `colEligibleOutlets` is empty → `SCR_NoOutlets` (Display Text: "No active, synchronised outlets are available for your account. Contact Murray Irrigation.", then End); default → `SCR_SelectOutlet`
-  - `SCR_SelectOutlet`: single-select record choice component sourced from `colEligibleOutlets`, displaying `Name`, `Outlet_Nickname__c`, `Outlet_Id__c` → `varSelectedOutletId`
+    <variables>
+        <name>rRunningUserAccess</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account_Access__c</objectType>
+    </variables>
+    <variables>
+        <name>colEligibleOutlets</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Outlet__c</objectType>
+    </variables>
+    <variables>
+        <name>rSelectedOutlet</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Outlet__c</objectType>
+    </variables>
+    <variables>
+        <name>varDerivedWaterAccountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>rDerivedWaterAccount</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>varCurrentWaterBalance</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varWaterOrderId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>rWaterOrder</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Water_Order__c</objectType>
+    </variables>
+    <variables>
+        <name>rFlowRequest</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Flow_Request__c</objectType>
+    </variables>
 
-- [ ] **Step 4: Derive Water Account and balance**
-  - `GET_SelectedOutlet`: Get Records on `Outlet__c` where `Id = {!varSelectedOutletId}` → `rSelectedOutlet` (fields: `Account__c`, `Min_Flow_Rate__c`, `Max_Flow_Rate__c`)
-  - `ASN_SetDerivedAccount`: Assignment, `varDerivedWaterAccountId = {!rSelectedOutlet.Account__c}`
-  - `GET_DerivedWaterAccount`: Get Records on `Account` where `Id = {!varDerivedWaterAccountId}` → `rDerivedWaterAccount` (fields: `Name`, `AccountNumber`, `Available_Water_Allocation__c`)
-  - `ASN_SetCurrentBalance`: Assignment, `varCurrentWaterBalance = {!rDerivedWaterAccount.Available_Water_Allocation__c}`
+    <formulas>
+        <name>frmFlowRateValid</name>
+        <dataType>Boolean</dataType>
+        <expression>{!varFlowRate} &gt;= {!rSelectedOutlet.Min_Flow_Rate__c} &amp;&amp; {!varFlowRate} &lt;= {!rSelectedOutlet.Max_Flow_Rate__c}</expression>
+    </formulas>
+    <formulas>
+        <name>frmStartInFuture</name>
+        <dataType>Boolean</dataType>
+        <expression>{!varStartDateTime} &gt; {!$Flow.CurrentDateTime}</expression>
+    </formulas>
+    <formulas>
+        <name>frmEndAfterStart</name>
+        <dataType>Boolean</dataType>
+        <expression>{!varEndDateTime} &gt; {!varStartDateTime}</expression>
+    </formulas>
+    <formulas>
+        <name>frmDurationEstimate</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <expression>ROUND(({!varEndDateTime} - {!varStartDateTime}) * 24, 2)</expression>
+    </formulas>
+    <formulas>
+        <name>frmVolumeEstimate</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <expression>ROUND({!varFlowRate} * ROUND(({!varEndDateTime} - {!varStartDateTime}) * 24, 2), 2)</expression>
+    </formulas>
+    <formulas>
+        <name>frmStartDateOnly</name>
+        <dataType>Date</dataType>
+        <expression>DATEVALUE({!varStartDateTime})</expression>
+    </formulas>
 
-- [ ] **Step 5: Order details screen**
-  - `SCR_EnterOrderDetails`: read-only display of `rDerivedWaterAccount.Name`/`AccountNumber` and `varCurrentWaterBalance`. Inputs: `varFlowRate` (Number, required), `varStartDateTime` (DateTime, required), `varEndDateTime` (DateTime, required), `varCropUsage` (Text, optional). Read-only formula displays: `frmDurationEstimate`, `frmVolumeEstimate`.
-  - Formula resources (create as Flow formula resources, not Apex):
-    - `frmFlowRateValid` = `{!varFlowRate} >= {!rSelectedOutlet.Min_Flow_Rate__c} && {!varFlowRate} <= {!rSelectedOutlet.Max_Flow_Rate__c}`
-    - `frmStartInFuture` = `{!varStartDateTime} > {!$Flow.CurrentDateTime}`
-    - `frmEndAfterStart` = `{!varEndDateTime} > {!varStartDateTime}`
-    - `frmDurationEstimate` = `ROUND(({!varEndDateTime} - {!varStartDateTime}) * 24, 2)`
-    - `frmVolumeEstimate` = `ROUND({!varFlowRate} * ROUND(({!varEndDateTime} - {!varStartDateTime}) * 24, 2), 2)` (duration inlined — Flow Builder formulas cannot reference other formulas)
-  - `DEC_OrderValuesValid`: `frmFlowRateValid = true AND frmStartInFuture = true AND frmEndAfterStart = true` → `SCR_ReviewAndConfirm`; default → back to `SCR_EnterOrderDetails` with validation messages shown per failed condition
+    <recordChoiceSets>
+        <name>ChoiceSet_EligibleOutlets</name>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Active</stringValue></value>
+        </filters>
+        <filters>
+            <field>DMS_Sync_Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Synced</stringValue></value>
+        </filters>
+        <limit>200</limit>
+        <object>Outlet__c</object>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+    </recordChoiceSets>
 
-- [ ] **Step 6: Review and create**
-  - `SCR_ReviewAndConfirm`: read-only summary (Outlet, Water Account, Flow Rate, Start, End, `frmDurationEstimate`, `frmVolumeEstimate`, Crop Usage) + required checkbox `varConfirmed`, Next/Submit disabled until checked
-  - `CRT_WaterOrder`: Create `Water_Order__c` — `Water_Account__c = {!varDerivedWaterAccountId}`, `Status__c = 'Draft'`, `Start_Date__c = DATE({!varStartDateTime})`, `Crop_Usage__c = {!varCropUsage}` (do NOT set `Season__c` or `DMS_Id__c`) → store new Id in `varWaterOrderId`. Fault path → `SCR_SaveFailed` ("Static text explaining the order could not be created. Try Again / Done.")
-  - `CRT_FlowRequest`: Create `Flow_Request__c` — `Water_Order__c = {!varWaterOrderId}`, `Outlet__c = {!varSelectedOutletId}`, `Flow_Rate__c = {!varFlowRate}`, `Start_Time__c = {!varStartDateTime}`, `End_Time__c = {!varEndDateTime}`, `Status__c = 'Draft'` (do NOT set `Duration__c` or `Volume_ML__c` — formulas). Fault path → `SCR_SaveFailed` (order already created — a genuine partial save; the message and screen are the same, this is a rare edge case documented for ops awareness, not a distinct UI state)
-  - End element: on success, the Experience Cloud page action redirects to `/water-orders` (configure via the page's "Finish Behavior", not a Flow Navigate element)
+    <recordLookups>
+        <name>GET_AccountAccess</name>
+        <label>GET_AccountAccess</label>
+        <locationX>100</locationX>
+        <locationY>50</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>SUB_UserAccessCheck_Call</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PersonAccount__c</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$User.AccountId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account_Access__c</object>
+        <outputReference>rRunningUserAccess</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Create_Water_Orders__c</queriedFields>
+        <queriedFields>Access_Expiry__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
 
-- [ ] **Step 7: Manually verify against the QA scenarios**
-  - Happy path: one Draft `Water_Order__c` + one Draft `Flow_Request__c` created, flow ends
-  - Outlet inactive or unsynced: not offered in `SCR_SelectOutlet`
-  - Flow rate out of bounds / start in past / end before start: each blocks progression past `SCR_EnterOrderDetails` with its own message
-  - Confirm `Duration__c`/`Volume_ML__c` on the created `Flow_Request__c` are populated by the formula (not by the flow)
-  - Force a fault on `CRT_WaterOrder` (e.g. temporarily make `Water_Account__c` required-and-blank) → `SCR_SaveFailed`, no records created
+    <subflows>
+        <name>SUB_UserAccessCheck_Call</name>
+        <label>SUB_UserAccessCheck_Call</label>
+        <locationX>100</locationX>
+        <locationY>150</locationY>
+        <connector>
+            <targetReference>GET_EligibleOutlets</targetReference>
+        </connector>
+        <flowName>SUB_UserAccessCheck</flowName>
+        <inputAssignments>
+            <name>varPermissionValue</name>
+            <value><elementReference>rRunningUserAccess.Create_Water_Orders__c</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varAccessExpiry</name>
+            <value><elementReference>rRunningUserAccess.Access_Expiry__c</elementReference></value>
+        </inputAssignments>
+    </subflows>
 
-- [ ] **Step 8: Build the /create-water-order page**
-  - Experience Builder → New Page → API Name/URL: `create-water-order`, Title: "Create Standard Water Order"
-  - Drag the standard **Flow** component onto the page, set Flow = `Create Standard Water Order`
-  - Publish the site
+    <recordLookups>
+        <name>GET_EligibleOutlets</name>
+        <label>GET_EligibleOutlets</label>
+        <locationX>100</locationX>
+        <locationY>250</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>DEC_OutletsAvailable</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Active</stringValue></value>
+        </filters>
+        <filters>
+            <field>DMS_Sync_Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Synced</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Outlet__c</object>
+        <outputReference>colEligibleOutlets</outputReference>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
 
-- [ ] **Step 9: Retrieve flow + new page into source**
+    <decisions>
+        <name>DEC_OutletsAvailable</name>
+        <label>DEC_OutletsAvailable</label>
+        <locationX>100</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>SCR_SelectOutlet</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Has Outlets</defaultConnectorLabel>
+        <rules>
+            <name>NoOutlets</name>
+            <label>NoOutlets</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>colEligibleOutlets</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>SCR_NoOutlets</targetReference>
+            </connector>
+        </rules>
+    </decisions>
+
+    <screens>
+        <name>SCR_NoOutlets</name>
+        <label>SCR_NoOutlets</label>
+        <locationX>300</locationX>
+        <locationY>450</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtNoOutlets</name>
+            <fieldText>&lt;p&gt;No active, synchronised outlets are available for your account. Contact Murray Irrigation.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <screens>
+        <name>SCR_SelectOutlet</name>
+        <label>SCR_SelectOutlet</label>
+        <locationX>100</locationX>
+        <locationY>450</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>GET_SelectedOutlet</targetReference>
+        </connector>
+        <fields>
+            <name>SelectOutletChoice</name>
+            <choiceReferences>ChoiceSet_EligibleOutlets</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Select Outlet</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <recordLookups>
+        <name>GET_SelectedOutlet</name>
+        <label>GET_SelectedOutlet</label>
+        <locationX>100</locationX>
+        <locationY>550</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ASN_SetDerivedAccount</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>SelectOutletChoice</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Outlet__c</object>
+        <outputReference>rSelectedOutlet</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Account__c</queriedFields>
+        <queriedFields>Min_Flow_Rate__c</queriedFields>
+        <queriedFields>Max_Flow_Rate__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <assignments>
+        <name>ASN_SetDerivedAccount</name>
+        <label>ASN_SetDerivedAccount</label>
+        <locationX>100</locationX>
+        <locationY>650</locationY>
+        <connector>
+            <targetReference>GET_DerivedWaterAccount</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>varDerivedWaterAccountId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>rSelectedOutlet.Account__c</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordLookups>
+        <name>GET_DerivedWaterAccount</name>
+        <label>GET_DerivedWaterAccount</label>
+        <locationX>100</locationX>
+        <locationY>750</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ASN_SetCurrentBalance</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>varDerivedWaterAccountId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <outputReference>rDerivedWaterAccount</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Available_Water_Allocation__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <assignments>
+        <name>ASN_SetCurrentBalance</name>
+        <label>ASN_SetCurrentBalance</label>
+        <locationX>100</locationX>
+        <locationY>850</locationY>
+        <connector>
+            <targetReference>SCR_EnterOrderDetails</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>varCurrentWaterBalance</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>rDerivedWaterAccount.Available_Water_Allocation__c</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <screens>
+        <name>SCR_EnterOrderDetails</name>
+        <label>SCR_EnterOrderDetails</label>
+        <locationX>100</locationX>
+        <locationY>950</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>DEC_OrderValuesValid</targetReference>
+        </connector>
+        <fields>
+            <name>txtAccountAndBalance</name>
+            <fieldText>&lt;p&gt;Water Account: {!rDerivedWaterAccount.Name}&lt;br/&gt;Available Balance (ML): {!varCurrentWaterBalance}&lt;/p&gt;&lt;p&gt;Flow rate must be between {!rSelectedOutlet.Min_Flow_Rate__c} and {!rSelectedOutlet.Max_Flow_Rate__c} ML/hr. Start must be in the future. End must be after start.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>varFlowRate</name>
+            <dataType>Number</dataType>
+            <fieldText>Flow Rate (ML/hr)</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <scale>2</scale>
+        </fields>
+        <fields>
+            <name>varStartDateTime</name>
+            <dataType>DateTime</dataType>
+            <fieldText>Start Date &amp; Time</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>varEndDateTime</name>
+            <dataType>DateTime</dataType>
+            <fieldText>End Date &amp; Time</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>varCropUsage</name>
+            <dataType>String</dataType>
+            <fieldText>Crop Usage (optional)</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>txtEstimates</name>
+            <fieldText>&lt;p&gt;Estimated Duration (hrs): {!frmDurationEstimate}&lt;br/&gt;Estimated Volume (ML): {!frmVolumeEstimate}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <decisions>
+        <name>DEC_OrderValuesValid</name>
+        <label>DEC_OrderValuesValid</label>
+        <locationX>100</locationX>
+        <locationY>1050</locationY>
+        <defaultConnector>
+            <targetReference>SCR_EnterOrderDetails</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Invalid</defaultConnectorLabel>
+        <rules>
+            <name>Valid</name>
+            <label>Valid</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>frmFlowRateValid</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>frmStartInFuture</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>frmEndAfterStart</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>SCR_ReviewAndConfirm</targetReference>
+            </connector>
+        </rules>
+    </decisions>
+
+    <screens>
+        <name>SCR_ReviewAndConfirm</name>
+        <label>SCR_ReviewAndConfirm</label>
+        <locationX>100</locationX>
+        <locationY>1150</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>DEC_Confirmed</targetReference>
+        </connector>
+        <fields>
+            <name>txtReviewSummary</name>
+            <fieldText>&lt;p&gt;Outlet: {!rSelectedOutlet.Id}&lt;br/&gt;Water Account: {!rDerivedWaterAccount.Name}&lt;br/&gt;Flow Rate (ML/hr): {!varFlowRate}&lt;br/&gt;Start: {!varStartDateTime}&lt;br/&gt;End: {!varEndDateTime}&lt;br/&gt;Estimated Duration (hrs): {!frmDurationEstimate}&lt;br/&gt;Estimated Volume (ML): {!frmVolumeEstimate}&lt;br/&gt;Crop Usage: {!varCropUsage}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>varConfirmed</name>
+            <dataType>Boolean</dataType>
+            <fieldText>I confirm the details above are correct</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <decisions>
+        <name>DEC_Confirmed</name>
+        <label>DEC_Confirmed</label>
+        <locationX>100</locationX>
+        <locationY>1250</locationY>
+        <defaultConnector>
+            <targetReference>SCR_ReviewAndConfirm</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Confirmed</defaultConnectorLabel>
+        <rules>
+            <name>ConfirmedYes</name>
+            <label>ConfirmedYes</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varConfirmed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>ASN_InitWaterOrder</targetReference>
+            </connector>
+        </rules>
+    </decisions>
+
+    <assignments>
+        <name>ASN_InitWaterOrder</name>
+        <label>ASN_InitWaterOrder</label>
+        <locationX>100</locationX>
+        <locationY>1350</locationY>
+        <connector>
+            <targetReference>CRT_WaterOrder</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Water_Account__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varDerivedWaterAccountId</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Draft</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Start_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>frmStartDateOnly</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Crop_Usage__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varCropUsage</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordCreates>
+        <name>CRT_WaterOrder</name>
+        <label>CRT_WaterOrder</label>
+        <locationX>100</locationX>
+        <locationY>1450</locationY>
+        <connector>
+            <targetReference>ASN_InitFlowRequest</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>SCR_SaveFailed</targetReference>
+        </faultConnector>
+        <assignRecordIdToReference>varWaterOrderId</assignRecordIdToReference>
+        <inputReference>rWaterOrder</inputReference>
+    </recordCreates>
+
+    <assignments>
+        <name>ASN_InitFlowRequest</name>
+        <label>ASN_InitFlowRequest</label>
+        <locationX>100</locationX>
+        <locationY>1550</locationY>
+        <connector>
+            <targetReference>CRT_FlowRequest</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>rFlowRequest.Water_Order__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varWaterOrderId</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rFlowRequest.Outlet__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>SelectOutletChoice</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rFlowRequest.Flow_Rate__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varFlowRate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rFlowRequest.Start_Time__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varStartDateTime</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rFlowRequest.End_Time__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varEndDateTime</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rFlowRequest.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Draft</stringValue></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordCreates>
+        <name>CRT_FlowRequest</name>
+        <label>CRT_FlowRequest</label>
+        <locationX>100</locationX>
+        <locationY>1650</locationY>
+        <faultConnector>
+            <targetReference>SCR_SaveFailed</targetReference>
+        </faultConnector>
+        <inputReference>rFlowRequest</inputReference>
+    </recordCreates>
+
+    <screens>
+        <name>SCR_SaveFailed</name>
+        <label>SCR_SaveFailed</label>
+        <locationX>350</locationX>
+        <locationY>1550</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtSaveFailed</name>
+            <fieldText>&lt;p&gt;The order could not be created. Please try again, or contact Murray Irrigation if the problem persists.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+</Flow>
+```
+
+`CRT_FlowRequest` has no outgoing `<connector>` — reaching it on success ends the flow immediately, matching the doc's "flow ends, EC page returns user to Water Orders list" (the redirect is configured on the DXP page, not in the flow).
+
+- [ ] **Step 2: Deploy**
 
 ```bash
-sf project retrieve start --metadata Flow:FLO_CreateStandardWaterOrder --target-org MiL-Dev
-sf project retrieve start \
-  --metadata "ExperienceBundle:Portal1" \
-  --target-org MiL-Dev
+sf project deploy start \
+  --source-dir force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml \
+  --ignore-conflicts --target-org MiL-Dev
 ```
-Expected: `force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml` created; new `create-water-order` route/view files appear under `force-app/main/default/digitalExperiences/site/Portal1/`.
+Expected: Succeeded. If not, the error identifies the exact element/field at fault — the most likely first-pass failure points are the `recordChoiceSets` block and the `DATEVALUE`/`ROUND` formula expressions. Fix and redeploy; this is the correctness check for this task, the same role a failing test plays for Apex.
 
-- [ ] **Step 10: Commit**
+- [ ] **Step 3: Manually verify against the QA scenarios**
+
+In Setup → Flow → `Create Standard Water Order` → Debug (or by actually running the flow once wired to the page in Step 5):
+  - Happy path: one Draft `Water_Order__c` + one Draft `Flow_Request__c` created, flow ends
+  - Outlet inactive or unsynced: not offered in `SCR_SelectOutlet`'s choice list
+  - Flow rate out of bounds / start in past / end before start: each loops back to `SCR_EnterOrderDetails` without creating anything
+  - Confirm `Duration__c`/`Volume_ML__c` on the created `Flow_Request__c` are populated by the formula field, not by the flow
+  - Force a fault on `CRT_WaterOrder` (e.g. temporarily deactivate the flow's access to `Water_Account__c`) → `SCR_SaveFailed`, no records created
+
+- [ ] **Step 4: Write the milCreateStandardWaterOrderHost LWC**
+
+A thin host component embedding the base `lightning-flow` component — this avoids the DXP page's built-in Flow component entirely (whose page-JSON "definition" string this plan has no verified example for), using instead the exact same "swap the child component in col1" DXP wiring already proven in Task 4, plus the standard, well-documented `lightning/flow` module.
+
+```javascript
+// force-app/main/default/lwc/milCreateStandardWaterOrderHost/milCreateStandardWaterOrderHost.js
+import { LightningElement } from 'lwc';
+
+const FLOW_API_NAME = 'FLO_CreateStandardWaterOrder';
+const REDIRECT_URL = '/water-orders';
+
+export default class MilCreateStandardWaterOrderHost extends LightningElement {
+    flowApiName = FLOW_API_NAME;
+
+    handleStatusChange(event) {
+        if (event.detail.status === 'FINISHED') {
+            window.location.href = REDIRECT_URL;
+        }
+    }
+}
+```
+
+```html
+<!-- force-app/main/default/lwc/milCreateStandardWaterOrderHost/milCreateStandardWaterOrderHost.html -->
+<template>
+    <div class="fh-page">
+        <lightning-flow flow-api-name={flowApiName} onstatuschange={handleStatusChange}></lightning-flow>
+    </div>
+</template>
+```
+
+```css
+/* force-app/main/default/lwc/milCreateStandardWaterOrderHost/milCreateStandardWaterOrderHost.css */
+.fh-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+```
+
+```xml
+<!-- force-app/main/default/lwc/milCreateStandardWaterOrderHost/milCreateStandardWaterOrderHost.js-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+</LightningComponentBundle>
+```
+
+- [ ] **Step 5: Deploy the LWC**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/lwc/milCreateStandardWaterOrderHost \
+  --ignore-conflicts --target-org MiL-Dev
+```
+Expected: Succeeded, 4 files deployed.
+
+- [ ] **Step 6: Write the DXP route + view for /create-water-order**
+
+Both files follow the exact structure already confirmed against the deployed `Water_Account_Detail__c`/`water_account_detail` route+view pair — same shape, new UUIDs, new component reference.
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Water_Order__c/_meta.json
+{
+  "apiName" : "Create_Water_Order__c",
+  "type" : "sfdc_cms__route",
+  "path" : "routes"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Water_Order__c/content.json
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Create Standard Water Order",
+  "contentBody" : {
+    "activeViewId" : "create_water_order",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-create-water-order",
+    "urlPrefix" : "create-water-order"
+  },
+  "urlName" : "create-water-order"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_water_order/_meta.json
+{
+  "apiName": "create_water_order",
+  "type": "sfdc_cms__view",
+  "path": "views"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_water_order/content.json
+{
+  "type": "sfdc_cms__view",
+  "title": "Create Standard Water Order",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"7a1e2c10-1111-4aaa-8aaa-100000000001\", \"columns\": [{\"UUID\": \"7a1e2c10-1111-4aaa-8aaa-100000000002\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milCreateStandardWaterOrderHost",
+                      "id": "7a1e2c10-1111-4aaa-8aaa-100000000003",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "7a1e2c10-1111-4aaa-8aaa-100000000004",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "7a1e2c10-1111-4aaa-8aaa-100000000005",
+              "type": "component"
+            }
+          ],
+          "id": "7a1e2c10-1111-4aaa-8aaa-100000000006",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "pageTitle": "Create Standard Water Order",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "7a1e2c10-1111-4aaa-8aaa-100000000007",
+              "type": "component"
+            }
+          ],
+          "id": "7a1e2c10-1111-4aaa-8aaa-100000000008",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "7a1e2c10-1111-4aaa-8aaa-100000000009",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-create-water-order"
+  },
+  "urlName": "create-water-order"
+}
+```
+
+- [ ] **Step 7: Deploy and publish**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Water_Order__c \
+  --source-dir force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_water_order \
+  --ignore-conflicts --target-org MiL-Dev
+
+sf community publish --name "Portal" --target-org MiL-Dev
+```
+Expected: Succeeded. Navigate to `/create-water-order` — the flow renders inline. If the route/view deploys but the page 404s or renders blank, the `routeType`/`viewType`/`activeViewId` values are the most likely mismatch — cross-check them against `Water_Account_Detail__c`'s deployed files.
+
+- [ ] **Step 8: Commit**
 
 ```bash
 git add force-app/main/default/flows/FLO_CreateStandardWaterOrder.flow-meta.xml \
+        force-app/main/default/lwc/milCreateStandardWaterOrderHost \
         force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Water_Order__c \
         force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_water_order
 git commit -m "feat(water-orders): add FLO_CreateStandardWaterOrder flow + /create-water-order page"
 ```
-(Adjust the last two `git add` paths to whatever names Experience Builder actually generated for the new route/view — confirm with `git status` before committing.)
 
 ---
 
 ## Task 8: FLO_CreateMultiflowWaterOrder Screen Flow
 
 **Files:**
-- Create: `force-app/main/default/flows/FLO_CreateMultiflowWaterOrder.flow-meta.xml` (built via Flow Builder, then retrieved)
-- New DXP route + view under `Portal1`: `create-multiflow-water-order` (built via Experience Builder, then retrieved)
+- Create: `force-app/main/default/flows/FLO_CreateMultiflowWaterOrder.flow-meta.xml`
+- Create: `force-app/main/default/lwc/milCreateMultiflowWaterOrderHost/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
+- Create: DXP route + view under `Portal1`: `Create_Multiflow_Water_Order__c`/`create_multiflow_water_order` (hand-authored)
 
 **Interfaces:**
 - Consumes: `SUB_UserAccessCheck` subflow (Task 6)
 - Produces: one `Water_Order__c` (Draft) + N `Flow_Request__c` records (Draft, one per segment); ends by returning the user to `/water-orders`
 
-Build this in Flow Builder against `MiL-Dev`, following the full spec below (from the Customer Portal technical design doc's Create Multiflow Water Order section):
+This is the most complex flow in the plan. It reuses the same access-gate/outlet-selection/derived-account chain as Task 7 verbatim, then adds an interactive segment-capture loop (a screen that routes back to itself via a decision, not a `<loops>` element — that's only used later, to finalize the already-built segment collection before bulk-create). **Simplifications beyond the two already flagged for Task 7:** running totals (segment count, duration, volume) are tracked as running-sum variables rather than displaying a per-segment table, and "Edit Segments" is the standard Previous/Back screen button rather than a dedicated button — both avoid the `flowruntime:dataTable` component and an extra branching path, without losing the ability to review or go back and add more segments.
 
-- [ ] **Step 1: Create the Screen Flow**
-  - Label: `Create Multiflow Water Order`, API Name: `FLO_CreateMultiflowWaterOrder`
+- [ ] **Step 1: Write the flow metadata**
 
-- [ ] **Step 2: Access gate, outlet selection, derived account**
-  - Same as `FLO_CreateStandardWaterOrder` Steps 2–4: `GET_AccountAccess` → `SUB_UserAccessCheck` (`varPermissionValue = {!rRunningUserAccess.Create_Water_Orders__c}`) → `GET_EligibleOutlets` → `DEC_OutletsAvailable` → `SCR_SelectOutlet` → `GET_SelectedOutlet` → `ASN_SetDerivedAccount` → `GET_DerivedWaterAccount` → `ASN_SetCurrentBalance`
+```xml
+<!-- force-app/main/default/flows/FLO_CreateMultiflowWaterOrder.flow-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>Create Multiflow Water Order {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Create Multiflow Water Order</label>
+    <processType>Flow</processType>
+    <status>Active</status>
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>GET_AccountAccess</targetReference>
+        </connector>
+    </start>
 
-- [ ] **Step 3: Order-level crop usage**
-  - `SCR_SelectCropUsage`: read-only Water Account name + `varCurrentWaterBalance`. Multi-select picklist `varCropUsage` — captured once for the whole order, not per segment.
+    <variables>
+        <name>rRunningUserAccess</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account_Access__c</objectType>
+    </variables>
+    <variables>
+        <name>colEligibleOutlets</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Outlet__c</objectType>
+    </variables>
+    <variables>
+        <name>rSelectedOutlet</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Outlet__c</objectType>
+    </variables>
+    <variables>
+        <name>varDerivedWaterAccountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>rDerivedWaterAccount</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>varCurrentWaterBalance</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varTotalSegments</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRunningDurationTotal</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRunningVolumeTotal</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varLastSegmentEndDateTime</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>rSegment</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Flow_Request__c</objectType>
+    </variables>
+    <variables>
+        <name>colFlowSegments</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Flow_Request__c</objectType>
+    </variables>
+    <variables>
+        <name>colFinalFlowRequests</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Flow_Request__c</objectType>
+    </variables>
+    <variables>
+        <name>varWaterOrderId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>rWaterOrder</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Water_Order__c</objectType>
+    </variables>
 
-- [ ] **Step 4: Segment capture loop**
-  - Initialize `varTotalSegments = 0` (Number), `colFlowSegments` (empty collection of `Flow_Request__c` record variables)
-  - `SCR_DefineSegment`: inputs `varSegFlowRate` (Number, required), `varSegStartDateTime` (DateTime, required), `varSegEndDateTime` (DateTime, required); read-only `frmSegmentDurationEstimate`, `frmSegmentVolumeEstimate`; running totals display (`varTotalSegments`, running duration/volume sums — display only, computed from `colFlowSegments`); required radio/picklist `varSegmentAction` with values `Add Another Segment` | `Review Order`
-  - Formula resources:
-    - `frmSegmentTimingValid` = `({!varSegEndDateTime} > {!varSegStartDateTime}) && (({!varTotalSegments} = 0 && {!varSegStartDateTime} > {!$Flow.CurrentDateTime}) || ({!varTotalSegments} > 0 && {!varSegStartDateTime} > {!varLastSegmentEndDateTime}))`
-    - `frmSegmentFlowRateValid` = `{!varSegFlowRate} >= {!rSelectedOutlet.Min_Flow_Rate__c} && {!varSegFlowRate} <= {!rSelectedOutlet.Max_Flow_Rate__c}`
-    - `frmSegmentDurationEstimate` = `ROUND(({!varSegEndDateTime} - {!varSegStartDateTime}) * 24, 2)`
-    - `frmSegmentVolumeEstimate` = `ROUND({!varSegFlowRate} * ROUND(({!varSegEndDateTime} - {!varSegStartDateTime}) * 24, 2), 2)` (duration inlined)
-  - `DEC_SegmentValid`: `frmSegmentTimingValid = true AND frmSegmentFlowRateValid = true` → `ASN_AddSegmentToCollection`; default → back to `SCR_DefineSegment` with validation messages
-  - `ASN_AddSegmentToCollection`: build a `Flow_Request__c` record variable `rSegment` (`Flow_Rate__c = varSegFlowRate`, `Start_Time__c = varSegStartDateTime`, `End_Time__c = varSegEndDateTime`), add to `colFlowSegments`, set `varLastSegmentEndDateTime = varSegEndDateTime`, increment `varTotalSegments`
-  - `DEC_AddAnotherSegment`: `varSegmentAction = 'Add Another Segment'` → loop back to `SCR_DefineSegment` (clear `varSegmentAction` first); default → `SCR_ReviewSegments`
+    <choices>
+        <name>ChoiceAddAnother</name>
+        <choiceText>Add Another Segment</choiceText>
+        <dataType>String</dataType>
+        <value><stringValue>Add Another Segment</stringValue></value>
+    </choices>
+    <choices>
+        <name>ChoiceReviewOrder</name>
+        <choiceText>Review Order</choiceText>
+        <dataType>String</dataType>
+        <value><stringValue>Review Order</stringValue></value>
+    </choices>
 
-- [ ] **Step 5: Review and confirm**
-  - `SCR_ReviewSegments`: read-only table of `colFlowSegments` (Flow Rate, Start, End, Duration, Volume per row), totals (Total Segments, Total Duration, Total Volume), "Edit Segments" button routing back to `SCR_DefineSegment`
-  - `SCR_ReviewAndConfirm`: read-only Outlet, Water Account, Crop Usage, segment table, totals; required checkbox `varConfirmed`
+    <formulas>
+        <name>frmSegmentTimingValid</name>
+        <dataType>Boolean</dataType>
+        <expression>(({!varSegEndDateTime} &gt; {!varSegStartDateTime}) &amp;&amp; ((({!varTotalSegments} = 0) &amp;&amp; ({!varSegStartDateTime} &gt; {!$Flow.CurrentDateTime})) || (({!varTotalSegments} &gt; 0) &amp;&amp; ({!varSegStartDateTime} &gt; {!varLastSegmentEndDateTime}))))</expression>
+    </formulas>
+    <formulas>
+        <name>frmSegmentFlowRateValid</name>
+        <dataType>Boolean</dataType>
+        <expression>{!varSegFlowRate} &gt;= {!rSelectedOutlet.Min_Flow_Rate__c} &amp;&amp; {!varSegFlowRate} &lt;= {!rSelectedOutlet.Max_Flow_Rate__c}</expression>
+    </formulas>
+    <formulas>
+        <name>frmSegmentDurationEstimate</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <expression>ROUND(({!varSegEndDateTime} - {!varSegStartDateTime}) * 24, 2)</expression>
+    </formulas>
+    <formulas>
+        <name>frmSegmentVolumeEstimate</name>
+        <dataType>Number</dataType>
+        <scale>2</scale>
+        <expression>ROUND({!varSegFlowRate} * ROUND(({!varSegEndDateTime} - {!varSegStartDateTime}) * 24, 2), 2)</expression>
+    </formulas>
 
-- [ ] **Step 6: Create records**
-  - `CRT_WaterOrder`: Create `Water_Order__c` — `Water_Account__c = {!varDerivedWaterAccountId}`, `Status__c = 'Draft'`, `Crop_Usage__c = {!varCropUsage}` (do NOT set `Season__c`) → `varWaterOrderId`. Fault → `SCR_SaveFailed`.
-  - `LOOP_FlowSegments`: iterate `colFlowSegments` → current item `rLoopSegment`
-    - `ASN_InitLoopFlowRequest`: build `rFlowRequest` (`Water_Order__c = varWaterOrderId`, `Outlet__c = varSelectedOutletId`, `Flow_Rate__c = rLoopSegment.Flow_Rate__c`, `Start_Time__c = rLoopSegment.Start_Time__c`, `End_Time__c = rLoopSegment.End_Time__c`, `Status__c = 'Draft'`)
-    - `CRT_FlowRequestPerSegment`: Create `Flow_Request__c` from `rFlowRequest`. Fault → `SCR_SaveFailed` (order + any prior segments already exist — partial save, documented for ops remediation)
-  - End element: Experience Cloud page action redirects to `/water-orders` on success
+    <recordChoiceSets>
+        <name>ChoiceSet_EligibleOutlets</name>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Active</stringValue></value>
+        </filters>
+        <filters>
+            <field>DMS_Sync_Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Synced</stringValue></value>
+        </filters>
+        <limit>200</limit>
+        <object>Outlet__c</object>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+    </recordChoiceSets>
 
-- [ ] **Step 7: Manually verify against the QA scenarios**
-  - Happy path — 2 segments: `Water_Order__c` + 2 Draft `Flow_Request__c` created
-  - Happy path — 3 segments with Crop Usage: `Crop_Usage__c` set only on `Water_Order__c`, never on any `Flow_Request__c`
-  - First segment start in the past → blocked
-  - Second segment start before first segment's end (overlap) → blocked
-  - `varSegmentAction = 'Add Another Segment'` loops back and clears the field; `'Review Order'` proceeds to `SCR_ReviewSegments`
-  - `Duration__c`/`Volume_ML__c` on created records are formula-populated only
+    <recordLookups>
+        <name>GET_AccountAccess</name>
+        <label>GET_AccountAccess</label>
+        <locationX>100</locationX>
+        <locationY>50</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>SUB_UserAccessCheck_Call</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PersonAccount__c</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$User.AccountId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account_Access__c</object>
+        <outputReference>rRunningUserAccess</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Create_Water_Orders__c</queriedFields>
+        <queriedFields>Access_Expiry__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
 
-- [ ] **Step 8: Build the /create-multiflow-water-order page**
-  - Experience Builder → New Page → API Name/URL: `create-multiflow-water-order`, Title: "Create Multiflow Water Order"
-  - Drag the standard **Flow** component, set Flow = `Create Multiflow Water Order`
-  - Publish the site
+    <subflows>
+        <name>SUB_UserAccessCheck_Call</name>
+        <label>SUB_UserAccessCheck_Call</label>
+        <locationX>100</locationX>
+        <locationY>150</locationY>
+        <connector>
+            <targetReference>GET_EligibleOutlets</targetReference>
+        </connector>
+        <flowName>SUB_UserAccessCheck</flowName>
+        <inputAssignments>
+            <name>varPermissionValue</name>
+            <value><elementReference>rRunningUserAccess.Create_Water_Orders__c</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varAccessExpiry</name>
+            <value><elementReference>rRunningUserAccess.Access_Expiry__c</elementReference></value>
+        </inputAssignments>
+    </subflows>
 
-- [ ] **Step 9: Retrieve flow + new page into source**
+    <recordLookups>
+        <name>GET_EligibleOutlets</name>
+        <label>GET_EligibleOutlets</label>
+        <locationX>100</locationX>
+        <locationY>250</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>DEC_OutletsAvailable</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Active</stringValue></value>
+        </filters>
+        <filters>
+            <field>DMS_Sync_Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Synced</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Outlet__c</object>
+        <outputReference>colEligibleOutlets</outputReference>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
 
-```bash
-sf project retrieve start --metadata Flow:FLO_CreateMultiflowWaterOrder --target-org MiL-Dev
-sf project retrieve start --metadata "ExperienceBundle:Portal1" --target-org MiL-Dev
+    <decisions>
+        <name>DEC_OutletsAvailable</name>
+        <label>DEC_OutletsAvailable</label>
+        <locationX>100</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>SCR_SelectOutlet</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Has Outlets</defaultConnectorLabel>
+        <rules>
+            <name>NoOutlets</name>
+            <label>NoOutlets</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>colEligibleOutlets</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>SCR_NoOutlets</targetReference>
+            </connector>
+        </rules>
+    </decisions>
+
+    <screens>
+        <name>SCR_NoOutlets</name>
+        <label>SCR_NoOutlets</label>
+        <locationX>300</locationX>
+        <locationY>450</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtNoOutlets</name>
+            <fieldText>&lt;p&gt;No active, synchronised outlets are available for your account. Contact Murray Irrigation.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <screens>
+        <name>SCR_SelectOutlet</name>
+        <label>SCR_SelectOutlet</label>
+        <locationX>100</locationX>
+        <locationY>450</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>GET_SelectedOutlet</targetReference>
+        </connector>
+        <fields>
+            <name>SelectOutletChoice</name>
+            <choiceReferences>ChoiceSet_EligibleOutlets</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Select Outlet</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <recordLookups>
+        <name>GET_SelectedOutlet</name>
+        <label>GET_SelectedOutlet</label>
+        <locationX>100</locationX>
+        <locationY>550</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ASN_SetDerivedAccount</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>SelectOutletChoice</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Outlet__c</object>
+        <outputReference>rSelectedOutlet</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Account__c</queriedFields>
+        <queriedFields>Min_Flow_Rate__c</queriedFields>
+        <queriedFields>Max_Flow_Rate__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <assignments>
+        <name>ASN_SetDerivedAccount</name>
+        <label>ASN_SetDerivedAccount</label>
+        <locationX>100</locationX>
+        <locationY>650</locationY>
+        <connector>
+            <targetReference>GET_DerivedWaterAccount</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>varDerivedWaterAccountId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>rSelectedOutlet.Account__c</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordLookups>
+        <name>GET_DerivedWaterAccount</name>
+        <label>GET_DerivedWaterAccount</label>
+        <locationX>100</locationX>
+        <locationY>750</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ASN_SetCurrentBalance</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>varDerivedWaterAccountId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <outputReference>rDerivedWaterAccount</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Available_Water_Allocation__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <assignments>
+        <name>ASN_SetCurrentBalance</name>
+        <label>ASN_SetCurrentBalance</label>
+        <locationX>100</locationX>
+        <locationY>850</locationY>
+        <connector>
+            <targetReference>SCR_SelectCropUsage</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>varCurrentWaterBalance</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>rDerivedWaterAccount.Available_Water_Allocation__c</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <screens>
+        <name>SCR_SelectCropUsage</name>
+        <label>SCR_SelectCropUsage</label>
+        <locationX>100</locationX>
+        <locationY>950</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>SCR_DefineSegment</targetReference>
+        </connector>
+        <fields>
+            <name>txtAccountAndBalance</name>
+            <fieldText>&lt;p&gt;Water Account: {!rDerivedWaterAccount.Name}&lt;br/&gt;Available Balance (ML): {!varCurrentWaterBalance}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>varCropUsage</name>
+            <dataType>String</dataType>
+            <fieldText>Crop Usage (optional, applies to the whole order)</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <screens>
+        <name>SCR_DefineSegment</name>
+        <label>SCR_DefineSegment</label>
+        <locationX>100</locationX>
+        <locationY>1050</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>DEC_SegmentValid</targetReference>
+        </connector>
+        <fields>
+            <name>txtRunningTotals</name>
+            <fieldText>&lt;p&gt;Segments added so far: {!varTotalSegments}&lt;br/&gt;Running Duration Total (hrs): {!varRunningDurationTotal}&lt;br/&gt;Running Volume Total (ML): {!varRunningVolumeTotal}&lt;/p&gt;&lt;p&gt;Flow rate must be between {!rSelectedOutlet.Min_Flow_Rate__c} and {!rSelectedOutlet.Max_Flow_Rate__c} ML/hr. The first segment must start in the future; later segments must start after the previous segment ends.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>varSegFlowRate</name>
+            <dataType>Number</dataType>
+            <fieldText>Segment Flow Rate (ML/hr)</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <scale>2</scale>
+        </fields>
+        <fields>
+            <name>varSegStartDateTime</name>
+            <dataType>DateTime</dataType>
+            <fieldText>Segment Start Date &amp; Time</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>varSegEndDateTime</name>
+            <dataType>DateTime</dataType>
+            <fieldText>Segment End Date &amp; Time</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>txtSegmentEstimates</name>
+            <fieldText>&lt;p&gt;Estimated Duration (hrs): {!frmSegmentDurationEstimate}&lt;br/&gt;Estimated Volume (ML): {!frmSegmentVolumeEstimate}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>varSegmentAction</name>
+            <choiceReferences>ChoiceAddAnother</choiceReferences>
+            <choiceReferences>ChoiceReviewOrder</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>What would you like to do next?</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <decisions>
+        <name>DEC_SegmentValid</name>
+        <label>DEC_SegmentValid</label>
+        <locationX>100</locationX>
+        <locationY>1150</locationY>
+        <defaultConnector>
+            <targetReference>SCR_DefineSegment</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Invalid</defaultConnectorLabel>
+        <rules>
+            <name>Valid</name>
+            <label>Valid</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>frmSegmentTimingValid</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>frmSegmentFlowRateValid</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>ASN_AddSegmentToCollection</targetReference>
+            </connector>
+        </rules>
+    </decisions>
+
+    <assignments>
+        <name>ASN_AddSegmentToCollection</name>
+        <label>ASN_AddSegmentToCollection</label>
+        <locationX>100</locationX>
+        <locationY>1250</locationY>
+        <connector>
+            <targetReference>DEC_AddAnotherSegment</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>rSegment.Flow_Rate__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varSegFlowRate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rSegment.Start_Time__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varSegStartDateTime</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rSegment.End_Time__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varSegEndDateTime</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>colFlowSegments</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>rSegment</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varLastSegmentEndDateTime</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varSegEndDateTime</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varTotalSegments</assignToReference>
+            <operator>Add</operator>
+            <value><numberValue>1</numberValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varRunningDurationTotal</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>frmSegmentDurationEstimate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varRunningVolumeTotal</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>frmSegmentVolumeEstimate</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <decisions>
+        <name>DEC_AddAnotherSegment</name>
+        <label>DEC_AddAnotherSegment</label>
+        <locationX>100</locationX>
+        <locationY>1350</locationY>
+        <defaultConnector>
+            <targetReference>SCR_ReviewAndConfirm</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Review Order</defaultConnectorLabel>
+        <rules>
+            <name>AddAnother</name>
+            <label>AddAnother</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varSegmentAction</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>Add Another Segment</stringValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>SCR_DefineSegment</targetReference>
+            </connector>
+        </rules>
+    </decisions>
+
+    <screens>
+        <name>SCR_ReviewAndConfirm</name>
+        <label>SCR_ReviewAndConfirm</label>
+        <locationX>100</locationX>
+        <locationY>1450</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>DEC_Confirmed</targetReference>
+        </connector>
+        <fields>
+            <name>txtReviewSummary</name>
+            <fieldText>&lt;p&gt;Outlet: {!rSelectedOutlet.Id}&lt;br/&gt;Water Account: {!rDerivedWaterAccount.Name}&lt;br/&gt;Crop Usage: {!varCropUsage}&lt;br/&gt;Total Segments: {!varTotalSegments}&lt;br/&gt;Total Duration (hrs): {!varRunningDurationTotal}&lt;br/&gt;Total Volume (ML): {!varRunningVolumeTotal}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>varConfirmed</name>
+            <dataType>Boolean</dataType>
+            <fieldText>I confirm the details above are correct</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <decisions>
+        <name>DEC_Confirmed</name>
+        <label>DEC_Confirmed</label>
+        <locationX>100</locationX>
+        <locationY>1550</locationY>
+        <defaultConnector>
+            <targetReference>SCR_ReviewAndConfirm</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Confirmed</defaultConnectorLabel>
+        <rules>
+            <name>ConfirmedYes</name>
+            <label>ConfirmedYes</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varConfirmed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>ASN_InitWaterOrder</targetReference>
+            </connector>
+        </rules>
+    </decisions>
+
+    <assignments>
+        <name>ASN_InitWaterOrder</name>
+        <label>ASN_InitWaterOrder</label>
+        <locationX>100</locationX>
+        <locationY>1650</locationY>
+        <connector>
+            <targetReference>CRT_WaterOrder</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Water_Account__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varDerivedWaterAccountId</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Draft</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Crop_Usage__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varCropUsage</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordCreates>
+        <name>CRT_WaterOrder</name>
+        <label>CRT_WaterOrder</label>
+        <locationX>100</locationX>
+        <locationY>1750</locationY>
+        <connector>
+            <targetReference>LOOP_BuildFlowRequests</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>SCR_SaveFailed</targetReference>
+        </faultConnector>
+        <assignRecordIdToReference>varWaterOrderId</assignRecordIdToReference>
+        <inputReference>rWaterOrder</inputReference>
+    </recordCreates>
+
+    <loops>
+        <name>LOOP_BuildFlowRequests</name>
+        <label>LOOP_BuildFlowRequests</label>
+        <locationX>100</locationX>
+        <locationY>1850</locationY>
+        <collectionReference>colFlowSegments</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>ASN_FinalizeSegment</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>CRT_FlowRequestsBulk</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <assignments>
+        <name>ASN_FinalizeSegment</name>
+        <label>ASN_FinalizeSegment</label>
+        <locationX>250</locationX>
+        <locationY>1950</locationY>
+        <connector>
+            <targetReference>LOOP_BuildFlowRequests</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>LOOP_BuildFlowRequests.Water_Order__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varWaterOrderId</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>LOOP_BuildFlowRequests.Outlet__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>SelectOutletChoice</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>LOOP_BuildFlowRequests.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Draft</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>colFinalFlowRequests</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>LOOP_BuildFlowRequests</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordCreates>
+        <name>CRT_FlowRequestsBulk</name>
+        <label>CRT_FlowRequestsBulk</label>
+        <locationX>100</locationX>
+        <locationY>2050</locationY>
+        <faultConnector>
+            <targetReference>SCR_SaveFailed</targetReference>
+        </faultConnector>
+        <inputReference>colFinalFlowRequests</inputReference>
+    </recordCreates>
+
+    <screens>
+        <name>SCR_SaveFailed</name>
+        <label>SCR_SaveFailed</label>
+        <locationX>350</locationX>
+        <locationY>1950</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtSaveFailed</name>
+            <fieldText>&lt;p&gt;The order could not be created. Please try again, or contact Murray Irrigation if the problem persists.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+</Flow>
 ```
 
-- [ ] **Step 10: Commit**
+`LOOP_BuildFlowRequests` is referenced directly as the current-item record inside `ASN_FinalizeSegment` (`LOOP_BuildFlowRequests.Water_Order__c`, etc.) — Flow loops don't declare a separate loop variable, the loop element's own name is the current-item reference, same as `SUB_UserAccessCheck`'s subflow pattern isn't — don't confuse the two; this one is specific to `<loops>` elements.
+
+- [ ] **Step 2: Deploy**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/flows/FLO_CreateMultiflowWaterOrder.flow-meta.xml \
+  --ignore-conflicts --target-org MiL-Dev
+```
+Expected: Succeeded. The segment-timing formula (`frmSegmentTimingValid`) and the two-stage record-create-then-bulk-finalize loop are the parts most likely to need a second pass — fix per the deploy error and redeploy.
+
+- [ ] **Step 3: Manually verify against the QA scenarios**
+
+In Setup → Flow → `Create Multiflow Water Order` → Debug (or via the wired page once Step 5 is done):
+  - Happy path — 2 segments: `Water_Order__c` + 2 Draft `Flow_Request__c` created
+  - Happy path — 3 segments with Crop Usage: `Crop_Usage__c` set only on `Water_Order__c`, never on any `Flow_Request__c`
+  - First segment start in the past → `DEC_SegmentValid` loops back to `SCR_DefineSegment`
+  - Second segment start before first segment's end (overlap) → same, blocked
+  - Selecting `Add Another Segment` returns to `SCR_DefineSegment`; `Review Order` proceeds to `SCR_ReviewAndConfirm`
+  - `Duration__c`/`Volume_ML__c` on created records are formula-populated only
+
+- [ ] **Step 4: Write the milCreateMultiflowWaterOrderHost LWC**
+
+Same pattern as Task 7's host component, different flow API name.
+
+```javascript
+// force-app/main/default/lwc/milCreateMultiflowWaterOrderHost/milCreateMultiflowWaterOrderHost.js
+import { LightningElement } from 'lwc';
+
+const FLOW_API_NAME = 'FLO_CreateMultiflowWaterOrder';
+const REDIRECT_URL = '/water-orders';
+
+export default class MilCreateMultiflowWaterOrderHost extends LightningElement {
+    flowApiName = FLOW_API_NAME;
+
+    handleStatusChange(event) {
+        if (event.detail.status === 'FINISHED') {
+            window.location.href = REDIRECT_URL;
+        }
+    }
+}
+```
+
+```html
+<!-- force-app/main/default/lwc/milCreateMultiflowWaterOrderHost/milCreateMultiflowWaterOrderHost.html -->
+<template>
+    <div class="fh-page">
+        <lightning-flow flow-api-name={flowApiName} onstatuschange={handleStatusChange}></lightning-flow>
+    </div>
+</template>
+```
+
+```css
+/* force-app/main/default/lwc/milCreateMultiflowWaterOrderHost/milCreateMultiflowWaterOrderHost.css */
+.fh-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+```
+
+```xml
+<!-- force-app/main/default/lwc/milCreateMultiflowWaterOrderHost/milCreateMultiflowWaterOrderHost.js-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+</LightningComponentBundle>
+```
+
+- [ ] **Step 5: Deploy the LWC**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/lwc/milCreateMultiflowWaterOrderHost \
+  --ignore-conflicts --target-org MiL-Dev
+```
+Expected: Succeeded, 4 files deployed.
+
+- [ ] **Step 6: Write the DXP route + view for /create-multiflow-water-order**
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Multiflow_Water_Order__c/_meta.json
+{
+  "apiName" : "Create_Multiflow_Water_Order__c",
+  "type" : "sfdc_cms__route",
+  "path" : "routes"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Multiflow_Water_Order__c/content.json
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Create Multiflow Water Order",
+  "contentBody" : {
+    "activeViewId" : "create_multiflow_water_order",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-create-multiflow-water-order",
+    "urlPrefix" : "create-multiflow-water-order"
+  },
+  "urlName" : "create-multiflow-water-order"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_multiflow_water_order/_meta.json
+{
+  "apiName": "create_multiflow_water_order",
+  "type": "sfdc_cms__view",
+  "path": "views"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_multiflow_water_order/content.json
+{
+  "type": "sfdc_cms__view",
+  "title": "Create Multiflow Water Order",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"7a1e2c10-2222-4aaa-8aaa-200000000001\", \"columns\": [{\"UUID\": \"7a1e2c10-2222-4aaa-8aaa-200000000002\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milCreateMultiflowWaterOrderHost",
+                      "id": "7a1e2c10-2222-4aaa-8aaa-200000000003",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "7a1e2c10-2222-4aaa-8aaa-200000000004",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "7a1e2c10-2222-4aaa-8aaa-200000000005",
+              "type": "component"
+            }
+          ],
+          "id": "7a1e2c10-2222-4aaa-8aaa-200000000006",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "pageTitle": "Create Multiflow Water Order",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "7a1e2c10-2222-4aaa-8aaa-200000000007",
+              "type": "component"
+            }
+          ],
+          "id": "7a1e2c10-2222-4aaa-8aaa-200000000008",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "7a1e2c10-2222-4aaa-8aaa-200000000009",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-create-multiflow-water-order"
+  },
+  "urlName": "create-multiflow-water-order"
+}
+```
+
+- [ ] **Step 7: Deploy and publish**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Multiflow_Water_Order__c \
+  --source-dir force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_multiflow_water_order \
+  --ignore-conflicts --target-org MiL-Dev
+
+sf community publish --name "Portal" --target-org MiL-Dev
+```
+Expected: Succeeded. Navigate to `/create-multiflow-water-order` — the flow renders inline.
+
+- [ ] **Step 8: Commit**
 
 ```bash
 git add force-app/main/default/flows/FLO_CreateMultiflowWaterOrder.flow-meta.xml \
+        force-app/main/default/lwc/milCreateMultiflowWaterOrderHost \
         force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Create_Multiflow_Water_Order__c \
         force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/create_multiflow_water_order
 git commit -m "feat(water-orders): add FLO_CreateMultiflowWaterOrder flow + /create-multiflow-water-order page"
 ```
-(Adjust the route/view paths to whatever Experience Builder actually generated — confirm with `git status` before committing.)
 
 ---
 
 ## Task 9: FLO_CancelWaterOrder Screen Flow + Wire Cancel Button
 
 **Files:**
-- Create: `force-app/main/default/flows/FLO_CancelWaterOrder.flow-meta.xml` (built via Flow Builder, then retrieved)
-- New DXP route + view under `Portal1`: `cancel-water-order` (built via Experience Builder, then retrieved)
+- Create: `force-app/main/default/flows/FLO_CancelWaterOrder.flow-meta.xml`
+- Create: `force-app/main/default/lwc/milCancelWaterOrderHost/` (`.js`, `.html`, `.css`, `.js-meta.xml`)
+- Create: DXP route + view under `Portal1`: `Cancel_Water_Order__c`/`cancel_water_order` (hand-authored)
 
 **Interfaces:**
 - Consumes: `SUB_UserAccessCheck` subflow (Task 6); the flow reads `recordId` from the page URL's `id` parameter (the same `?id=` pattern `milWexOrderDetail` uses to navigate here)
 - Produces: sets the target `Water_Order__c` and all its `Flow_Request__c` children to `Cancelled`; ends by returning the user to `/water-orders`
 
-This flow's full spec was already fully documented and read during design — build in Flow Builder against `MiL-Dev` exactly as follows (from `Draft Flow Execution & Technical Design - Cancel Water Order and Cancel Trade v1.docx`, Section 2):
+**One more simplification beyond the two flagged in Task 7:** the confirmation screen tells the user their order's segments will all be cancelled together, but doesn't enumerate each one in a table (same `flowruntime:dataTable` risk called out in the Architecture section) — this also removes the need to count segments at all, since the message doesn't depend on the count.
 
-- [ ] **Step 1: Create the Screen Flow**
-  - Label: `Cancel Water Order`, API Name: `FLO_CancelWaterOrder`
-  - Input variable: `recordId` (Text, Available for input = true) — populated from the page's `id` URL parameter when the page is configured in Step 8
+- [ ] **Step 1: Write the flow metadata**
 
-- [ ] **Step 2: Access gate**
-  - `GET_AccountAccess`: Get Records on `Account_Access__c`, filter `PersonAccount__c = {!$User.AccountId}` → `rRunningUserAccess`
-  - Call `SUB_UserAccessCheck`: `varPermissionValue = {!rRunningUserAccess.Create_Water_Orders__c}`, `varAccessExpiry = {!rRunningUserAccess.Access_Expiry__c}`
+```xml
+<!-- force-app/main/default/flows/FLO_CancelWaterOrder.flow-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>Cancel Water Order {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Cancel Water Order</label>
+    <processType>Flow</processType>
+    <status>Active</status>
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>GET_AccountAccess</targetReference>
+        </connector>
+    </start>
 
-- [ ] **Step 3: Retrieve the order and check eligibility**
-  - `GET_WaterOrder`: Get Records on `Water_Order__c` where `Id = {!recordId}` → `rWaterOrder`. Fault → `SCR_Error` (generic retrieval-error message, stop — distinct from a save failure)
-  - `DEC_StatusEligible`: `{!rWaterOrder.Status__c} = 'Draft'` → continue; default → `SCR_NotEligible` (Display Text: "This order cannot be cancelled. Current status: {!rWaterOrder.Status__c}." — Back button only, no further action)
+    <variables>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>rRunningUserAccess</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account_Access__c</objectType>
+    </variables>
+    <variables>
+        <name>rWaterOrder</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Water_Order__c</objectType>
+    </variables>
+    <variables>
+        <name>colFlowRequests</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Flow_Request__c</objectType>
+    </variables>
+    <variables>
+        <name>colUpdatedFlowRequests</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Flow_Request__c</objectType>
+    </variables>
 
-- [ ] **Step 4: Retrieve segments and confirm**
-  - `GET_FlowRequests`: Get Records on `Flow_Request__c` where `Water_Order__c = {!recordId}` (no status filter — all child segments) → `colFlowRequests`. Fault → `SCR_Error`.
-  - `ASN_FlowRequestCount`: Assignment, `varFlowRequestCount = ` count of `colFlowRequests`
-  - `SCR_ConfirmCancelOrder`: read-only display (`rWaterOrder.Name`, `Water_Account__c`, `Status__c`, `Total_Volume_Requested_ML__c`); data table bound to `colFlowRequests` (Outlet, Flow Rate, Start Time, End Time) shown only when `varFlowRequestCount > 1`; required Long Text Area `varCancellationReason` (max 1000 chars) — Confirm button disabled until populated
+    <recordLookups>
+        <name>GET_AccountAccess</name>
+        <label>GET_AccountAccess</label>
+        <locationX>100</locationX>
+        <locationY>50</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>SUB_UserAccessCheck_Call</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PersonAccount__c</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$User.AccountId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account_Access__c</object>
+        <outputReference>rRunningUserAccess</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Create_Water_Orders__c</queriedFields>
+        <queriedFields>Access_Expiry__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
 
-- [ ] **Step 5: Cancel and cascade**
-  - `UPD_WaterOrder`: Update `rWaterOrder` — `Status__c = 'Cancelled'`, `Cancellation_Reason__c = {!varCancellationReason}`. Fault → `SCR_SaveFailed` ("The cancellation could not be completed. Try Again or Done." — no status change applied, safe to retry)
-  - `UPD_FlowRequests`: bulk Update every record in `colFlowRequests` — `Status__c = 'Cancelled'`. Fault → `SCR_SaveFailed` (order already shows Cancelled — this is a genuine partial save; the message notes this is flagged for ops remediation, distinct in meaning from the `UPD_WaterOrder` fault even though it routes to the same screen)
-  - `SCR_CancellationComplete`: confirmation message, "Done" button
-  - End element: Experience Cloud page action redirects to `/water-orders` on completion
+    <subflows>
+        <name>SUB_UserAccessCheck_Call</name>
+        <label>SUB_UserAccessCheck_Call</label>
+        <locationX>100</locationX>
+        <locationY>150</locationY>
+        <connector>
+            <targetReference>GET_WaterOrder</targetReference>
+        </connector>
+        <flowName>SUB_UserAccessCheck</flowName>
+        <inputAssignments>
+            <name>varPermissionValue</name>
+            <value><elementReference>rRunningUserAccess.Create_Water_Orders__c</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varAccessExpiry</name>
+            <value><elementReference>rRunningUserAccess.Access_Expiry__c</elementReference></value>
+        </inputAssignments>
+    </subflows>
 
-- [ ] **Step 6: Manually verify against the QA scenarios**
-  - Happy path, single segment: data table hidden (`varFlowRequestCount = 1`), order + its one Flow Request both move to Cancelled, reason stored
-  - Happy path, Multiflow with 3 segments: data table shown, all 3 Flow Requests listed and cancelled along with the order
-  - Blank Cancellation Reason: Confirm button stays disabled
-  - Order status `Submitted to DMS` or `Completed`: routes to `SCR_NotEligible`, no further action
-  - Force a fault on `UPD_FlowRequests` after `UPD_WaterOrder` succeeds → order shows Cancelled, Flow Requests unchanged, `SCR_SaveFailed` shown (confirm this partial-save state is visible for ops, not silently retried)
+    <recordLookups>
+        <name>GET_WaterOrder</name>
+        <label>GET_WaterOrder</label>
+        <locationX>100</locationX>
+        <locationY>250</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>DEC_StatusEligible</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>SCR_Error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>recordId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Water_Order__c</object>
+        <outputReference>rWaterOrder</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Water_Account__c</queriedFields>
+        <queriedFields>Status__c</queriedFields>
+        <queriedFields>Total_Volume_Requested_ML__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
 
-- [ ] **Step 7: Build the /cancel-water-order page**
-  - Experience Builder → New Page → API Name/URL: `cancel-water-order`, Title: "Cancel Water Order"
-  - Drag the standard **Flow** component, set Flow = `Cancel Water Order`, map the flow's `recordId` input variable to the page's `id` URL parameter (Experience Builder exposes page URL parameters as bindable inputs on the Flow component's property panel)
-  - Publish the site
+    <decisions>
+        <name>DEC_StatusEligible</name>
+        <label>DEC_StatusEligible</label>
+        <locationX>100</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>SCR_NotEligible</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Eligible</defaultConnectorLabel>
+        <rules>
+            <name>Eligible</name>
+            <label>Eligible</label>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>rWaterOrder.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>Draft</stringValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>GET_FlowRequests</targetReference>
+            </connector>
+        </rules>
+    </decisions>
 
-- [ ] **Step 8: Retrieve flow + new page into source**
+    <screens>
+        <name>SCR_NotEligible</name>
+        <label>SCR_NotEligible</label>
+        <locationX>300</locationX>
+        <locationY>450</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtNotEligible</name>
+            <fieldText>&lt;p&gt;This order cannot be cancelled. Current status: {!rWaterOrder.Status__c}.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
 
-```bash
-sf project retrieve start --metadata Flow:FLO_CancelWaterOrder --target-org MiL-Dev
-sf project retrieve start --metadata "ExperienceBundle:Portal1" --target-org MiL-Dev
+    <recordLookups>
+        <name>GET_FlowRequests</name>
+        <label>GET_FlowRequests</label>
+        <locationX>100</locationX>
+        <locationY>450</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>SCR_ConfirmCancelOrder</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>SCR_Error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Water_Order__c</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>recordId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Flow_Request__c</object>
+        <outputReference>colFlowRequests</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Status__c</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <screens>
+        <name>SCR_ConfirmCancelOrder</name>
+        <label>SCR_ConfirmCancelOrder</label>
+        <locationX>100</locationX>
+        <locationY>550</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>ASN_SetWaterOrderCancelled</targetReference>
+        </connector>
+        <fields>
+            <name>txtOrderSummary</name>
+            <fieldText>&lt;p&gt;Water Order: {!rWaterOrder.Name}&lt;br/&gt;Status: {!rWaterOrder.Status__c}&lt;br/&gt;Total Volume Requested (ML): {!rWaterOrder.Total_Volume_Requested_ML__c}&lt;/p&gt;&lt;p&gt;Cancelling this order will also cancel all of its delivery segments (Flow Requests).&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>varCancellationReason</name>
+            <dataType>String</dataType>
+            <fieldText>Cancellation Reason (required, max 1000 characters)</fieldText>
+            <fieldType>LargeTextArea</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <assignments>
+        <name>ASN_SetWaterOrderCancelled</name>
+        <label>ASN_SetWaterOrderCancelled</label>
+        <locationX>100</locationX>
+        <locationY>650</locationY>
+        <connector>
+            <targetReference>UPD_WaterOrder</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Cancelled</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>rWaterOrder.Cancellation_Reason__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varCancellationReason</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordUpdates>
+        <name>UPD_WaterOrder</name>
+        <label>UPD_WaterOrder</label>
+        <locationX>100</locationX>
+        <locationY>750</locationY>
+        <connector>
+            <targetReference>LOOP_MarkFlowRequestsCancelled</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>SCR_SaveFailed</targetReference>
+        </faultConnector>
+        <inputReference>rWaterOrder</inputReference>
+    </recordUpdates>
+
+    <loops>
+        <name>LOOP_MarkFlowRequestsCancelled</name>
+        <label>LOOP_MarkFlowRequestsCancelled</label>
+        <locationX>100</locationX>
+        <locationY>850</locationY>
+        <collectionReference>colFlowRequests</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>ASN_SetFRCancelled</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>UPD_FlowRequests</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <assignments>
+        <name>ASN_SetFRCancelled</name>
+        <label>ASN_SetFRCancelled</label>
+        <locationX>250</locationX>
+        <locationY>950</locationY>
+        <connector>
+            <targetReference>LOOP_MarkFlowRequestsCancelled</targetReference>
+        </connector>
+        <assignmentItems>
+            <assignToReference>LOOP_MarkFlowRequestsCancelled.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Cancelled</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>colUpdatedFlowRequests</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>LOOP_MarkFlowRequestsCancelled</elementReference></value>
+        </assignmentItems>
+    </assignments>
+
+    <recordUpdates>
+        <name>UPD_FlowRequests</name>
+        <label>UPD_FlowRequests</label>
+        <locationX>100</locationX>
+        <locationY>1050</locationY>
+        <connector>
+            <targetReference>SCR_CancellationComplete</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>SCR_SaveFailed</targetReference>
+        </faultConnector>
+        <inputReference>colUpdatedFlowRequests</inputReference>
+    </recordUpdates>
+
+    <screens>
+        <name>SCR_CancellationComplete</name>
+        <label>SCR_CancellationComplete</label>
+        <locationX>100</locationX>
+        <locationY>1150</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtCancellationComplete</name>
+            <fieldText>&lt;p&gt;The Water Order has been cancelled.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <screens>
+        <name>SCR_SaveFailed</name>
+        <label>SCR_SaveFailed</label>
+        <locationX>350</locationX>
+        <locationY>900</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtSaveFailed</name>
+            <fieldText>&lt;p&gt;The cancellation could not be completed. Please try again, or contact Murray Irrigation if the problem persists.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <screens>
+        <name>SCR_Error</name>
+        <label>SCR_Error</label>
+        <locationX>500</locationX>
+        <locationY>250</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>txtError</name>
+            <fieldText>&lt;p&gt;The Water Order could not be retrieved. Please try again.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+</Flow>
 ```
 
-- [ ] **Step 9: End-to-end manual check**
+Note the `UPD_WaterOrder` → `UPD_FlowRequests` fault distinction the design doc calls for is preserved here even though both route to the same `SCR_SaveFailed` screen: if `UPD_WaterOrder` faults, nothing changed (safe retry); if `UPD_FlowRequests` faults, the order already shows Cancelled while its Flow Requests don't — a genuine partial-save state. The screen doesn't distinguish the two in its message; if that distinction matters operationally, split `SCR_SaveFailed` into two screens with different text at implementation time — noting it here rather than silently dropping it.
+
+- [ ] **Step 2: Deploy**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/flows/FLO_CancelWaterOrder.flow-meta.xml \
+  --ignore-conflicts --target-org MiL-Dev
+```
+Expected: Succeeded. The two-stage loop-then-bulk-update pattern (`LOOP_MarkFlowRequestsCancelled` → `UPD_FlowRequests`) is the same shape proven in Task 8's `LOOP_BuildFlowRequests` — if one deploys clean the other should too.
+
+- [ ] **Step 3: Manually verify against the QA scenarios**
+
+In Setup → Flow → `Cancel Water Order` → Debug (or via the wired page once Step 5 is done):
+  - Happy path, single segment: order + its one Flow Request both move to Cancelled, reason stored
+  - Happy path, Multiflow with 3 segments: all 3 Flow Requests cancelled along with the order
+  - Blank Cancellation Reason: `LargeTextArea` required validation blocks progression
+  - Order status `Submitted to DMS` or `Completed`: routes to `SCR_NotEligible`, no further action
+  - Force a fault on `UPD_FlowRequests` after `UPD_WaterOrder` succeeds → order shows Cancelled, Flow Requests unchanged, `SCR_SaveFailed` shown
+
+- [ ] **Step 4: Write the milCancelWaterOrderHost LWC**
+
+Same pattern as the two Create host components, plus reading `recordId` from the URL — the same `CurrentPageReference.state.id` pattern already used in `milWexOrderDetail` (Task 3) — and passing it into the flow as an input variable.
+
+```javascript
+// force-app/main/default/lwc/milCancelWaterOrderHost/milCancelWaterOrderHost.js
+import { LightningElement, wire } from 'lwc';
+import { CurrentPageReference } from 'lightning/navigation';
+
+const FLOW_API_NAME = 'FLO_CancelWaterOrder';
+const REDIRECT_URL = '/water-orders';
+
+export default class MilCancelWaterOrderHost extends LightningElement {
+    flowApiName = FLOW_API_NAME;
+
+    @wire(CurrentPageReference) pageRef;
+
+    get inputVariables() {
+        const recordId = this.pageRef?.state?.id;
+        return recordId ? [{ name: 'recordId', type: 'String', value: recordId }] : [];
+    }
+
+    handleStatusChange(event) {
+        if (event.detail.status === 'FINISHED') {
+            window.location.href = REDIRECT_URL;
+        }
+    }
+}
+```
+
+```html
+<!-- force-app/main/default/lwc/milCancelWaterOrderHost/milCancelWaterOrderHost.html -->
+<template>
+    <div class="fh-page">
+        <lightning-flow
+            flow-api-name={flowApiName}
+            onstatuschange={handleStatusChange}
+            input-variables={inputVariables}>
+        </lightning-flow>
+    </div>
+</template>
+```
+
+```css
+/* force-app/main/default/lwc/milCancelWaterOrderHost/milCancelWaterOrderHost.css */
+.fh-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+```
+
+```xml
+<!-- force-app/main/default/lwc/milCancelWaterOrderHost/milCancelWaterOrderHost.js-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+</LightningComponentBundle>
+```
+
+- [ ] **Step 5: Deploy the LWC**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/lwc/milCancelWaterOrderHost \
+  --ignore-conflicts --target-org MiL-Dev
+```
+Expected: Succeeded, 4 files deployed.
+
+- [ ] **Step 6: Write the DXP route + view for /cancel-water-order**
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Cancel_Water_Order__c/_meta.json
+{
+  "apiName" : "Cancel_Water_Order__c",
+  "type" : "sfdc_cms__route",
+  "path" : "routes"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Cancel_Water_Order__c/content.json
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Cancel Water Order",
+  "contentBody" : {
+    "activeViewId" : "cancel_water_order",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-cancel-water-order",
+    "urlPrefix" : "cancel-water-order"
+  },
+  "urlName" : "cancel-water-order"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/cancel_water_order/_meta.json
+{
+  "apiName": "cancel_water_order",
+  "type": "sfdc_cms__view",
+  "path": "views"
+}
+```
+
+```json
+// force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/cancel_water_order/content.json
+{
+  "type": "sfdc_cms__view",
+  "title": "Cancel Water Order",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"7a1e2c10-3333-4aaa-8aaa-300000000001\", \"columns\": [{\"UUID\": \"7a1e2c10-3333-4aaa-8aaa-300000000002\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milCancelWaterOrderHost",
+                      "id": "7a1e2c10-3333-4aaa-8aaa-300000000003",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "7a1e2c10-3333-4aaa-8aaa-300000000004",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "7a1e2c10-3333-4aaa-8aaa-300000000005",
+              "type": "component"
+            }
+          ],
+          "id": "7a1e2c10-3333-4aaa-8aaa-300000000006",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "pageTitle": "Cancel Water Order",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "7a1e2c10-3333-4aaa-8aaa-300000000007",
+              "type": "component"
+            }
+          ],
+          "id": "7a1e2c10-3333-4aaa-8aaa-300000000008",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "7a1e2c10-3333-4aaa-8aaa-300000000009",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-cancel-water-order"
+  },
+  "urlName": "cancel-water-order"
+}
+```
+
+- [ ] **Step 7: Deploy and publish**
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Cancel_Water_Order__c \
+  --source-dir force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/cancel_water_order \
+  --ignore-conflicts --target-org MiL-Dev
+
+sf community publish --name "Portal" --target-org MiL-Dev
+```
+Expected: Succeeded.
+
+- [ ] **Step 8: End-to-end manual check**
   - Navigate to `/order-detail?id=<a Draft order>` — confirm the "Cancel Water Order" button (built in Task 3) is visible only for Draft orders and navigates to `/cancel-water-order?id=<orderId>`
+  - Confirm the flow receives the order Id (the confirmation screen shows the correct order Name/Status)
   - Complete the cancellation — confirm redirect to `/water-orders` and the order now shows `Cancelled`
 
-- [ ] **Step 10: Commit**
+- [ ] **Step 9: Commit**
 
 ```bash
 git add force-app/main/default/flows/FLO_CancelWaterOrder.flow-meta.xml \
+        force-app/main/default/lwc/milCancelWaterOrderHost \
         force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__route/Cancel_Water_Order__c \
         force-app/main/default/digitalExperiences/site/Portal1/sfdc_cms__view/cancel_water_order
 git commit -m "feat(water-orders): add FLO_CancelWaterOrder flow + /cancel-water-order page"
 ```
-(Adjust the route/view paths to whatever Experience Builder actually generated — confirm with `git status` before committing.)
