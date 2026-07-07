@@ -84,8 +84,8 @@ Create `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml`:
         </value>
     </choices>
 
-    <!-- ===================== Dynamic Choices ===================== -->
-    <dynamicChoiceGroups>
+    <!-- ===================== Dynamic Choice Sets ===================== -->
+    <dynamicChoiceSets>
         <name>Choice_Existing_Company_Records</name>
         <dataType>String</dataType>
         <displayField>Name</displayField>
@@ -102,8 +102,7 @@ Create `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml`:
         <sortField>Name</sortField>
         <sortOrder>Asc</sortOrder>
         <valueField>Id</valueField>
-        <type>RecordChoiceSet</type>
-    </dynamicChoiceGroups>
+    </dynamicChoiceSets>
 
     <!-- ===================== Variables ===================== -->
     <variables>
@@ -804,6 +803,26 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </value>
     </choices>
 
+    <!-- ===================== Dynamic Choice Sets ===================== -->
+    <dynamicChoiceSets>
+        <name>Choice_Existing_Company_Records</name>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varRTCompany.Id</elementReference>
+            </value>
+        </filters>
+        <limit>200</limit>
+        <object>Account</object>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+        <valueField>Id</valueField>
+    </dynamicChoiceSets>
+
     <!-- ===================== Decisions ===================== -->
     <decisions>
         <name>Decision_Company_Source</name>
@@ -1279,27 +1298,10 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </fields>
         <fields>
             <name>Existing_Company_Field</name>
+            <choiceReferences>Choice_Existing_Company_Records</choiceReferences>
             <dataType>String</dataType>
-            <extensionName>flowruntime:lookup</extensionName>
-            <fieldType>ComponentInstance</fieldType>
-            <inputParameters>
-                <name>objectApiName</name>
-                <value>
-                    <stringValue>Account</stringValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>fieldApiName</name>
-                <value>
-                    <stringValue>ParentId</stringValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>label</name>
-                <value>
-                    <stringValue>Select Existing Company</stringValue>
-                </value>
-            </inputParameters>
+            <fieldText>Select Existing Company</fieldText>
+            <fieldType>DropdownBox</fieldType>
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
