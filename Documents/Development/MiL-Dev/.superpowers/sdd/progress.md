@@ -54,5 +54,17 @@ Worktree: skipped by user consent (2026-07-07) — repo root is $HOME with many 
 ## Bug found during Task 4 human verification: ABN/ACN validation rules (fixed)
 - [x] "Unable to create the Company Account: FIELD_CUSTOM_VALIDATION_EXCEPTION: ABN is required..." (commit 2bf43da6). Root cause: pre-existing org validation rules `Account.ABN_Checksum` and `Account.ACN_Format` (Chuck Martin, 2026-06-03) require ABN/ACN presence + strict format on Company_Account (and Customer_Account for ABN) — never previously tracked in this repo, discovered via `sf org list metadata -m ValidationRule`. Not every company has an ABN captured yet or an ACN at all (sole traders/trusts). Per user direction, deactivated both (`active=false`) rather than deleting — org-wide change, affects all Account creation/edit paths, not just this flow. Reversible any time.
 
-## Follow-up feature requested (not yet designed): search-by-user + scale
-- User asked, after confirming the dropdown fix: (1) what happens as the Company Account list grows past the 200-record dynamicChoiceSets limit / becomes unwieldy as a plain dropdown, and (2) wants to search for an existing company **via a person/user** and attach new Water/Land accounts to that person's company. Brainstorming in progress — need to nail down exactly what "user" means in this org's data model (Contact? Portal User? Account_Access__c PersonAccount__c?) before designing the search mechanism. Not yet scoped into a task.
+## Follow-up feature requested: search-by-user + scale (design done, now building)
+- User asked, after confirming the dropdown fix: (1) what happens as the Company Account list grows past the 200-record dynamicChoiceSets limit / becomes unwieldy as a plain dropdown, and (2) wants to search for an existing company **via a person/user** and attach new Water/Land accounts to that person's company. Resolved: "user" = Contact name (confirmed via question); Contact.AccountId → Company Account confirmed to exist as a plain standard relationship in this org's data (queried directly). Spec: `docs/superpowers/specs/2026-07-07-existing-company-search-design.md`. Plan: `docs/superpowers/plans/2026-07-07-existing-company-search.md`.
+
+---
+
+# Existing Company Search — SDD Progress
+
+Plan: docs/superpowers/plans/2026-07-07-existing-company-search.md
+Spec: docs/superpowers/specs/2026-07-07-existing-company-search-design.md
+Branch start: d5197cc5 (commit adding this plan doc)
+Target org: MiL-Dev (same standing exception)
+
+## Tasks
+- [ ] Task 1: Search-first existing-company resolution (single task — search screen + 2 choice lists + resolver formula + rewiring)
