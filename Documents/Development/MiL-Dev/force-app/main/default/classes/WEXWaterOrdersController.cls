@@ -56,7 +56,7 @@ public without sharing class WEXWaterOrdersController {
             }
 
             List<Water_Order__c> orders = [
-                SELECT Id, Name, Water_Account__c, Season__r.Name, Status__c, Start_Date__c,
+                SELECT Id, Name, Water_Account__c, Water_Account__r.Name, Season__r.Name, Status__c, Start_Date__c,
                        Crop_Usage__c, Total_Volume_Requested_ML__c, Total_Volume_Delivered_ML__c,
                        DMS_Id__c, Cancellation_Reason__c
                 FROM Water_Order__c
@@ -92,6 +92,7 @@ public without sharing class WEXWaterOrdersController {
                 'id'                   => wo.Id,
                 'name'                 => wo.Name,
                 'waterAccount'         => wo.Water_Account__c,
+                'waterAccountName'     => wo.Water_Account__r != null ? wo.Water_Account__r.Name : '',
                 'season'               => wo.Season__r != null ? wo.Season__r.Name : '',
                 'status'               => wo.Status__c,
                 'startDate'            => wo.Start_Date__c != null ? String.valueOf(wo.Start_Date__c) : null,

@@ -12,7 +12,7 @@ export default class MilWexOrderDetail extends LightningElement {
     @wire(CurrentPageReference) pageRef;
 
     get _orderId() {
-        return this.pageRef?.state?.id ?? null;
+        return this.pageRef?.state?.id || undefined;
     }
 
     get _base() {
