@@ -701,97 +701,6 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
                 <elementReference>varTempRow</elementReference>
             </value>
         </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowLRNO</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowWaterEntitlements</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowGovernmentEntitlement</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowSnowyAdvance</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowWaterEntitlementClass</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowArea</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowDeliveryEntitlements</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowExemption</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowLWMPCapital</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowTFWBPerHa</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varAccountType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Water</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varAddAnotherChoice</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Yes</stringValue>
-            </value>
-        </assignmentItems>
         <connector>
             <targetReference>Decision_Add_Another</targetReference>
         </connector>
@@ -878,6 +787,22 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
             <stringValue>C</stringValue>
         </value>
     </choices>
+    <choices>
+        <name>Choice_Add_Accounts_Now_Yes</name>
+        <choiceText>Yes, add a Water or Land account</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Yes</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Add_Accounts_Now_No</name>
+        <choiceText>No, finish with just the Company Account</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>No</stringValue>
+        </value>
+    </choices>
 
     <!-- ===================== Decisions ===================== -->
     <decisions>
@@ -911,7 +836,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         <locationX>50</locationX>
         <locationY>700</locationY>
         <defaultConnector>
-            <targetReference>Screen_Add_Account</targetReference>
+            <targetReference>Screen_Add_Account_Prompt</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Valid</defaultConnectorLabel>
         <rules>
@@ -931,12 +856,37 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </rules>
     </decisions>
     <decisions>
+        <name>Decision_Add_Accounts_Now</name>
+        <label>Add Any Water/Land Accounts?</label>
+        <locationX>50</locationX>
+        <locationY>720</locationY>
+        <defaultConnector>
+            <targetReference>Screen_Stage2_Placeholder</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Add_Accounts_Now_Outcome</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Add_Accounts_Now_Field</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Screen_Add_Account</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Decision_LRNO_Duplicate</name>
         <label>Is LRNO Already Used?</label>
         <locationX>50</locationX>
         <locationY>950</locationY>
         <defaultConnector>
-            <targetReference>Assign_Append_Row</targetReference>
+            <targetReference>Loop_Check_Pending_LRNO</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No Duplicate</defaultConnectorLabel>
         <rules>
@@ -956,6 +906,31 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </rules>
     </decisions>
     <decisions>
+        <name>Decision_Pending_LRNO_Match</name>
+        <label>Does Pending Row Match LRNO?</label>
+        <locationX>150</locationX>
+        <locationY>1000</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Check_Pending_LRNO</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Match, Continue</defaultConnectorLabel>
+        <rules>
+            <name>Pending_Match_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varLoopPendingRow.LRNO__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Row_LRNO_Field</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_LRNO_Duplicate_Flag</targetReference>
+            </connector>
+            <label>Match Found</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Decision_Add_Another</name>
         <label>Add Another Account?</label>
         <locationX>50</locationX>
@@ -968,7 +943,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
             <name>Add_Another_Outcome</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>varAddAnotherChoice</leftValueReference>
+                <leftValueReference>Add_Another_Choice_Field</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Yes</stringValue>
@@ -987,16 +962,33 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
     <formulas>
         <name>frmlRowRecordTypeId</name>
         <dataType>String</dataType>
-        <expression>IF({!varAccountType} = "Water", {!varRTWater.Id}, {!varRTLand.Id})</expression>
+        <expression>IF({!Account_Type_Field} = "Water", {!varRTWater.Id}, {!varRTLand.Id})</expression>
     </formulas>
     <formulas>
         <name>frmlRowSummaryLine</name>
         <dataType>String</dataType>
-        <expression>IF({!varAccountType} = "Water", "Water Account: ", "Land Account: ") &amp; {!Row_Name_Field} &amp; " (LRNO " &amp; {!Row_LRNO_Field} &amp; ")" &amp; BR()</expression>
+        <expression>IF({!Account_Type_Field} = "Water", "Water Account: ", "Land Account: ") &amp; {!Row_Name_Field} &amp; " (LRNO " &amp; {!Row_LRNO_Field} &amp; ")" &amp; BR()</expression>
     </formulas>
 
     <interviewLabel>Create Account Flow {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Create Account Flow</label>
+
+    <!-- ===================== Loops ===================== -->
+    <loops>
+        <name>Loop_Check_Pending_LRNO</name>
+        <label>Check Pending Accounts for Duplicate LRNO</label>
+        <locationX>150</locationX>
+        <locationY>900</locationY>
+        <collectionReference>colPendingAccounts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <assignNextValueToReference>varLoopPendingRow</assignNextValueToReference>
+        <nextValueConnector>
+            <targetReference>Decision_Pending_LRNO_Match</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Assign_Append_Row</targetReference>
+        </noMoreValuesConnector>
+    </loops>
 
     <processMetadataValues>
         <name>BuilderType</name>
@@ -1356,6 +1348,30 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </fields>
     </screens>
     <screens>
+        <name>Screen_Add_Account_Prompt</name>
+        <label>Add Water or Land Accounts?</label>
+        <locationX>50</locationX>
+        <locationY>720</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Decision_Add_Accounts_Now</targetReference>
+        </connector>
+        <fields>
+            <name>Add_Accounts_Now_Field</name>
+            <choiceReferences>Choice_Add_Accounts_Now_Yes</choiceReferences>
+            <choiceReferences>Choice_Add_Accounts_Now_No</choiceReferences>
+            <dataType>String</dataType>
+            <defaultValue>
+                <stringValue>Yes</stringValue>
+            </defaultValue>
+            <fieldText>Would you like to add any Water or Land accounts now?</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+    </screens>
+    <screens>
         <name>Screen_Add_Account</name>
         <label>Add Water or Land Account</label>
         <locationX>50</locationX>
@@ -1398,7 +1414,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </fields>
         <fields>
             <name>LRNO_Duplicate_Error_Display</name>
-            <fieldText>&lt;p style="color:#B00020"&gt;This LRNO is already used by another account. Please enter a different LRNO.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p style="color:#B00020"&gt;This LRNO is already used by another account (or by another account you've already added in this session). Please enter a different LRNO.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -1494,6 +1510,9 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
             <name>Row_Exemption_Field</name>
             <choiceReferences>Choice_Exemption_None</choiceReferences>
             <dataType>String</dataType>
+            <defaultValue>
+                <stringValue>None</stringValue>
+            </defaultValue>
             <fieldText>Exemption Type</fieldText>
             <fieldType>DropdownBox</fieldType>
             <isRequired>false</isRequired>
@@ -1627,103 +1646,6 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         <objectType>Account</objectType>
     </variables>
     <variables>
-        <name>varAccountType</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowLRNO</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowWaterEntitlements</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowGovernmentEntitlement</name>
-        <dataType>Boolean</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowSnowyAdvance</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowWaterEntitlementClass</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowArea</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>4</scale>
-    </variables>
-    <variables>
-        <name>varRowDeliveryEntitlements</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowExemption</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowLWMPCapital</name>
-        <dataType>Currency</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowTFWBPerHa</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varAddAnotherChoice</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
         <name>varLRNODuplicateError</name>
         <dataType>Boolean</dataType>
         <isCollection>false</isCollection>
@@ -1732,6 +1654,14 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
     </variables>
     <variables>
         <name>varDuplicateLRNOMatch</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>varLoopPendingRow</name>
         <dataType>SObject</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
@@ -1796,15 +1726,16 @@ git commit -m "feat(create-account-flow): add Stage 2 — repeatable Water/Land 
 **Interfaces:**
 - Consumes: `colPendingAccounts` (SObject collection, Account, fully populated with `ParentId`/`RecordTypeId` — from Task 2), `varCompanyRecord`, `varPendingSummaryText`
 
-This task removes `Screen_Stage2_Placeholder`; `Decision_Add_Another`'s default connector now targets `Screen_Review`.
+This task removes `Screen_Stage2_Placeholder`. Two decisions can currently reach it — `Decision_Add_Accounts_Now`'s "No" default (the zero-accounts path) and `Decision_Add_Another`'s "Done" default (the finished-adding path) — both need their default connector retargeted to `Screen_Review`.
 
 - [ ] **Step 1: Replace the flow file**
 
 Take the Task 2 file and apply these changes:
 
 1. Remove the entire `Screen_Stage2_Placeholder` screen block.
-2. In `Decision_Add_Another`, change the `<defaultConnector>` target from `Screen_Stage2_Placeholder` to `Screen_Review`.
-3. Add these three new `<screens>` blocks and one new `<recordCreates>` block anywhere among the other screens/recordCreates:
+2. In `Decision_Add_Accounts_Now`, change the `<defaultConnector>` target from `Screen_Stage2_Placeholder` to `Screen_Review`.
+3. In `Decision_Add_Another`, change the `<defaultConnector>` target from `Screen_Stage2_Placeholder` to `Screen_Review`.
+4. Add these three new `<screens>` blocks and one new `<recordCreates>` block anywhere among the other screens/recordCreates:
 
 ```xml
     <screens>
@@ -1875,7 +1806,7 @@ Take the Task 2 file and apply these changes:
     </recordCreates>
 ```
 
-The full resulting file (for reference, so there is no ambiguity about the end state) is the Task 2 file with the `Screen_Stage2_Placeholder` block deleted, the `Decision_Add_Another` default connector updated, and the four blocks above added.
+The full resulting file (for reference, so there is no ambiguity about the end state) is the Task 2 file with the `Screen_Stage2_Placeholder` block deleted, both the `Decision_Add_Accounts_Now` and `Decision_Add_Another` default connectors updated, and the four blocks above added.
 
 - [ ] **Step 2: Deploy to MiL-Dev**
 
@@ -1888,7 +1819,7 @@ Ask the user (or do this yourself in a browser) to run the flow's Debug/Run mode
 1. Create a new Company Account, add one Water Account and one Land Account (different LRNOs), finish the loop → confirm the Review screen shows the Company name and both pending rows
 2. Click **Confirm & Create Accounts** (Next) → confirm the Success screen appears
 3. Query the results: `sf data query -o MiL-Dev -q "SELECT Id, Name, RecordType.DeveloperName, ParentId, LRNO__c, Status__c FROM Account WHERE ParentId != null ORDER BY CreatedDate DESC LIMIT 5"` → confirm both new accounts have the correct `ParentId` (the Company Account's Id), correct `RecordType.DeveloperName` (`Water_Only_Account` / `Land_Account`), and `Status__c = 'Active'`
-4. Run the flow again choosing *Use Existing Company* and add zero Water/Land accounts (go straight to "finish") → confirm Review shows "No accounts added" (or an empty list) and Confirm still succeeds with no accounts created
+4. Run the flow again choosing *Use Existing Company*, then on the "Would you like to add any Water or Land accounts now?" prompt choose *No* → confirm Review shows "No accounts added" (or an empty list) and Confirm still succeeds with no accounts created
 5. Report back: did both runs behave as expected? Any issues with the review summary text or record field values?
 
 - [ ] **Step 4: Commit**
