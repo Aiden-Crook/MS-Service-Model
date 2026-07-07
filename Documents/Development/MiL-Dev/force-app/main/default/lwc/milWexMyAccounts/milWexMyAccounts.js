@@ -9,6 +9,8 @@ const ACTIVE_ACCOUNT_KEY = 'wex_activeAccountId';
 export default class MilWexMyAccounts extends LightningElement {
 
     @track _activeAccountId = null;
+    @track _localStorageId = null;
+    @track wiredAccounts;
     _onAccountSwitch = null;
 
     get _base() {
@@ -16,9 +18,11 @@ export default class MilWexMyAccounts extends LightningElement {
     }
 
     connectedCallback() {
-        this._activeAccountId = localStorage.getItem(ACTIVE_ACCOUNT_KEY) || null;
+        this._localStorageId = localStorage.getItem(ACTIVE_ACCOUNT_KEY) || null;
+        this._activeAccountId = this._localStorageId;
         this._onAccountSwitch = (evt) => {
             this._activeAccountId = evt.detail.accountId;
+            this._localStorageId = evt.detail.accountId;
             localStorage.setItem(ACTIVE_ACCOUNT_KEY, evt.detail.accountId);
         };
         window.addEventListener('accountswitch', this._onAccountSwitch);
@@ -56,7 +60,12 @@ export default class MilWexMyAccounts extends LightningElement {
 
     // ── Zone 2: Accounts List ─────────────────────────────────
     @wire(getAccessibleAccountsList)
-    wiredAccounts;
+    wiredAccountsHandler(result) {
+        this.wiredAccounts = result;
+        if (!this._activeAccountId && result.data && result.data.length > 0) {
+            this._activeAccountId = result.data[0].id;
+        }
+    }
 
     get accounts()        { return this.wiredAccounts?.data ?? []; }
     get accountsLoading() { return !this.wiredAccounts?.data && !this.wiredAccounts?.error; }

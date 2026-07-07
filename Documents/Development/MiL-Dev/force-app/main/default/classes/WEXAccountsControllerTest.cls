@@ -3,8 +3,14 @@ private class WEXAccountsControllerTest {
 
     @TestSetup
     static void setup() {
+        Id waterRtId = Schema.SObjectType.Account
+            .getRecordTypeInfosByDeveloperName()
+            .get('Water_Only_Account')
+            .getRecordTypeId();
+
         Account acc = new Account(
             Name = 'Test Water Account',
+            RecordTypeId = waterRtId,
             ABN__c = '50110219460',
             ACN__c = '110219460',
             LRNO__c = 'LR001',
@@ -26,6 +32,20 @@ private class WEXAccountsControllerTest {
         // Create Case for activity tests
         Case c = new Case(AccountId = acc.Id, Subject = 'Test Case');
         insert c;
+
+        Water_Order__c wo = new Water_Order__c(
+            Water_Account__c = acc.Id,
+            Start_Date__c = Date.today()
+        );
+        insert wo;
+
+        Trade__c t = new Trade__c(
+            Account__c = acc.Id,
+            Quantity__c = 50.0,
+            Type__c = 'Buy',
+            Resource__c = 'Water_ML'
+        );
+        insert t;
 
         // Portal user — avoids mixed-DML restriction via System.runAs
         UserRole r;
@@ -49,6 +69,9 @@ private class WEXAccountsControllerTest {
                 CommunityNickname = 'tuser001'
             );
             insert u;
+            // Assign WEX portal user permission set so WITH USER_MODE FLS checks pass
+            PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'MiL_WEX_Portal_User' LIMIT 1];
+            insert new PermissionSetAssignment(AssigneeId = u.Id, PermissionSetId = ps.Id);
         }
     }
 
@@ -97,6 +120,10 @@ private class WEXAccountsControllerTest {
         System.assertNotEquals(null, result.get('trades'), 'Expected trades key');
         List<Object> cases = (List<Object>) result.get('cases');
         System.assertEquals(1, cases.size(), 'Expected 1 case');
+        List<Object> orders = (List<Object>) result.get('orders');
+        List<Object> trades = (List<Object>) result.get('trades');
+        System.assertEquals(1, orders.size(), 'Expected 1 order');
+        System.assertEquals(1, trades.size(), 'Expected 1 trade');
     }
 
     @IsTest
@@ -119,7 +146,8 @@ private class WEXAccountsControllerTest {
             result = WEXAccountsController.getAccessibleAccountsList();
         }
         Test.stopTest();
-        // Portal user has ContactId but User.AccountId — either path returns a list
-        System.assertNotEquals(null, result, 'Expected non-null result');
+        // Portal user has ContactId but no ACR — should get 1 account from fallback path (User.AccountId)
+        System.assertEquals(1, result.size(), 'Expected 1 account from fallback path');
+        System.assertEquals('Test Water Account', result[0].get('name'), 'Expected account name in fallback');
     }
 }

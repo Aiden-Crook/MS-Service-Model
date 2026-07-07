@@ -8,7 +8,7 @@ export default class MilWexWaterAccountDetail extends LightningElement {
     @wire(CurrentPageReference) pageRef;
 
     get _accountId() {
-        return this.pageRef?.state?.id ?? null;
+        return this.pageRef?.state?.id || undefined;
     }
 
     get _base() {

@@ -8,7 +8,7 @@ public with sharing class WEXAccountsController {
                        Available_Water_Allocation__c, Water_Allocation__c,
                        Water_Entitlements__c, Delivery_Entitlements__c, Shares__c,
                        Water_Entitlement_Class__c, ABN__c, ACN__c
-                FROM Account WHERE Id = :accountId LIMIT 1
+                FROM Account WHERE Id = :accountId WITH USER_MODE LIMIT 1
             ];
             return new Map<String, Object>{
                 'id'                       => a.Id,
@@ -61,7 +61,7 @@ public with sharing class WEXAccountsController {
             } else if (u.AccountId != null) {
                 Account a = [
                     SELECT Name, LRNO__c, Status__c, Area__c, Water_Entitlements__c, Shares__c
-                    FROM Account WHERE Id = :u.AccountId LIMIT 1
+                    FROM Account WHERE Id = :u.AccountId WITH USER_MODE LIMIT 1
                 ];
                 result.add(new Map<String, Object>{
                     'id'               => u.AccountId,
@@ -85,7 +85,7 @@ public with sharing class WEXAccountsController {
             List<Map<String, String>> cases = new List<Map<String, String>>();
             for (Case c : [
                 SELECT CaseNumber, Type, External_Status__c, CreatedDate
-                FROM Case WHERE AccountId = :accountId
+                FROM Case WHERE AccountId = :accountId WITH USER_MODE
                 ORDER BY CreatedDate DESC LIMIT 3
             ]) {
                 cases.add(new Map<String, String>{
@@ -99,7 +99,7 @@ public with sharing class WEXAccountsController {
             List<Map<String, String>> orders = new List<Map<String, String>>();
             for (Water_Order__c wo : [
                 SELECT Name, Status__c, Start_Date__c
-                FROM Water_Order__c WHERE Water_Account__c = :accountId
+                FROM Water_Order__c WHERE Water_Account__c = :accountId WITH USER_MODE
                 ORDER BY CreatedDate DESC LIMIT 3
             ]) {
                 orders.add(new Map<String, String>{
@@ -112,7 +112,7 @@ public with sharing class WEXAccountsController {
             List<Map<String, String>> trades = new List<Map<String, String>>();
             for (Trade__c t : [
                 SELECT Name, Type__c, Status__c, CreatedDate
-                FROM Trade__c WHERE Account__c = :accountId
+                FROM Trade__c WHERE Account__c = :accountId WITH USER_MODE
                 ORDER BY CreatedDate DESC LIMIT 3
             ]) {
                 trades.add(new Map<String, String>{
@@ -142,7 +142,7 @@ public with sharing class WEXAccountsController {
                        Water_Entitlements__c, Delivery_Entitlements__c, Shares__c,
                        Water_Entitlement_Class__c, ABN__c, ACN__c,
                        Banned_From_Exchange__c
-                FROM Account WHERE Id = :accountId LIMIT 1
+                FROM Account WHERE Id = :accountId WITH USER_MODE LIMIT 1
             ];
             return new Map<String, Object>{
                 'id'                       => a.Id,
