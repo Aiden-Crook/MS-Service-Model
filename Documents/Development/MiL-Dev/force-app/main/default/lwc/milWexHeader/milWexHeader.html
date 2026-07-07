@@ -1,4 +1,5 @@
 <template>
+    <c-mil-wex-route-watcher onroutechange={handleRouteChange}></c-mil-wex-route-watcher>
     <header class="mil-header">
         <div class="mil-header__inner">
 
@@ -57,7 +58,7 @@
                                 </svg>
                             </button>
                             <div class={accountMenuClass} role="menu">
-                                <template for:each={_accounts} for:item="acct">
+                                <template for:each={switchableAccounts} for:item="acct">
                                     <button key={acct.id} class="mil-account-menu__item" role="menuitem"
                                             data-id={acct.id} data-name={acct.name}
                                             onclick={selectAccount}>{acct.name}</button>

@@ -1,5 +1,5 @@
 import { LightningElement, wire, api, track } from 'lwc';
-import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
+import { NavigationMixin } from 'lightning/navigation';
 import getAccessibleAccounts from '@salesforce/apex/WEXAuthController.getAccessibleAccounts';
 import milLogoUrl from '@salesforce/resourceUrl/milLogo';
 import communityBasePath from '@salesforce/community/basePath';
@@ -24,7 +24,7 @@ const NAV = [
 ];
 
 export default class MilWexHeader extends NavigationMixin(LightningElement) {
-    @wire(CurrentPageReference) currentPageRef;
+    @track _routeVersion = 0;
 
     @track menuOpen = false;
     @track openDropdown = null;
@@ -53,6 +53,10 @@ export default class MilWexHeader extends NavigationMixin(LightningElement) {
         window.removeEventListener('click', this._handleOutsideClick);
     }
 
+    handleRouteChange() {
+        this._routeVersion += 1;
+    }
+
     handleOutsideClick(evt) {
         const path = evt.composedPath();
         if (this.openDropdown && !path.some(el => el.classList && el.classList.contains('mil-nav__item'))) {
@@ -75,6 +79,11 @@ export default class MilWexHeader extends NavigationMixin(LightningElement) {
         return this._accounts.length > 1;
     }
 
+    get switchableAccounts() {
+        const activeId = this._activeAccount && this._activeAccount.id;
+        return this._accounts.filter(a => a.id !== activeId);
+    }
+
     get activeAccountName() {
         return this._activeAccount ? this._activeAccount.name : null;
     }
@@ -85,7 +94,7 @@ export default class MilWexHeader extends NavigationMixin(LightningElement) {
 
     get navItems() {
         // eslint-disable-next-line no-unused-vars
-        const _ref = this.currentPageRef; // reactive dep — re-runs on LWR client-side navigation
+        const _ref = this._routeVersion; // reactive dep — re-runs on LWR client-side navigation
         const base = this._base;
         const current = window.location.pathname;
         return NAV.map(n => {
