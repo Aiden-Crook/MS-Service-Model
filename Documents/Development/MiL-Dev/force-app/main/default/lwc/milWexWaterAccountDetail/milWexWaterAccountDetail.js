@@ -2,10 +2,13 @@ import { LightningElement, wire, track } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
 import communityBasePath from '@salesforce/community/basePath';
 import getWaterAccountDetail from '@salesforce/apex/WEXAccountsController.getWaterAccountDetail';
+import isCustomerAccountOwner from '@salesforce/apex/WEXAccountAccessController.isCustomerAccountOwner';
 
 export default class MilWexWaterAccountDetail extends LightningElement {
 
     @wire(CurrentPageReference) pageRef;
+
+    @track _isOwner = false;
 
     get _accountId() {
         return this.pageRef?.state?.id || undefined;
@@ -19,8 +22,21 @@ export default class MilWexWaterAccountDetail extends LightningElement {
         return `${this._base}/my-accounts`;
     }
 
+    get manageAccessUrl() {
+        return `${this._base}/user-access-list?id=${this._accountId}`;
+    }
+
+    get showManageAccessButton() {
+        return this._isOwner;
+    }
+
     @wire(getWaterAccountDetail, { accountId: '$_accountId' })
     wiredDetail;
+
+    @wire(isCustomerAccountOwner, { landOrWaterAccountId: '$_accountId' })
+    wiredOwner({ data }) {
+        this._isOwner = !!data;
+    }
 
     get detail()      { return this.wiredDetail?.data; }
     get isLoading()   { return this._accountId && !this.wiredDetail?.data && !this.wiredDetail?.error; }

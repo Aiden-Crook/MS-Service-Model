@@ -31,7 +31,12 @@
                         {detail.entitlementClass}
                     </p>
                 </div>
-                <span class="wad-badge">{detail.status}</span>
+                <div class="wad-header__actions">
+                    <span class="wad-badge">{detail.status}</span>
+                    <template if:true={showManageAccessButton}>
+                        <a href={manageAccessUrl} class="wad-btn wad-btn--primary">Manage Access</a>
+                    </template>
+                </div>
             </div>
 
             <div class="wad-card">
