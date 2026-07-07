@@ -1,0 +1,108 @@
+<template>
+    <div class="sr-start">
+
+        <div class="sr-start__header">
+            <h1 class="sr-start__title">Start a New Service Request</h1>
+
+            <div class="sr-start__controls">
+                <div class="sr-start__search">
+                    <svg class="sr-start__search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/>
+                        <path d="M17 17l-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    </svg>
+                    <input type="search"
+                           class="sr-start__search-input"
+                           placeholder="Search forms..."
+                           value={searchTerm}
+                           oninput={handleSearch} />
+                </div>
+
+                <div class="sr-start-toggle">
+                    <button class={cardBtnClass} onclick={setCardView} aria-label="Card view" aria-pressed={isCardView}>
+                        <lightning-icon icon-name="utility:tile_card_list" size="x-small"></lightning-icon>
+                    </button>
+                    <button class={listBtnClass} onclick={setListView} aria-label="List view" aria-pressed={isListView}>
+                        <lightning-icon icon-name="utility:richtextbulletedlist" size="x-small"></lightning-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="sr-start__loading">
+                <lightning-spinner alternative-text="Loading forms" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+
+            <template if:true={hasError}>
+                <div class="sr-start__error">
+                    <p class="sr-start__error-msg">{error}</p>
+                </div>
+            </template>
+
+            <template if:false={hasError}>
+
+                <template if:true={hasForms}>
+
+                    <template if:true={isCardView}>
+                        <div class="sr-start__grid">
+                            <template for:each={filteredForms} for:item="f">
+                                <div key={f.Id}
+                                     class="sr-start-card"
+                                     data-url={f.url}
+                                     onclick={handleSelect}
+                                     onkeydown={handleKeyDown}
+                                     role="button" tabindex="0"
+                                     aria-label={f.title}>
+                                    <div class="sr-start-card__icon">
+                                        <lightning-icon icon-name={f.iconName} size="small" variant="inverse"></lightning-icon>
+                                    </div>
+                                    <p class="sr-start-card__number">{f.formNumber}</p>
+                                    <p class="sr-start-card__title">{f.title}</p>
+                                    <p class="sr-start-card__desc">{f.description}</p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template if:true={isListView}>
+                        <div class="sr-start__list">
+                            <template for:each={filteredForms} for:item="f">
+                                <div key={f.Id}
+                                     class="sr-start-row"
+                                     data-url={f.url}
+                                     onclick={handleSelect}
+                                     onkeydown={handleKeyDown}
+                                     role="button" tabindex="0"
+                                     aria-label={f.title}>
+                                    <div class="sr-start-row__icon">
+                                        <lightning-icon icon-name={f.iconName} size="small" variant="inverse"></lightning-icon>
+                                    </div>
+                                    <div class="sr-start-row__text">
+                                        <p class="sr-start-row__number">{f.formNumber}</p>
+                                        <p class="sr-start-row__title">{f.title}</p>
+                                        <p class="sr-start-row__desc">{f.description}</p>
+                                    </div>
+                                    <svg class="sr-start-row__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <path d="M7.5 4.5l6 5.5-6 5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                </template>
+
+                <template if:false={hasForms}>
+                    <div class="sr-start__empty">
+                        <p class="sr-start__empty-msg">No matching forms.</p>
+                    </div>
+                </template>
+
+            </template>
+        </template>
+
+    </div>
+</template>
