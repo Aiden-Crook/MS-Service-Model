@@ -1703,11 +1703,12 @@ Expected: `Deployed Source` table showing the flow deployed with no errors.
 
 Ask the user (or do this yourself in a browser) to run the flow's Debug/Run mode and:
 1. Create or select a Company Account (as in Task 1)
-2. On the Add Account screen: choose *Water Account*, fill in Name + a 5-character LRNO (e.g. "AB123") + Water Entitlements, choose *Save this account and add another*, click Next → confirm the same screen reappears with the running summary showing 1 line
-3. Choose *Land Account*, fill in Name + a **different** LRNO + Area, choose *Save this account and finish*, click Next → confirm the placeholder screen shows both lines in the summary
-4. Try entering an LRNO shorter than 5 characters → confirm the inline validation error blocks Next
-5. Try re-entering the exact same LRNO used in step 2 on a new row → confirm the "already used by another account" message appears and blocks progress until changed
-6. Report back: did all five scenarios behave as expected?
+2. On the "Would you like to add any Water or Land accounts now?" prompt, choose *No* → confirm the placeholder screen shows zero accounts added (this exercises the zero-accounts path added in the Task 2 fix round)
+3. Run the flow again; this time choose *Yes*. On the Add Account screen: choose *Water Account*, fill in Name + a 5-character LRNO (e.g. "AB123") + Water Entitlements, choose *Save this account and add another*, click Next → confirm the same screen reappears with the running summary showing 1 line
+4. Choose *Land Account*, fill in Name + a **different** LRNO + Area, choose *Save this account and finish*, click Next → confirm the placeholder screen shows both lines in the summary
+5. Try entering an LRNO shorter than 5 characters → confirm the inline validation error blocks Next
+6. Try re-entering the exact same LRNO used in step 3 on a new row *in the same run* (before finishing) → confirm the "already used by another account" message appears and blocks progress until changed — this specifically exercises the in-session (not-yet-committed) duplicate check added in the Task 2 fix round, not just the committed-Account check
+7. Report back: did all six scenarios behave as expected? Also note whether Name/LRNO/other fields visibly retain the previous row's values when the "Add Account" screen reappears for a second row (a known, accepted platform limitation if so — not a bug to report, just confirm it's merely cosmetic and doesn't cause incorrect data to be saved)
 
 - [ ] **Step 4: Commit**
 
