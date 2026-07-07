@@ -67,4 +67,5 @@ Branch start: d5197cc5 (commit adding this plan doc)
 Target org: MiL-Dev (same standing exception)
 
 ## Tasks
-- [ ] Task 1: Search-first existing-company resolution (single task — search screen + 2 choice lists + resolver formula + rewiring)
+- [x] Task 1: Search-first existing-company resolution (commit 92348ace; review Approved first pass, no fix round needed — clean deploy first attempt, dangling-reference check clean, brief followed exactly including a deliberate constraint-driven deviation from the spec's suggested filter field (RecordTypeId via elementReference instead of RecordType.DeveloperName string, to satisfy the no-hardcoded-RT-reference rule). Only Minor finding: cosmetic canvas coordinate overlap in Flow Builder, no runtime effect.)
+- [ ] Task 2 (human, no subagent): manual verification of both search modes + zero-match + back-navigation — see report's Step 11 checklist for hand-off
