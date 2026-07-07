@@ -12,7 +12,7 @@
             <assignToReference>varCompanyAccountId</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Existing_Company_Field</elementReference>
+                <elementReference>frmlResolvedCompanyId</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -261,10 +261,26 @@
             <stringValue>No</stringValue>
         </value>
     </choices>
+    <choices>
+        <name>Choice_Search_Mode_Company</name>
+        <choiceText>Company Name</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Company</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Search_Mode_Contact</name>
+        <choiceText>Contact Name</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Contact</stringValue>
+        </value>
+    </choices>
 
     <!-- ===================== Dynamic Choice Sets ===================== -->
     <dynamicChoiceSets>
-        <name>Choice_Existing_Company_Records</name>
+        <name>Choice_Existing_Company_By_Name</name>
         <dataType>String</dataType>
         <displayField>Name</displayField>
         <filterLogic>and</filterLogic>
@@ -275,11 +291,43 @@
                 <elementReference>varRTCompany.Id</elementReference>
             </value>
         </filters>
-        <limit>200</limit>
+        <filters>
+            <field>Name</field>
+            <operator>Contains</operator>
+            <value>
+                <elementReference>Search_Term_Field</elementReference>
+            </value>
+        </filters>
+        <limit>50</limit>
         <object>Account</object>
         <sortField>Name</sortField>
         <sortOrder>Asc</sortOrder>
         <valueField>Id</valueField>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>Choice_Existing_Company_By_Contact</name>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Account.RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varRTCompany.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Name</field>
+            <operator>Contains</operator>
+            <value>
+                <elementReference>Search_Term_Field</elementReference>
+            </value>
+        </filters>
+        <limit>50</limit>
+        <object>Contact</object>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+        <valueField>AccountId</valueField>
     </dynamicChoiceSets>
 
     <!-- ===================== Decisions ===================== -->
@@ -289,7 +337,7 @@
         <locationX>50</locationX>
         <locationY>450</locationY>
         <defaultConnector>
-            <targetReference>Assign_Existing_Company_Id</targetReference>
+            <targetReference>Screen_Existing_Company_Search</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Existing Company</defaultConnectorLabel>
         <rules>
@@ -446,6 +494,11 @@
         <name>frmlRowSummaryLine</name>
         <dataType>String</dataType>
         <expression>IF({!Account_Type_Field} = "Water", "Water Account: ", "Land Account: ") &amp; {!Row_Name_Field} &amp; " (LRNO " &amp; {!Row_LRNO_Field} &amp; ")" &amp; BR()</expression>
+    </formulas>
+    <formulas>
+        <name>frmlResolvedCompanyId</name>
+        <dataType>String</dataType>
+        <expression>IF({!Search_Mode_Field} = "Company", {!Existing_Company_Field}, {!Existing_Company_By_Contact_Field})</expression>
     </formulas>
 
     <interviewLabel>Create Account Flow {!$Flow.CurrentDateTime}</interviewLabel>
@@ -768,9 +821,57 @@
                 </conditions>
             </visibilityRule>
         </fields>
+    </screens>
+    <screens>
+        <name>Screen_Existing_Company_Search</name>
+        <label>Search for Existing Company</label>
+        <locationX>250</locationX>
+        <locationY>550</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Screen_Existing_Company_Results</targetReference>
+        </connector>
+        <fields>
+            <name>Search_Mode_Field</name>
+            <choiceReferences>Choice_Search_Mode_Company</choiceReferences>
+            <choiceReferences>Choice_Search_Mode_Contact</choiceReferences>
+            <dataType>String</dataType>
+            <defaultValue>
+                <stringValue>Company</stringValue>
+            </defaultValue>
+            <fieldText>How would you like to search?</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>Search_Term_Field</name>
+            <dataType>String</dataType>
+            <fieldText>Search term</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+    </screens>
+    <screens>
+        <name>Screen_Existing_Company_Results</name>
+        <label>Select Existing Company</label>
+        <locationX>250</locationX>
+        <locationY>650</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Assign_Existing_Company_Id</targetReference>
+        </connector>
+        <fields>
+            <name>Results_Hint_Display</name>
+            <fieldText>&lt;p&gt;Showing up to 50 matches — if you don't see who you're looking for, go back and narrow your search term.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
         <fields>
             <name>Existing_Company_Field</name>
-            <choiceReferences>Choice_Existing_Company_Records</choiceReferences>
+            <choiceReferences>Choice_Existing_Company_By_Name</choiceReferences>
             <dataType>String</dataType>
             <fieldText>Select Existing Company</fieldText>
             <fieldType>DropdownBox</fieldType>
@@ -778,10 +879,28 @@
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
-                    <leftValueReference>Company_Choice_Field</leftValueReference>
+                    <leftValueReference>Search_Mode_Field</leftValueReference>
                     <operator>EqualTo</operator>
                     <rightValue>
-                        <stringValue>Existing</stringValue>
+                        <stringValue>Company</stringValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>Existing_Company_By_Contact_Field</name>
+            <choiceReferences>Choice_Existing_Company_By_Contact</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Select Company (by Contact)</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>Search_Mode_Field</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>Contact</stringValue>
                     </rightValue>
                 </conditions>
             </visibilityRule>
