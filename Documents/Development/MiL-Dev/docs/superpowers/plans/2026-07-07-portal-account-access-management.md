@@ -903,6 +903,7 @@ export default class MilWexAccessManagement extends LightningElement {
 
     @track isOwner = false;
     @track ownerChecked = false;
+    @track loadError = false;
     @track records = [];
     @track companyAccounts = [];
     @track isLoading = true;
@@ -930,11 +931,15 @@ export default class MilWexAccessManagement extends LightningElement {
     }
 
     get showDenied() {
-        return this.ownerChecked && !this.isOwner && !this.noAccountId;
+        return this.ownerChecked && !this.isOwner && !this.noAccountId && !this.loadError;
     }
 
     get showTable() {
-        return this.ownerChecked && this.isOwner;
+        return this.ownerChecked && this.isOwner && !this.loadError;
+    }
+
+    get showLoadError() {
+        return this.loadError;
     }
 
     get hasRecords() {
@@ -956,8 +961,13 @@ export default class MilWexAccessManagement extends LightningElement {
     @wire(isCustomerAccountOwner, { landOrWaterAccountId: '$accountId' })
     wiredOwner({ data, error }) {
         this.ownerChecked = true;
+        if (error) {
+            this.loadError = true;
+            this.isLoading = false;
+            return;
+        }
         this.isOwner = !!data;
-        if (error || !this.isOwner) this.isLoading = false;
+        if (!this.isOwner) this.isLoading = false;
     }
 
     @wire(getCompanyAccessList, { landOrWaterAccountId: '$accountId' })
@@ -967,6 +977,7 @@ export default class MilWexAccessManagement extends LightningElement {
             this.records = result.data.map((r) => this._enrich(r));
             this.isLoading = false;
         } else if (result.error) {
+            this.loadError = true;
             this.isLoading = false;
         }
     }
@@ -995,6 +1006,10 @@ export default class MilWexAccessManagement extends LightningElement {
         const id = event.target.dataset.id;
         const field = event.target.dataset.field;
         const value = event.target.checked;
+        // Preserve the row's existing expiry — updateAccessFlags always writes Access_Expiry__c,
+        // so passing null here would silently convert a time-boxed grant into a permanent one.
+        const current = this.records.find((r) => r.Id === id);
+        const currentExpiry = current ? current.Access_Expiry__c : null;
 
         this.records = this.records.map((r) =>
             r.Id === id
@@ -1006,7 +1021,7 @@ export default class MilWexAccessManagement extends LightningElement {
             landOrWaterAccountId: this.accountId,
             recordId: id,
             flags: { [field]: value },
-            accessExpiry: null
+            accessExpiry: currentExpiry
         }).catch((err) => {
             this.records = this.records.map((r) =>
                 r.Id === id
@@ -1131,6 +1146,12 @@ Create `force-app/main/default/lwc/milWexAccessManagement/milWexAccessManagement
         <template if:true={showDenied}>
             <div class="wam-card">
                 <p class="wam-error">You don't have permission to manage access for this account.</p>
+            </div>
+        </template>
+
+        <template if:true={showLoadError}>
+            <div class="wam-card">
+                <p class="wam-error">Something went wrong loading this page. Please refresh and try again.</p>
             </div>
         </template>
 
