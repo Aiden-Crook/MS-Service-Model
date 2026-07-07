@@ -1,0 +1,113 @@
+<template>
+    <div class="wod-page">
+        <a href={backUrl} class="wod-back">&#8592; Water Orders</a>
+
+        <template if:true={noId}>
+            <div class="wod-card">
+                <p class="wod-error">No order specified. Return to <a href={backUrl}>Water Orders</a>.</p>
+            </div>
+        </template>
+
+        <template if:false={noId}>
+
+            <template if:true={isLoading}>
+                <div class="wod-loading">
+                    <lightning-spinner alternative-text="Loading order" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+
+                <template if:true={hasError}>
+                    <div class="wod-card">
+                        <p class="wod-error">{error}</p>
+                        <a href={backUrl}>&#8592; Back to Water Orders</a>
+                    </div>
+                </template>
+
+                <template if:false={hasError}>
+
+                    <template if:true={detail}>
+
+                        <div class="wod-header">
+                            <div>
+                                <h1 class="wod-header__name">{detail.name}</h1>
+                                <p class="wod-header__meta">
+                                    Water Account: {detail.waterAccount} &#160;&#183;&#160; Season: {detail.season}
+                                </p>
+                            </div>
+                            <div class="wod-header__right">
+                                <span class="wod-badge">{detail.status}</span>
+                                <template if:true={isDraft}>
+                                    <button class="wod-btn wod-btn--danger" onclick={navigateToCancel}>
+                                        Cancel Water Order
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <template if:true={hasCancelReason}>
+                            <div class="wod-card wod-card--warning">
+                                <h2 class="wod-card__title">Cancellation Reason</h2>
+                                <p class="wod-cancel-reason">{detail.cancellationReason}</p>
+                            </div>
+                        </template>
+
+                        <div class="wod-card">
+                            <h2 class="wod-card__title">Order Summary</h2>
+                            <dl class="wod-stats">
+                                <template for:each={detailStats} for:item="stat">
+                                    <div key={stat.label} class="wod-stat">
+                                        <dt class="wod-stat__label">{stat.label}</dt>
+                                        <dd class="wod-stat__value">{stat.value}</dd>
+                                    </div>
+                                </template>
+                            </dl>
+                        </div>
+
+                        <div class="wod-card">
+                            <h2 class="wod-card__title">Flow Requests</h2>
+                            <template if:true={hasFlowRequests}>
+                                <div class="wod-table-wrap">
+                                    <table class="wod-table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Outlet</th>
+                                                <th scope="col">Flow Rate (ML/hr)</th>
+                                                <th scope="col">Start Time</th>
+                                                <th scope="col">End Time</th>
+                                                <th scope="col">Duration (hrs)</th>
+                                                <th scope="col">Volume (ML)</th>
+                                                <th scope="col">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={flowRequestRows} for:item="fr">
+                                                <tr key={fr.id}>
+                                                    <td>{fr.outlet}</td>
+                                                    <td>{fr.flowRateFmt}</td>
+                                                    <td>{fr.startTime}</td>
+                                                    <td>{fr.endTime}</td>
+                                                    <td>{fr.durationFmt}</td>
+                                                    <td>{fr.volumeFmt}</td>
+                                                    <td>{fr.status}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <template if:false={hasFlowRequests}>
+                                <p class="wod-empty">No flow requests on this order.</p>
+                            </template>
+                        </div>
+
+                    </template>
+
+                </template>
+
+            </template>
+
+        </template>
+    </div>
+</template>
