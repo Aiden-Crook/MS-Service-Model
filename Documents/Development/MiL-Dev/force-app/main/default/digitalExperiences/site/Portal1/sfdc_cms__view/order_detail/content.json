@@ -1,0 +1,80 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "Order Detail",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "dxpStyle": {},
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"685c36ee-3522-4160-bf56-871cd0ddef9b\", \"columns\": [{\"UUID\": \"8dc5aa36-65b4-4079-a5a9-a918d232d631\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milWexOrderDetail",
+                      "id": "b9670090-f572-484d-95df-a0900b67df45",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "8a3e37ee-b66e-4409-9882-36062ae740cb",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "e7acea92-8ca1-4aad-be3e-ba36285f467c",
+              "type": "component"
+            }
+          ],
+          "id": "81f42fad-2999-4f25-b064-f8e73785d533",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "dxpStyle": {},
+                "pageTitle": "Order Detail",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "9716d878-804f-4d82-ae72-d5316991108e",
+              "type": "component"
+            }
+          ],
+          "id": "b00d776c-10c6-4d14-a9e0-fa353e7e9ff8",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "f5ac6956-7a65-4d48-8aac-1b9622999305",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-order-detail"
+  },
+  "urlName": "order-detail"
+}
