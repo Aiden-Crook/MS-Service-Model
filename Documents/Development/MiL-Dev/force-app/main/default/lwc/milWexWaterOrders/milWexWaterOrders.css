@@ -1,3 +1,5 @@
+@import 'c/milWexGlobalStyles';
+
 .wo-page {
     max-width: 1024px;
     margin: 0 auto;
@@ -14,7 +16,7 @@
     flex-wrap: wrap;
     gap: 1rem;
 }
-.wo-header__title { font-size: 1.4rem; font-weight: 700; color: #1a1a1a; margin: 0; }
+.wo-header__title { font-size: 1.4rem; font-weight: 700; color: var(--mil-text,#1a1a1a); margin: 0; }
 .wo-header__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
 .wo-btn {
@@ -27,14 +29,14 @@
     cursor: pointer;
     border: 1px solid transparent;
 }
-.wo-btn--primary { background: #0065a4; color: #ffffff; }
+.wo-btn--primary { background: var(--mil-blue,#0065a4); color: #ffffff; }
 .wo-btn--primary:hover { background: #00517f; }
-.wo-btn--secondary { background: #ffffff; color: #0065a4; border-color: #0065a4; }
+.wo-btn--secondary { background: #ffffff; color: var(--mil-blue,#0065a4); border-color: var(--mil-blue,#0065a4); }
 .wo-btn--secondary:hover { background: #f0f7ff; }
 
 .wo-card {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--mil-border,#e5e7eb);
     border-radius: 10px;
     padding: 1.5rem;
 }
@@ -45,7 +47,7 @@
     flex-wrap: wrap;
     margin-bottom: 1.25rem;
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--mil-border,#e5e7eb);
 }
 .wo-filter__status { min-width: 280px; flex: 1 1 280px; }
 .wo-filter__date { flex: 0 0 180px; }
@@ -64,15 +66,15 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #6b7280;
-    border-bottom: 1px solid #e5e7eb;
+    color: var(--mil-text-muted,#6b7280);
+    border-bottom: 1px solid var(--mil-border,#e5e7eb);
     white-space: nowrap;
 }
 .wo-table__row { cursor: pointer; border-bottom: 1px solid #f0f0f0; transition: background 100ms; }
 .wo-table__row:hover { background: #f0f7ff; }
 .wo-table__row:last-child { border-bottom: none; }
-.wo-table td { padding: 11px 12px; vertical-align: middle; color: #1a1a1a; }
-.wo-table__name { font-weight: 600; color: #0065a4; }
+.wo-table td { padding: 11px 12px; vertical-align: middle; color: var(--mil-text,#1a1a1a); }
+.wo-table__name { font-weight: 600; color: var(--mil-blue,#0065a4); }
 .wo-table__arrow { color: #9ca3af; font-size: 1.2rem; text-align: right; }
 
 .wo-badge {
@@ -87,6 +89,7 @@
     white-space: nowrap;
 }
 .wo-badge--draft { background: #fef3c7; color: #92400e; }
+.wo-badge--submitted-to-dms { background: #dbeafe; color: #1e40af; }
 .wo-badge--in-progress { background: #dbeafe; color: #1e40af; }
 .wo-badge--partially-delivered { background: #dbeafe; color: #1e40af; }
 .wo-badge--completed { background: #e8f5e9; color: #2e7d32; }
@@ -94,8 +97,8 @@
 .wo-badge--failed { background: #fee2e2; color: #b91c1c; }
 
 .wo-loading { display: flex; justify-content: center; padding: 1.5rem 0; }
-.wo-error   { color: #c23934; font-size: 0.875rem; margin: 0; }
-.wo-empty   { color: #6b7280; font-size: 0.85rem; margin: 0; }
+.wo-error   { color: var(--mil-red,#c23934); font-size: 0.875rem; margin: 0; }
+.wo-empty   { color: var(--mil-text-muted,#6b7280); font-size: 0.85rem; margin: 0; }
 .wo-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 
 @media (max-width: 640px) {

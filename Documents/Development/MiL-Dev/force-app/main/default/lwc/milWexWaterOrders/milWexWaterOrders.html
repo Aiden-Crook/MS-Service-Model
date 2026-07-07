@@ -45,43 +45,49 @@
                     </div>
                 </template>
 
-                <template if:true={hasError}>
-                    <p class="wo-error">{error}</p>
-                </template>
-
                 <template if:false={isLoading}>
-                    <template if:true={hasOrders}>
-                        <div class="wo-table-wrap">
-                            <table class="wo-table">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Water Order Number</th>
-                                        <th scope="col">Water Account</th>
-                                        <th scope="col">Volume (ML)</th>
-                                        <th scope="col">Status</th>
-                                        <th scope="col">Start Date</th>
-                                        <th scope="col"><span class="wo-sr-only">View</span></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template for:each={orderRows} for:item="row">
-                                        <tr key={row.id} class="wo-table__row"
-                                            data-id={row.id} onclick={navigateToDetail}>
-                                            <td class="wo-table__name">{row.name}</td>
-                                            <td>{row.waterAccountName}</td>
-                                            <td>{row.volumeFmt}</td>
-                                            <td><span class={row.statusClass}>{row.status}</span></td>
-                                            <td>{row.startDate}</td>
-                                            <td class="wo-table__arrow">&#8250;</td>
+
+                    <template if:true={hasError}>
+                        <p class="wo-error">{error}</p>
+                    </template>
+
+                    <template if:false={hasError}>
+                        <template if:true={hasOrders}>
+                            <div class="wo-table-wrap">
+                                <table class="wo-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Water Order Number</th>
+                                            <th scope="col">Water Account</th>
+                                            <th scope="col">Volume (ML)</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Start Date</th>
+                                            <th scope="col"><span class="wo-sr-only">View</span></th>
                                         </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={orderRows} for:item="row">
+                                            <tr key={row.id} class="wo-table__row"
+                                                data-id={row.id} onclick={navigateToDetail}
+                                                onkeydown={handleKeyDown} tabindex="0" role="button"
+                                                aria-label={row.name}>
+                                                <td class="wo-table__name">{row.name}</td>
+                                                <td>{row.waterAccountName}</td>
+                                                <td>{row.volumeFmt}</td>
+                                                <td><span class={row.statusClass}>{row.status}</span></td>
+                                                <td>{row.startDate}</td>
+                                                <td class="wo-table__arrow">&#8250;</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={hasOrders}>
+                            <p class="wo-empty">No water orders found.</p>
+                        </template>
                     </template>
-                    <template if:false={hasOrders}>
-                        <p class="wo-empty">No water orders found.</p>
-                    </template>
+
                 </template>
             </div>
 

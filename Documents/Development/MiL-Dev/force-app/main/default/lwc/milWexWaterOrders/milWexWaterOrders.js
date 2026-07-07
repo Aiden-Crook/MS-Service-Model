@@ -84,6 +84,13 @@ export default class MilWexWaterOrders extends LightningElement {
         window.location.href = `${this._base}/order-detail?id=${orderId}`;
     }
 
+    handleKeyDown(evt) {
+        if (evt.key === 'Enter' || evt.key === ' ') {
+            evt.preventDefault();
+            this.navigateToDetail(evt);
+        }
+    }
+
     navigateToCreateStandard() {
         window.location.href = `${this._base}/create-water-order`;
     }
