@@ -198,7 +198,7 @@ export default class MilWexAccessManagement extends LightningElement {
     }
 
     handleNewAccessExpiryChange(event) {
-        this.newAccessExpiry = event.detail.value;
+        this.newAccessExpiry = event.target.value;
     }
 
     handleNewAccessFlagChange(event) {
