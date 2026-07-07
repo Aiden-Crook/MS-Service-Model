@@ -1,3 +1,5 @@
+@import 'c/milWexGlobalStyles';
+
 :host {
     display: block;
     width: 100%;
@@ -8,15 +10,14 @@
 
 .mil-header {
     width: 100%;
-    background: var(--mil-blue, #0065a4);
+    background: var(--mil-blue,#0065a4);
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
 .mil-header__inner {
     display: flex;
     align-items: center;
-    max-width: 1140px;
-    margin: 0 auto;
+    width: 100%;
     padding: 0 1.5rem;
     height: 64px;
 }
@@ -41,9 +42,10 @@
 .mil-nav {
     display: flex;
     align-items: stretch;
+    justify-content: center;
     height: 100%;
     gap: 0;
-    margin-left: 2rem;
+    flex: 1 1 auto;
 }
 
 .mil-nav__item {
@@ -76,7 +78,7 @@
 }
 
 .mil-nav__link--active {
-    border-bottom-color: #00a94f;
+    border-bottom-color: var(--mil-green,#00a94f);
 }
 
 /* Dropdown toggle button */
@@ -105,7 +107,7 @@
 }
 
 .mil-nav__toggle--active {
-    border-bottom-color: #00a94f;
+    border-bottom-color: var(--mil-green,#00a94f);
 }
 
 .mil-nav__chevron {
@@ -125,7 +127,7 @@
     left: 0;
     min-width: 210px;
     background: #ffffff;
-    border-top: 3px solid #0065a4;
+    border-top: 3px solid var(--mil-blue,#0065a4);
     box-shadow: 0 6px 20px rgba(0,0,0,0.15);
     border-radius: 0 0 4px 4px;
     z-index: 200;
@@ -153,7 +155,7 @@
 
 .mil-nav__dropdown-link:hover {
     background: #f5f9fd;
-    color: #00a94f;
+    color: var(--mil-green,#00a94f);
     text-decoration: none;
 }
 
@@ -162,7 +164,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-left: auto;
     padding-right: 0.75rem;
     flex-shrink: 0;
 }
@@ -217,7 +218,7 @@
     right: 0;
     min-width: 210px;
     background: #ffffff;
-    border-top: 3px solid #0065a4;
+    border-top: 3px solid var(--mil-blue,#0065a4);
     box-shadow: 0 6px 20px rgba(0,0,0,0.15);
     border-radius: 0 0 4px 4px;
     z-index: 300;
@@ -233,7 +234,7 @@
     width: 100%;
     text-align: left;
     padding: 0.7rem 1.25rem;
-    color: #0065a4;
+    color: var(--mil-blue,#0065a4);
     background: none;
     border: none;
     border-bottom: 1px solid #f0f0f0;
@@ -249,7 +250,7 @@
 
 .mil-account-menu__item:hover {
     background: #f5f9fd;
-    color: #00a94f;
+    color: var(--mil-green,#00a94f);
 }
 
 /* ── Hamburger ────────────────────────────────────── */
@@ -257,12 +258,13 @@
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    width: 28px;
-    height: 20px;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 12px 8px;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0;
     margin-left: auto;
     flex-shrink: 0;
 }
@@ -276,7 +278,7 @@
 
 /* ── Mobile drawer ────────────────────────────────── */
 .mil-nav-mobile {
-    background: #004d7a;
+    background: var(--mil-blue-dark,#004d7a);
     padding: 0.5rem 1.5rem 1rem;
     display: flex;
     flex-direction: column;
@@ -355,7 +357,7 @@
     height: 36px;
     border-radius: 50%;
     background: #e8f0f7;
-    color: #0065a4;
+    color: var(--mil-blue,#0065a4);
     text-decoration: none;
     transition: background 150ms;
     flex-shrink: 0;
