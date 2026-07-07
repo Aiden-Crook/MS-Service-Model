@@ -1,0 +1,130 @@
+@import 'c/milWexGlobalStyles';
+
+.wam-page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.wam-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.wam-header__title { font-size: 1.4rem; font-weight: 700; color: var(--mil-text,#1a1a1a); margin: 0; }
+
+.wam-card {
+    background: #ffffff;
+    border: 1px solid var(--mil-border,#e5e7eb);
+    border-radius: 10px;
+    padding: 1.5rem;
+    overflow-x: auto;
+}
+.wam-card__title { font-size: 1.1rem; font-weight: 700; color: var(--mil-text,#1a1a1a); margin: 0 0 1rem; }
+
+.wam-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.wam-table thead th {
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mil-text-muted,#6b7280);
+    padding: 0 0.75rem 0.75rem;
+    white-space: nowrap;
+}
+.wam-table td {
+    padding: 0.75rem;
+    border-top: 1px solid var(--mil-border,#e5e7eb);
+    color: var(--mil-text,#1a1a1a);
+}
+.wam-table__flag-head, .wam-table__flag-cell { text-align: center; }
+
+.wam-owner-tag {
+    display: inline-flex;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.wam-link-btn {
+    background: none;
+    border: none;
+    color: var(--mil-blue,#0065a4);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    margin-right: 0.5rem;
+}
+.wam-link-btn--danger { color: var(--mil-red,#c23934); }
+
+.wam-empty { color: var(--mil-text-muted,#6b7280); font-size: 0.875rem; margin: 0; }
+
+.wam-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.wam-btn--primary { background: var(--mil-blue,#0065a4); color: #ffffff; }
+.wam-btn--ghost   { background: #ffffff; color: #374151; border-color: #d1d5db; }
+.wam-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.wam-loading { display: flex; justify-content: center; padding: 3rem 0; }
+.wam-error   { color: var(--mil-red,#c23934); font-size: 0.875rem; margin: 0; }
+.wam-found   { color: #2e7d32; font-size: 0.875rem; font-weight: 600; }
+
+.wam-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 1rem; }
+.wam-field__label { font-size: 0.75rem; font-weight: 700; color: var(--mil-text-muted,#6b7280); text-transform: uppercase; letter-spacing: 0.04em; }
+.wam-input {
+    padding: 8px 10px;
+    border: 1px solid var(--mil-border,#e5e7eb);
+    border-radius: 6px;
+    font-size: 0.875rem;
+}
+
+.wam-flag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.25rem;
+}
+.wam-flag-check { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--mil-text,#1a1a1a); }
+
+.wam-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1100;
+    padding: 1rem;
+}
+.wam-modal {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 1.5rem;
+    max-width: 480px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.wam-modal__actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
+
+@media (max-width: 640px) {
+    .wam-page { padding: 1.25rem 1rem; }
+    .wam-flag-grid { grid-template-columns: 1fr; }
+}
