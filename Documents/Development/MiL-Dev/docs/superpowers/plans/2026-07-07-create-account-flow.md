@@ -564,7 +564,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
     <assignments>
         <name>Assign_LRNO_Duplicate_Flag</name>
         <label>Flag Duplicate LRNO</label>
-        <locationX>-50</locationX>
+        <locationX>50</locationX>
         <locationY>1050</locationY>
         <assignmentItems>
             <assignToReference>varLRNODuplicateError</assignToReference>
@@ -1424,7 +1424,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
             <dataType>Boolean</dataType>
             <fieldText>Government Entitlement</fieldText>
             <fieldType>InputField</fieldType>
-            <isRequired>false</isRequired>
+            <isRequired>true</isRequired>
         </fields>
         <fields>
             <name>Row_Snowy_Advance_Field</name>
