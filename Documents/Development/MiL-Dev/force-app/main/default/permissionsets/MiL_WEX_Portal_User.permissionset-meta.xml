@@ -5,6 +5,10 @@
     <label>MiL WEX Portal User</label>
 
     <classAccesses>
+        <apexClass>ACServiceRequestFormController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>UUIDGenerator</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -12,7 +16,12 @@
         <apexClass>WEXAccountsController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <!-- Account field FLS: fields surfaced by WEXAccountsController to portal users -->
+    <classAccesses>
+        <apexClass>WEXWaterOrdersController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+
+    <!-- fieldPermissions — sorted alphabetically by field API name -->
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.ABN__c</field>
@@ -31,11 +40,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Available_Water_Allocation__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.Banned_From_Exchange__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -73,15 +77,68 @@
         <field>Account.Water_Entitlements__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <!-- Account_Access__c field FLS: boolean permission flags (lookups are required fields — excluded) -->
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.Create_Cases__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.Create_Trades__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.Create_Water_Orders__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.Receive_Invoices__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.View_Cases__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.View_Invoices__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.View_Trades__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account_Access__c.View_Water_Orders__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <!-- Case field FLS: External_Status__c used in getRecentActivity -->
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Case.External_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Water_Order__c.Total_Volume_Requested_ML__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
 
-    <!-- AccountContactRelation: portal users need read to resolve their linked accounts -->
+    <!-- objectPermissions — sorted alphabetically by object API name -->
+    <!-- Account_Access__c: portal users need read to resolve their linked land/water accounts -->
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>
         <allowEdit>false</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
-        <object>AccountContactRelation</object>
+        <object>Account_Access__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
 
@@ -173,28 +230,5 @@
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
 
-    <tabSettings>
-        <tab>Invoice__c</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Outlet__c</tab>
-        <visibility>Available</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Payment__c</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Trade__c</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Water_Licence__c</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Water_Order__c</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
+    <!-- tabSettings omitted — no custom WEX object tabs deployed to MiL-Dev yet -->
 </PermissionSet>
