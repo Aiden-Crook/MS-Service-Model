@@ -125,17 +125,6 @@
     border-color: #0065a4;
 }
 
-.sr-start-card__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: #0065a4;
-    border-radius: 8px;
-    margin-bottom: 0.75rem;
-}
-
 .sr-start-card__number {
     font-size: 0.75rem;
     font-weight: 700;
@@ -179,17 +168,6 @@
 
 .sr-start-row:last-child { border-bottom: none; }
 .sr-start-row:hover { background: #f5f9fd; }
-
-.sr-start-row__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    background: #0065a4;
-    border-radius: 8px;
-    flex-shrink: 0;
-}
 
 .sr-start-row__text { flex: 1; min-width: 0; }
 

@@ -23,7 +23,6 @@ export default class AcServiceRequestStartlwc extends LightningElement {
                 formNumber: f.Form_Number__c || '',
                 title: f.Title__c || '',
                 description: f.Description__c || '',
-                iconName: f.Icon_Name__c || 'utility:description',
                 url: f.Url__c || ''
             }));
             this.error = null;
