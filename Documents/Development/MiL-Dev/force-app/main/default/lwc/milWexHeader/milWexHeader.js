@@ -44,6 +44,25 @@ export default class MilWexHeader extends NavigationMixin(LightningElement) {
 
     siteLogo = milLogoUrl;
 
+    connectedCallback() {
+        this._handleOutsideClick = this.handleOutsideClick.bind(this);
+        window.addEventListener('click', this._handleOutsideClick);
+    }
+
+    disconnectedCallback() {
+        window.removeEventListener('click', this._handleOutsideClick);
+    }
+
+    handleOutsideClick(evt) {
+        const path = evt.composedPath();
+        if (this.openDropdown && !path.some(el => el.classList && el.classList.contains('mil-nav__item'))) {
+            this.openDropdown = null;
+        }
+        if (this.accountMenuOpen && !path.some(el => el.classList && el.classList.contains('mil-account-switcher__control'))) {
+            this.accountMenuOpen = false;
+        }
+    }
+
     get _base() {
         return (communityBasePath || '/s').replace(/\/s$/, '');
     }
@@ -110,6 +129,7 @@ export default class MilWexHeader extends NavigationMixin(LightningElement) {
     }
 
     toggleDropdown(evt) {
+        evt.stopPropagation();
         const label = evt.currentTarget.dataset.label;
         this.openDropdown = this.openDropdown === label ? null : label;
         this.accountMenuOpen = false;
