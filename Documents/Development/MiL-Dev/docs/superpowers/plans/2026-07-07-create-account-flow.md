@@ -1747,6 +1747,7 @@ Take the Task 2 file and apply these changes:
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
+        <nextOrFinishButtonLabel>Confirm &amp; Create Accounts</nextOrFinishButtonLabel>
         <connector>
             <targetReference>Create_Pending_Accounts</targetReference>
         </connector>
