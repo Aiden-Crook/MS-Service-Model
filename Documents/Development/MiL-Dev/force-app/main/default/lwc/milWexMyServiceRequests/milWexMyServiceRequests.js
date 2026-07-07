@@ -29,6 +29,7 @@ export default class MilWexMyServiceRequests extends LightningElement {
     @track fromDate = null;
     @track toDate = null;
     @track _typeOptions = [];
+    @track showNewRequestModal = false;
 
     get base() {
         return (communityBasePath || '/s').replace(/\/s$/, '');
@@ -112,6 +113,9 @@ export default class MilWexMyServiceRequests extends LightningElement {
     }
 
     toggleFilters() { this.filtersOpen = !this.filtersOpen; }
+
+    openNewRequestModal()  { this.showNewRequestModal = true; }
+    closeNewRequestModal() { this.showNewRequestModal = false; }
 
     handleOpenFilter(evt) {
         const val = evt.currentTarget.dataset.value;

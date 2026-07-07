@@ -3,15 +3,23 @@
 
         <div class="sr-page__header">
             <h1 class="sr-page__title">My Service Requests</h1>
-            <button class="sr-filter-btn" onclick={toggleFilters}>
-                <svg class="sr-filter-btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <path d="M3 5h14M6 10h8M9 15h2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
-                </svg>
-                Filters
-                <template if:true={hasActiveFilters}>
-                    <span class="sr-filter-btn__dot" aria-label="filters active"></span>
-                </template>
-            </button>
+            <div class="sr-page__actions">
+                <button class="sr-filter-btn" onclick={toggleFilters}>
+                    <svg class="sr-filter-btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M3 5h14M6 10h8M9 15h2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    </svg>
+                    Filters
+                    <template if:true={hasActiveFilters}>
+                        <span class="sr-filter-btn__dot" aria-label="filters active"></span>
+                    </template>
+                </button>
+                <button class="sr-new-request-btn" onclick={openNewRequestModal}>
+                    <svg class="sr-new-request-btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    </svg>
+                    New Request
+                </button>
+            </div>
         </div>
 
         <!-- Open / Closed / All toggle — always visible -->
@@ -159,6 +167,21 @@
                 </template>
 
             </template>
+        </template>
+
+        <template if:true={showNewRequestModal}>
+            <section role="dialog" class="slds-modal slds-modal_large slds-fade-in-open" aria-modal="true">
+                <div class="slds-modal__container">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                            title="Close" onclick={closeNewRequestModal}>
+                        <lightning-icon icon-name="utility:close" alternative-text="Close" variant="inverse" size="small"></lightning-icon>
+                    </button>
+                    <div class="slds-modal__content">
+                        <c-ac-service-request-startlwc></c-ac-service-request-startlwc>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open" onclick={closeNewRequestModal}></div>
         </template>
 
     </div>
