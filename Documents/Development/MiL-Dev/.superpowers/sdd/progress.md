@@ -1,16 +1,48 @@
-# Portal Profile Page — SDD Progress
-Branch start: af1cecb68085c41cf49e05e486036858c3268baf
+# Service Request Start Picker — SDD Progress
+
+Plan: docs/superpowers/plans/2026-07-07-ac-service-request-start.md
+Branch start: ed00b423086a6c603b5277657ab48888dd0c52f2
+Target org: MiL-Dev (explicit user override of CLAUDE.md's "never deploy to MiL-Dev" rule, for this build only)
 
 ## Tasks
-- [x] Task 1: WEXProfileController Apex (commits af1cecb6..bc3575e7, review clean)
-- [x] Task 2: milWexProfile LWC (commits bc3575e7..4981826e, review clean — 3 minors: dead CSS, clearTimeout, no client confirm-equals-new)
-- [x] Task 3: Wire Profile view + header avatar link (commits 4981826e..f7c3465b, review clean)
+- [x] Task 1: Service_Request_Form__mdt custom metadata type (commits ed00b423..ccb5fe53, review clean)
+- [x] Task 2: Seed 8 custom metadata records (commits ccb5fe53..cdef32d2, review clean)
+- [x] Task 3: ACServiceRequestFormController Apex + test (commits cdef32d2..d8699c58, review clean — implementer added Active__c to SELECT, a necessary fix since the brief's test asserted the field)
+- [x] Task 4: acServiceRequestStartlwc LWC (commits d8699c58..c5060386, review clean — 4 minors: search input lacks accessible name/label, redundant @track on primitives, ambiguous empty-state copy (zero-forms vs no-search-match), unvalidated navigation target if Url__c ever held an absolute/external URL)
+- [x] Task 5: /create-service-request portal route (commit e796639c, review clean — minor: hand-crafted sequential UUIDs vs. random-style siblings, no live collision)
+- [ ] Task 6: Stub routes for /form-29 and /form-9
+- [ ] Task 7: Create Service Request button on My Service Requests
+- [ ] Task 8: End-to-end verification (manual QA — no subagent, requires portal login)
 
-## Final Review (a1695f80..f7c3465b)
-- 0 Critical, 4 Important, 5 Minor
-- Must-fix items resolved in commit 81e74487:
-  - Removed dead getMyServiceRequests/getServiceRequestDetail from WEXPortalController
-  - getCaseHistory now filters to customer-relevant fields (External_Status__c, Status, Subject, Description, created)
-  - WEXProfileControllerTest UserRole query guarded against empty scratch orgs
-- Backlog (post-merge): email conflict check on updateMyProfile, focus trap in password modal, if:true→lwc:if migration, dead CSS cleanup
-- NOTE: WEX-Build scratch org expired 2026-06-13; tests unverified until new scratch org spun up
+## Ad-hoc fixes (outside plan tasks)
+- User feedback: remove icon badges from card/row UI (commit 13c216c2). Icon_Name__c field/data left intact for possible future use. Small view-toggle icons (utility:tile_card_list/richtextbulletedlist) were left as-is — only the per-form icon badges were removed.
+
+## Notes
+- Prior ledger content (Portal Profile Page, fully complete) superseded — see git log for that history.
+- Portal1 DXP bundle has ~100 paths of pre-existing uncommitted local state (unrelated in-progress work). User confirmed (2026-07-07) it's fine for Tasks 5-6's full-bundle deploy to carry that along to MiL-Dev.
+- Tasks 6-8 still pending — not superseded by the section below, just a separate concurrent plan.
+
+---
+
+# Create Account Flow — SDD Progress
+
+Plan: docs/superpowers/plans/2026-07-07-create-account-flow.md
+Spec: docs/superpowers/specs/2026-07-07-create-account-flow-design.md
+Branch start: c11dc8103 (commit adding the plan doc)
+Target org: MiL-Dev (explicit user override of CLAUDE.md's "never deploy to MiL-Dev" rule, for this build only)
+Worktree: skipped by user consent (2026-07-07) — repo root is $HOME with many unrelated sibling projects; working in place on feat/auto-mapping-payload-ui.
+
+## Tasks
+- [x] Task 1: Stage 1 — Company Account create/select (commits 0f436c50, 8121566c; review Approved after 1 fix round — Critical: Decision_Company_Source branched on unassigned `varCompanyChoice` instead of `Company_Choice_Field`, unreachable "New Company" path, root cause traced to the plan's own literal XML and fixed there too (commit 34ab5865) so Tasks 2/3 don't inherit it. Also: `dynamicChoiceGroups` (RecordChoiceSet) is rejected outright by this org's Flow metadata schema regardless of naming/position — substituted with native `flowruntime:lookup` + post-selection RecordType validation decision/screen. Minor open item: unverified whether Screen_Company_Account's field state persists correctly when looped back to from Screen_Wrong_Record_Type_Error — check during Task 4 human walkthrough.)
+- [x] Task 2: Stage 2 — repeatable Water/Land account loop with LRNO validation (commits fecda370, bd82c70a; review Approved after 1 fix round — 3 Criticals + 1 Important, same root-cause pattern as Task 1: `varAccountType`/`varAddAnotherChoice` shadow variables never assigned from their live screen fields (`Account_Type_Field`/`Add_Another_Choice_Field`), making "finish adding accounts" unreachable and RecordTypeId always wrong. Also fixed: zero-accounts was unreachable (added Screen_Add_Account_Prompt yes/no gate) and LRNO dup check didn't cover in-session pending rows (added Loop_Check_Pending_LRNO). Standing Important item carried through, NOT blocking (reviewer approved anyway): Row_Government_Entitlement_Field.isRequired=true, deviates from spec's "optional" — implementer cites a real deploy-time platform error ("isRequired can't be false for Boolean screen fields") but reviewer couldn't independently confirm the constraint either direction. Verify in Task 4. Minor: screen field values (Name/LRNO/etc.) likely don't reset between loop iterations — accepted Flow platform limitation, watch for in Task 4.)
+- [x] Task 3: Stage 3 — review screen, bulk create, success/error paths (commit 19cc05ba, review Approved first pass, no fix round needed — brief followed exactly. Coordinator resolved the reviewer's one ⚠️ item (full whole-flow connectivity) via a script-based trace of the actual deployed file: all 25 elements reachable from start, zero dangling references of any kind, confirmed complete path start→...→Screen_Success.)
+- [ ] Task 4: Full end-to-end verification (manual QA — no subagent, requires Setup UI click-through)
+
+## Notes
+- Verification of interactive flow behavior (Debug/Run mode) requires the human at the keyboard — no browser/UI automation tool available in this session. Handed off full Task 4 checklist to the user; awaiting results.
+- `dynamicChoiceGroups`/RecordChoiceSet is unusable in this org (MiL-Dev) for Flow metadata — confirmed via 6+ isolated deploy experiments in Task 1. Worth a crookedEngine cross-project decision note (deferred per project isolation rules — flag to user).
+- Flow-type QuickActions cannot be added to a Layout's `quickActionList` (legacy Chatter mechanism) — confirmed via deploy error when adding the global action below. Only `platformActionList` accepts them.
+- This branch has concurrent unrelated activity landing from another session throughout the whole build (water-orders, my-accounts, service-request-start commits, and now an unstaged CLAUDE.md policy update covering WEX-Build retirement + a new mandatory `WEXAccountAccessUtil` Apex pattern for portal controllers — none of it touched by this work) — review packages must be path-scoped to the flow file, not raw BASE..HEAD, or they pick up unrelated commits.
+
+## Post-build addition: New Customer Setup global action
+- [x] Added Global Quick Action (`New_Customer_Setup`, type Flow → Create_Account_Flow) to the org's "+" global actions menu, per user's follow-up request after confirming deployment (commit 53926b55). Retrieved the existing `Global-Global Layout` from the org first to avoid wiping its 9 existing default actions on deploy (a Layout deploy is a full replacement, not additive).
