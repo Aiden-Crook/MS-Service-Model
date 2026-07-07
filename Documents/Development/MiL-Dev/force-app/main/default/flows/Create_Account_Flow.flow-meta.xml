@@ -319,7 +319,7 @@
         <locationX>50</locationX>
         <locationY>720</locationY>
         <defaultConnector>
-            <targetReference>Screen_Stage2_Placeholder</targetReference>
+            <targetReference>Screen_Review</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -394,7 +394,7 @@
         <locationX>50</locationX>
         <locationY>1150</locationY>
         <defaultConnector>
-            <targetReference>Screen_Stage2_Placeholder</targetReference>
+            <targetReference>Screen_Review</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Done</defaultConnectorLabel>
         <rules>
@@ -506,6 +506,19 @@
             </value>
         </inputAssignments>
         <object>Account</object>
+    </recordCreates>
+    <recordCreates>
+        <name>Create_Pending_Accounts</name>
+        <label>Create Water/Land Accounts</label>
+        <locationX>50</locationX>
+        <locationY>1350</locationY>
+        <connector>
+            <targetReference>Screen_Success</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Screen_Create_Error</targetReference>
+        </faultConnector>
+        <inputReference>colPendingAccounts</inputReference>
     </recordCreates>
 
     <!-- ===================== Record Lookups ===================== -->
@@ -1040,16 +1053,53 @@
         </fields>
     </screens>
     <screens>
-        <name>Screen_Stage2_Placeholder</name>
-        <label>Stage 2 Complete (temporary)</label>
+        <name>Screen_Review</name>
+        <label>Review and Confirm</label>
         <locationX>50</locationX>
         <locationY>1250</locationY>
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
+        <nextOrFinishButtonLabel>Confirm &amp; Create Accounts</nextOrFinishButtonLabel>
+        <connector>
+            <targetReference>Create_Pending_Accounts</targetReference>
+        </connector>
         <fields>
-            <name>Stage2_Placeholder_Display</name>
-            <fieldText>&lt;p&gt;Pending accounts for {!varCompanyRecord.Name}:&lt;/p&gt;&lt;p&gt;{!varPendingSummaryText}&lt;/p&gt;&lt;p&gt;Stage 3 (review and bulk create) is not built yet — this is a temporary end screen for Task 2 verification.&lt;/p&gt;</fieldText>
+            <name>Review_Company_Display</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Company Account:&lt;/strong&gt; {!varCompanyRecord.Name}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Review_Pending_Display</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Water/Land Accounts to be created:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;{!varPendingSummaryText}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+    </screens>
+    <screens>
+        <name>Screen_Create_Error</name>
+        <label>Account Creation Error</label>
+        <locationX>150</locationX>
+        <locationY>1450</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Create_Error_Display</name>
+            <fieldText>&lt;p&gt;The Company Account "{!varCompanyRecord.Name}" was created/found successfully, but creating the Water/Land accounts failed:&lt;/p&gt;&lt;p&gt;{!$Flow.FaultMessage}&lt;/p&gt;&lt;p&gt;Please re-run this flow, choose "Use Existing Company", select "{!varCompanyRecord.Name}", and try adding the accounts again.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+    </screens>
+    <screens>
+        <name>Screen_Success</name>
+        <label>Success</label>
+        <locationX>50</locationX>
+        <locationY>1450</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Success_Display</name>
+            <fieldText>&lt;p&gt;Success! "{!varCompanyRecord.Name}" is set up with the following accounts:&lt;/p&gt;&lt;p&gt;{!varPendingSummaryText}&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
     </screens>
