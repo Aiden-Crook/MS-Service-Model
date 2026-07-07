@@ -159,97 +159,6 @@
                 <elementReference>varTempRow</elementReference>
             </value>
         </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowLRNO</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowWaterEntitlements</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowGovernmentEntitlement</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowSnowyAdvance</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowWaterEntitlementClass</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowArea</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowDeliveryEntitlements</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowExemption</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowLWMPCapital</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varRowTFWBPerHa</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varAccountType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Water</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varAddAnotherChoice</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Yes</stringValue>
-            </value>
-        </assignmentItems>
         <connector>
             <targetReference>Decision_Add_Another</targetReference>
         </connector>
@@ -336,6 +245,22 @@
             <stringValue>C</stringValue>
         </value>
     </choices>
+    <choices>
+        <name>Choice_Add_Accounts_Now_Yes</name>
+        <choiceText>Yes, add a Water or Land account</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Yes</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Add_Accounts_Now_No</name>
+        <choiceText>No, finish with just the Company Account</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>No</stringValue>
+        </value>
+    </choices>
 
     <!-- ===================== Decisions ===================== -->
     <decisions>
@@ -369,7 +294,7 @@
         <locationX>50</locationX>
         <locationY>700</locationY>
         <defaultConnector>
-            <targetReference>Screen_Add_Account</targetReference>
+            <targetReference>Screen_Add_Account_Prompt</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Valid</defaultConnectorLabel>
         <rules>
@@ -389,12 +314,37 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Decision_Add_Accounts_Now</name>
+        <label>Add Any Water/Land Accounts?</label>
+        <locationX>50</locationX>
+        <locationY>720</locationY>
+        <defaultConnector>
+            <targetReference>Screen_Stage2_Placeholder</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Add_Accounts_Now_Outcome</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Add_Accounts_Now_Field</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Screen_Add_Account</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Decision_LRNO_Duplicate</name>
         <label>Is LRNO Already Used?</label>
         <locationX>50</locationX>
         <locationY>950</locationY>
         <defaultConnector>
-            <targetReference>Assign_Append_Row</targetReference>
+            <targetReference>Loop_Check_Pending_LRNO</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No Duplicate</defaultConnectorLabel>
         <rules>
@@ -414,6 +364,31 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Decision_Pending_LRNO_Match</name>
+        <label>Does Pending Row Match LRNO?</label>
+        <locationX>150</locationX>
+        <locationY>1000</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Check_Pending_LRNO</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Match, Continue</defaultConnectorLabel>
+        <rules>
+            <name>Pending_Match_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varLoopPendingRow.LRNO__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Row_LRNO_Field</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_LRNO_Duplicate_Flag</targetReference>
+            </connector>
+            <label>Match Found</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Decision_Add_Another</name>
         <label>Add Another Account?</label>
         <locationX>50</locationX>
@@ -426,7 +401,7 @@
             <name>Add_Another_Outcome</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>varAddAnotherChoice</leftValueReference>
+                <leftValueReference>Add_Another_Choice_Field</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Yes</stringValue>
@@ -445,16 +420,33 @@
     <formulas>
         <name>frmlRowRecordTypeId</name>
         <dataType>String</dataType>
-        <expression>IF({!varAccountType} = "Water", {!varRTWater.Id}, {!varRTLand.Id})</expression>
+        <expression>IF({!Account_Type_Field} = "Water", {!varRTWater.Id}, {!varRTLand.Id})</expression>
     </formulas>
     <formulas>
         <name>frmlRowSummaryLine</name>
         <dataType>String</dataType>
-        <expression>IF({!varAccountType} = "Water", "Water Account: ", "Land Account: ") &amp; {!Row_Name_Field} &amp; " (LRNO " &amp; {!Row_LRNO_Field} &amp; ")" &amp; BR()</expression>
+        <expression>IF({!Account_Type_Field} = "Water", "Water Account: ", "Land Account: ") &amp; {!Row_Name_Field} &amp; " (LRNO " &amp; {!Row_LRNO_Field} &amp; ")" &amp; BR()</expression>
     </formulas>
 
     <interviewLabel>Create Account Flow {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Create Account Flow</label>
+
+    <!-- ===================== Loops ===================== -->
+    <loops>
+        <name>Loop_Check_Pending_LRNO</name>
+        <label>Check Pending Accounts for Duplicate LRNO</label>
+        <locationX>150</locationX>
+        <locationY>900</locationY>
+        <collectionReference>colPendingAccounts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <assignNextValueToReference>varLoopPendingRow</assignNextValueToReference>
+        <nextValueConnector>
+            <targetReference>Decision_Pending_LRNO_Match</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Assign_Append_Row</targetReference>
+        </noMoreValuesConnector>
+    </loops>
 
     <processMetadataValues>
         <name>BuilderType</name>
@@ -814,6 +806,30 @@
         </fields>
     </screens>
     <screens>
+        <name>Screen_Add_Account_Prompt</name>
+        <label>Add Water or Land Accounts?</label>
+        <locationX>50</locationX>
+        <locationY>720</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Decision_Add_Accounts_Now</targetReference>
+        </connector>
+        <fields>
+            <name>Add_Accounts_Now_Field</name>
+            <choiceReferences>Choice_Add_Accounts_Now_Yes</choiceReferences>
+            <choiceReferences>Choice_Add_Accounts_Now_No</choiceReferences>
+            <dataType>String</dataType>
+            <defaultValue>
+                <stringValue>Yes</stringValue>
+            </defaultValue>
+            <fieldText>Would you like to add any Water or Land accounts now?</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+    </screens>
+    <screens>
         <name>Screen_Add_Account</name>
         <label>Add Water or Land Account</label>
         <locationX>50</locationX>
@@ -856,7 +872,7 @@
         </fields>
         <fields>
             <name>LRNO_Duplicate_Error_Display</name>
-            <fieldText>&lt;p style="color:#B00020"&gt;This LRNO is already used by another account. Please enter a different LRNO.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p style="color:#B00020"&gt;This LRNO is already used by another account (or by another account you've already added in this session). Please enter a different LRNO.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -952,6 +968,9 @@
             <name>Row_Exemption_Field</name>
             <choiceReferences>Choice_Exemption_None</choiceReferences>
             <dataType>String</dataType>
+            <defaultValue>
+                <stringValue>None</stringValue>
+            </defaultValue>
             <fieldText>Exemption Type</fieldText>
             <fieldType>DropdownBox</fieldType>
             <isRequired>false</isRequired>
@@ -1085,103 +1104,6 @@
         <objectType>Account</objectType>
     </variables>
     <variables>
-        <name>varAccountType</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowLRNO</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowWaterEntitlements</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowGovernmentEntitlement</name>
-        <dataType>Boolean</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowSnowyAdvance</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowWaterEntitlementClass</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowArea</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>4</scale>
-    </variables>
-    <variables>
-        <name>varRowDeliveryEntitlements</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowExemption</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowLWMPCapital</name>
-        <dataType>Currency</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowTFWBPerHa</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varAddAnotherChoice</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
         <name>varLRNODuplicateError</name>
         <dataType>Boolean</dataType>
         <isCollection>false</isCollection>
@@ -1190,6 +1112,14 @@
     </variables>
     <variables>
         <name>varDuplicateLRNOMatch</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>varLoopPendingRow</name>
         <dataType>SObject</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
