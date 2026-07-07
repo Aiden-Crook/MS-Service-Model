@@ -1,0 +1,69 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "User Access List",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\": \"4a38df92-e222-4449-b6fc-f4fbb8e45ec2\", \"columns\": [{\"UUID\": \"8286ae03-01c1-4950-ba8d-2979589eb2fe\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:milWexAccessManagement",
+              "id" : "eb732c87-b50c-49e4-bd25-59795e4d1fb1",
+              "type" : "component"
+            } ],
+            "id" : "22e226b3-a5e3-4ce5-a30d-8ddbed237481",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "e56229ac-c2a9-4aef-89b7-c5a08d9302eb",
+          "type" : "component"
+        } ],
+        "id" : "4153cf09-a444-4361-9365-82a1609150a7",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "dxpStyle" : { },
+            "pageTitle" : "User Access List",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "69c02419-6198-4797-9389-d2609d080385",
+          "type" : "component"
+        } ],
+        "id" : "c9723fc5-b2f8-47ae-a83d-e8caf7dcaf4b",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "1aad1f32-9e83-442e-a7e1-0e012451e588",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType" : "custom-user-access-list"
+  },
+  "urlName" : "user-access-list"
+}
