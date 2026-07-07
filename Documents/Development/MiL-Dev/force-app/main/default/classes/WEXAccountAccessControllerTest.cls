@@ -6,7 +6,9 @@ private class WEXAccountAccessControllerTest {
         Id personAccRtId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('PersonAccount').getRecordTypeId();
         Id companyRtId   = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Company_Account').getRecordTypeId();
         Id landRtId      = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Land_Account').getRecordTypeId();
+        Id waterRtId     = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Water_Only_Account').getRecordTypeId();
         Id aaLandRtId    = Schema.SObjectType.Account_Access__c.getRecordTypeInfosByDeveloperName().get('Land_Ownership').getRecordTypeId();
+        Id aaWaterRtId   = Schema.SObjectType.Account_Access__c.getRecordTypeInfosByDeveloperName().get('Water_Account_Access').getRecordTypeId();
 
         Account companyAcc = new Account(Name = 'Smith Holdings Pty Ltd', RecordTypeId = companyRtId,
                                          ABN__c = '50110219460', ACN__c = '110219460');
@@ -45,7 +47,10 @@ private class WEXAccountAccessControllerTest {
             Name = 'Other Land 99999', RecordTypeId = landRtId,
             LRNO__c = '99999', Status__c = 'Active'
         );
-        insert new List<Account>{ landAcc, otherLandAcc };
+        Account waterAcc = new Account(
+            Name = 'Smith Water 00042W', RecordTypeId = waterRtId, Status__c = 'Active'
+        );
+        insert new List<Account>{ landAcc, otherLandAcc, waterAcc };
 
         insert new List<Account_Access__c>{
             new Account_Access__c(
@@ -76,6 +81,12 @@ private class WEXAccountAccessControllerTest {
                 Land_Account__c  = otherLandAcc.Id,
                 Account__c       = otherCompanyAcc.Id,
                 Customer_Account_Owner__c = true
+            ),
+            new Account_Access__c(
+                RecordTypeId = aaWaterRtId,
+                PersonAccount__c = nonOwnerPersonAcc.Id,
+                Water_Account__c = waterAcc.Id,
+                Account__c       = companyAcc.Id
             )
         };
 
@@ -123,6 +134,9 @@ private class WEXAccountAccessControllerTest {
     private static Account otherLandAccount() {
         return [SELECT Id FROM Account WHERE LRNO__c = '99999' LIMIT 1];
     }
+    private static Account waterAccount() {
+        return [SELECT Id FROM Account WHERE Name = 'Smith Water 00042W' LIMIT 1];
+    }
     private static Account personByEmail(String email) {
         return [SELECT Id FROM Account WHERE PersonEmail = :email LIMIT 1];
     }
@@ -164,7 +178,7 @@ private class WEXAccountAccessControllerTest {
             result = WEXAccountAccessController.getCompanyAccessList(landAcc.Id);
         }
         Test.stopTest();
-        System.assertEquals(3, result.size(), 'Owner should see all 3 access rows under the company');
+        System.assertEquals(4, result.size(), 'Owner should see all 4 access rows under the company (3 land + 1 water)');
     }
 
     @isTest
@@ -192,8 +206,11 @@ private class WEXAccountAccessControllerTest {
             result = WEXAccountAccessController.getCompanyAccounts(landAcc.Id);
         }
         Test.stopTest();
-        System.assertEquals(1, result.size(), 'Should return the one land account under this company');
-        System.assertEquals(landAcc.Id, result[0].get('id'));
+        System.assertEquals(2, result.size(), 'Should return the land and water accounts under this company');
+        Map<String, String> ids = new Map<String, String>{ landAcc.Id => 'land' };
+        for (Map<String, String> r : result) {
+            System.assert(ids.containsKey(r.get('id')) || r.get('id') == waterAccount().Id, 'Should include land and water accounts');
+        }
     }
 
     @isTest
@@ -255,6 +272,30 @@ private class WEXAccountAccessControllerTest {
         System.assertNotEquals(null, created.Id, 'Access record should be created');
         System.assertEquals(true, created.View_Cases__c);
         System.assertEquals(false, created.Customer_Account_Owner__c, 'New grant should never be an owner row');
+    }
+
+    @isTest
+    static void testGrantAccess_waterAccountSucceeds() {
+        Account waterAcc = waterAccount();
+        Account target = personByEmail('jane.newgrant@mil-test.invalid');
+        Test.startTest();
+        System.runAs(ownerUser()) {
+            WEXAccountAccessController.grantAccess(
+                waterAcc.Id, target.Id,
+                new Map<String, Boolean>{ 'View_Water_Orders__c' => true },
+                null
+            );
+        }
+        Test.stopTest();
+        Account_Access__c created = [
+            SELECT Id, RecordType.DeveloperName, Water_Account__c, Land_Account__c, View_Water_Orders__c
+            FROM Account_Access__c
+            WHERE PersonAccount__c = :target.Id AND Water_Account__c = :waterAcc.Id LIMIT 1
+        ];
+        System.assertNotEquals(null, created.Id, 'Water account access record should be created');
+        System.assertEquals('Water_Account_Access', created.RecordType.DeveloperName, 'Should use Water_Account_Access record type');
+        System.assertEquals(null, created.Land_Account__c, 'Land_Account__c should not be set for a water grant');
+        System.assertEquals(true, created.View_Water_Orders__c);
     }
 
     @isTest
