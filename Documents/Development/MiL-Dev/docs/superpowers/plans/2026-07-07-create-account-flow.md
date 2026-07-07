@@ -543,526 +543,6 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>66.0</apiVersion>
-    <description>Internal staff flow: create a Company Account (or select an existing one), then add any number of Water/Land accounts underneath it.</description>
-    <interviewLabel>Create Account Flow {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Create Account Flow</label>
-    <processMetadataValues>
-        <name>BuilderType</name>
-        <value>
-            <stringValue>LightningFlowBuilder</stringValue>
-        </value>
-    </processMetadataValues>
-    <processType>Flow</processType>
-    <start>
-        <locationX>50</locationX>
-        <locationY>50</locationY>
-        <connector>
-            <targetReference>Get_RT_Company</targetReference>
-        </connector>
-    </start>
-    <status>Active</status>
-
-    <!-- ===================== Choices ===================== -->
-    <choices>
-        <name>Choice_New_Company</name>
-        <choiceText>Create New Company</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>New</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_Existing_Company</name>
-        <choiceText>Use Existing Company</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Existing</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_Account_Type_Water</name>
-        <choiceText>Water Account</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Water</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_Account_Type_Land</name>
-        <choiceText>Land Account</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Land</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_Add_Another_Yes</name>
-        <choiceText>Save this account and add another</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Yes</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_Add_Another_No</name>
-        <choiceText>Save this account and finish</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>No</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_Exemption_None</name>
-        <choiceText>None</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>None</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_WEC_A</name>
-        <choiceText>A</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>A</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_WEC_B</name>
-        <choiceText>B</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>B</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Choice_WEC_C</name>
-        <choiceText>C</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>C</stringValue>
-        </value>
-    </choices>
-
-    <!-- ===================== Dynamic Choices ===================== -->
-    <dynamicChoiceGroups>
-        <name>Choice_Existing_Company_Records</name>
-        <dataType>String</dataType>
-        <displayField>Name</displayField>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>RecordTypeId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varRTCompany.Id</elementReference>
-            </value>
-        </filters>
-        <limit>200</limit>
-        <object>Account</object>
-        <sortField>Name</sortField>
-        <sortOrder>Asc</sortOrder>
-        <valueField>Id</valueField>
-        <type>RecordChoiceSet</type>
-    </dynamicChoiceGroups>
-
-    <!-- ===================== Formulas ===================== -->
-    <formulas>
-        <name>frmlRowRecordTypeId</name>
-        <dataType>String</dataType>
-        <expression>IF({!varAccountType} = "Water", {!varRTWater.Id}, {!varRTLand.Id})</expression>
-    </formulas>
-    <formulas>
-        <name>frmlRowSummaryLine</name>
-        <dataType>String</dataType>
-        <expression>IF({!varAccountType} = "Water", "Water Account: ", "Land Account: ") &amp; {!Row_Name_Field} &amp; " (LRNO " &amp; {!Row_LRNO_Field} &amp; ")" &amp; BR()</expression>
-    </formulas>
-
-    <!-- ===================== Variables ===================== -->
-    <variables>
-        <name>varRTCompany</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>RecordType</objectType>
-    </variables>
-    <variables>
-        <name>varRTLand</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>RecordType</objectType>
-    </variables>
-    <variables>
-        <name>varRTWater</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>RecordType</objectType>
-    </variables>
-    <variables>
-        <name>varCompanyAccountId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyRecord</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>Account</objectType>
-    </variables>
-    <variables>
-        <name>varAccountType</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowLRNO</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowWaterEntitlements</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowGovernmentEntitlement</name>
-        <dataType>Boolean</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowSnowyAdvance</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowWaterEntitlementClass</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowArea</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>4</scale>
-    </variables>
-    <variables>
-        <name>varRowDeliveryEntitlements</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowExemption</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varRowLWMPCapital</name>
-        <dataType>Currency</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varRowTFWBPerHa</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>2</scale>
-    </variables>
-    <variables>
-        <name>varAddAnotherChoice</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varLRNODuplicateError</name>
-        <dataType>Boolean</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varDuplicateLRNOMatch</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>Account</objectType>
-    </variables>
-    <variables>
-        <name>varTempRow</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>Account</objectType>
-    </variables>
-    <variables>
-        <name>colPendingAccounts</name>
-        <dataType>SObject</dataType>
-        <isCollection>true</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>Account</objectType>
-    </variables>
-    <variables>
-        <name>varPendingSummaryText</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-
-    <!-- ===================== Record Lookups ===================== -->
-    <recordLookups>
-        <name>Get_RT_Company</name>
-        <label>Get Company Record Type</label>
-        <locationX>50</locationX>
-        <locationY>150</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_RT_Land</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>SObjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Account</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Company_Account</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <outputReference>varRTCompany</outputReference>
-        <queriedFields>Id</queriedFields>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_RT_Land</name>
-        <label>Get Land Account Record Type</label>
-        <locationX>50</locationX>
-        <locationY>250</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_RT_Water</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>SObjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Account</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Land_Account</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <outputReference>varRTLand</outputReference>
-        <queriedFields>Id</queriedFields>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_RT_Water</name>
-        <label>Get Water Only Account Record Type</label>
-        <locationX>50</locationX>
-        <locationY>350</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Screen_Company_Account</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>SObjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Account</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Water_Only_Account</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <outputReference>varRTWater</outputReference>
-        <queriedFields>Id</queriedFields>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Company_For_Review</name>
-        <label>Get Company Account For Review</label>
-        <locationX>50</locationX>
-        <locationY>650</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Screen_Add_Account</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varCompanyAccountId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <outputReference>varCompanyRecord</outputReference>
-        <queriedFields>Id</queriedFields>
-        <queriedFields>Name</queriedFields>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_LRNO_Duplicate_Check</name>
-        <label>Check for Duplicate LRNO</label>
-        <locationX>50</locationX>
-        <locationY>850</locationY>
-        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Decision_LRNO_Duplicate</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>LRNO__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Row_LRNO_Field</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <outputReference>varDuplicateLRNOMatch</outputReference>
-        <queriedFields>Id</queriedFields>
-    </recordLookups>
-
-    <!-- ===================== Decisions ===================== -->
-    <decisions>
-        <name>Decision_Company_Source</name>
-        <label>New or Existing Company?</label>
-        <locationX>50</locationX>
-        <locationY>450</locationY>
-        <defaultConnector>
-            <targetReference>Assign_Existing_Company_Id</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Existing Company</defaultConnectorLabel>
-        <rules>
-            <name>New_Company_Outcome</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Company_Choice_Field</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>New</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Create_Company_Account</targetReference>
-            </connector>
-            <label>New Company</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Decision_LRNO_Duplicate</name>
-        <label>Is LRNO Already Used?</label>
-        <locationX>50</locationX>
-        <locationY>950</locationY>
-        <defaultConnector>
-            <targetReference>Assign_Append_Row</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No Duplicate</defaultConnectorLabel>
-        <rules>
-            <name>Duplicate_Found</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>varDuplicateLRNOMatch</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_LRNO_Duplicate_Flag</targetReference>
-            </connector>
-            <label>Duplicate Found</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Decision_Add_Another</name>
-        <label>Add Another Account?</label>
-        <locationX>50</locationX>
-        <locationY>1150</locationY>
-        <defaultConnector>
-            <targetReference>Screen_Stage2_Placeholder</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Done</defaultConnectorLabel>
-        <rules>
-            <name>Add_Another_Outcome</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>varAddAnotherChoice</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Yes</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Screen_Add_Account</targetReference>
-            </connector>
-            <label>Add Another</label>
-        </rules>
-    </decisions>
 
     <!-- ===================== Assignments ===================== -->
     <assignments>
@@ -1317,11 +797,220 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </connector>
     </assignments>
 
+    <!-- ===================== Choices ===================== -->
+    <choices>
+        <name>Choice_New_Company</name>
+        <choiceText>Create New Company</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>New</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Existing_Company</name>
+        <choiceText>Use Existing Company</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Existing</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Account_Type_Water</name>
+        <choiceText>Water Account</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Water</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Account_Type_Land</name>
+        <choiceText>Land Account</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Land</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Add_Another_Yes</name>
+        <choiceText>Save this account and add another</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Yes</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Add_Another_No</name>
+        <choiceText>Save this account and finish</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>No</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Exemption_None</name>
+        <choiceText>None</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>None</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_WEC_A</name>
+        <choiceText>A</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>A</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_WEC_B</name>
+        <choiceText>B</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>B</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_WEC_C</name>
+        <choiceText>C</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>C</stringValue>
+        </value>
+    </choices>
+
+    <!-- ===================== Decisions ===================== -->
+    <decisions>
+        <name>Decision_Company_Source</name>
+        <label>New or Existing Company?</label>
+        <locationX>50</locationX>
+        <locationY>450</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Existing_Company_Id</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Existing Company</defaultConnectorLabel>
+        <rules>
+            <name>New_Company_Outcome</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Company_Choice_Field</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Company_Account</targetReference>
+            </connector>
+            <label>New Company</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Decision_Validate_Company_Type</name>
+        <label>Is Selected Account a Company Account?</label>
+        <locationX>50</locationX>
+        <locationY>700</locationY>
+        <defaultConnector>
+            <targetReference>Screen_Add_Account</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Valid</defaultConnectorLabel>
+        <rules>
+            <name>Wrong_Record_Type</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varCompanyRecord.RecordTypeId</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>varRTCompany.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Screen_Wrong_Record_Type_Error</targetReference>
+            </connector>
+            <label>Wrong Record Type</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Decision_LRNO_Duplicate</name>
+        <label>Is LRNO Already Used?</label>
+        <locationX>50</locationX>
+        <locationY>950</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Append_Row</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Duplicate</defaultConnectorLabel>
+        <rules>
+            <name>Duplicate_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varDuplicateLRNOMatch</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_LRNO_Duplicate_Flag</targetReference>
+            </connector>
+            <label>Duplicate Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Decision_Add_Another</name>
+        <label>Add Another Account?</label>
+        <locationX>50</locationX>
+        <locationY>1150</locationY>
+        <defaultConnector>
+            <targetReference>Screen_Stage2_Placeholder</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Done</defaultConnectorLabel>
+        <rules>
+            <name>Add_Another_Outcome</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varAddAnotherChoice</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Screen_Add_Account</targetReference>
+            </connector>
+            <label>Add Another</label>
+        </rules>
+    </decisions>
+
+    <description>Internal staff flow: create a Company Account (or select an existing one), then add any number of Water/Land accounts underneath it.</description>
+
+    <!-- ===================== Formulas ===================== -->
+    <formulas>
+        <name>frmlRowRecordTypeId</name>
+        <dataType>String</dataType>
+        <expression>IF({!varAccountType} = "Water", {!varRTWater.Id}, {!varRTLand.Id})</expression>
+    </formulas>
+    <formulas>
+        <name>frmlRowSummaryLine</name>
+        <dataType>String</dataType>
+        <expression>IF({!varAccountType} = "Water", "Water Account: ", "Land Account: ") &amp; {!Row_Name_Field} &amp; " (LRNO " &amp; {!Row_LRNO_Field} &amp; ")" &amp; BR()</expression>
+    </formulas>
+
+    <interviewLabel>Create Account Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Create Account Flow</label>
+
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>Flow</processType>
+
     <!-- ===================== Record Creates ===================== -->
     <recordCreates>
         <name>Create_Company_Account</name>
         <label>Create Company Account</label>
-        <locationX>-50</locationX>
+        <locationX>50</locationX>
         <locationY>550</locationY>
         <assignRecordIdToReference>varCompanyAccountId</assignRecordIdToReference>
         <connector>
@@ -1368,6 +1057,141 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </inputAssignments>
         <object>Account</object>
     </recordCreates>
+
+    <!-- ===================== Record Lookups ===================== -->
+    <recordLookups>
+        <name>Get_RT_Company</name>
+        <label>Get Company Record Type</label>
+        <locationX>50</locationX>
+        <locationY>150</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_RT_Land</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SObjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Account</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Company_Account</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <outputReference>varRTCompany</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_RT_Land</name>
+        <label>Get Land Account Record Type</label>
+        <locationX>50</locationX>
+        <locationY>250</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_RT_Water</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SObjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Account</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Land_Account</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <outputReference>varRTLand</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_RT_Water</name>
+        <label>Get Water Only Account Record Type</label>
+        <locationX>50</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Screen_Company_Account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SObjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Account</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Water_Only_Account</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <outputReference>varRTWater</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Company_For_Review</name>
+        <label>Get Company Account For Review</label>
+        <locationX>50</locationX>
+        <locationY>650</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decision_Validate_Company_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varCompanyAccountId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <outputReference>varCompanyRecord</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>RecordTypeId</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_LRNO_Duplicate_Check</name>
+        <label>Check for Duplicate LRNO</label>
+        <locationX>50</locationX>
+        <locationY>850</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decision_LRNO_Duplicate</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>LRNO__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Row_LRNO_Field</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <outputReference>varDuplicateLRNOMatch</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
 
     <!-- ===================== Screens ===================== -->
     <screens>
@@ -1463,10 +1287,27 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         </fields>
         <fields>
             <name>Existing_Company_Field</name>
-            <choiceReferences>Choice_Existing_Company_Records</choiceReferences>
             <dataType>String</dataType>
-            <fieldText>Select Existing Company</fieldText>
-            <fieldType>DropdownBox</fieldType>
+            <extensionName>flowruntime:lookup</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>objectApiName</name>
+                <value>
+                    <stringValue>Account</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>fieldApiName</name>
+                <value>
+                    <stringValue>Name</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Select Existing Company</stringValue>
+                </value>
+            </inputParameters>
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -1483,7 +1324,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
     <screens>
         <name>Screen_Company_Create_Error</name>
         <label>Company Account Error</label>
-        <locationX>-50</locationX>
+        <locationX>50</locationX>
         <locationY>650</locationY>
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
@@ -1494,6 +1335,23 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         <fields>
             <name>Company_Create_Error_Display</name>
             <fieldText>&lt;p&gt;Unable to create the Company Account: {!$Flow.FaultMessage}&lt;/p&gt;&lt;p&gt;Please check the details and try again.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+    </screens>
+    <screens>
+        <name>Screen_Wrong_Record_Type_Error</name>
+        <label>Wrong Account Type</label>
+        <locationX>150</locationX>
+        <locationY>700</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Screen_Company_Account</targetReference>
+        </connector>
+        <fields>
+            <name>Wrong_Record_Type_Display</name>
+            <fieldText>&lt;p&gt;The account you selected is not a Company Account. Please search for and select a Company Account, or create a new one.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
     </screens>
@@ -1718,6 +1576,191 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
             <fieldType>DisplayText</fieldType>
         </fields>
     </screens>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Get_RT_Company</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+
+    <!-- ===================== Variables ===================== -->
+    <variables>
+        <name>varRTCompany</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>RecordType</objectType>
+    </variables>
+    <variables>
+        <name>varRTLand</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>RecordType</objectType>
+    </variables>
+    <variables>
+        <name>varRTWater</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>RecordType</objectType>
+    </variables>
+    <variables>
+        <name>varCompanyAccountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varCompanyRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>varAccountType</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRowName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRowLRNO</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRowWaterEntitlements</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+    </variables>
+    <variables>
+        <name>varRowGovernmentEntitlement</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRowSnowyAdvance</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+    </variables>
+    <variables>
+        <name>varRowWaterEntitlementClass</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRowArea</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>4</scale>
+    </variables>
+    <variables>
+        <name>varRowDeliveryEntitlements</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+    </variables>
+    <variables>
+        <name>varRowExemption</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRowLWMPCapital</name>
+        <dataType>Currency</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+    </variables>
+    <variables>
+        <name>varRowTFWBPerHa</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+    </variables>
+    <variables>
+        <name>varAddAnotherChoice</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varLRNODuplicateError</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varDuplicateLRNOMatch</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>varTempRow</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>colPendingAccounts</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>varPendingSummaryText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
 ```
 
