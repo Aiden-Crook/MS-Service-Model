@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Boundary_Alteration</fullName>
+    <active>true</active>
+    <businessProcess>Boundary Alteration</businessProcess>
+    <label>Boundary Alteration</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Boundary Alteration – Inclusion</fullName><default>false</default></values>
+        <values><fullName>Boundary Alteration – Removal</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

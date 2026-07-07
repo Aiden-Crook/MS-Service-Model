@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Workflow Instance" OriginalName="fp_workflowinstance">fp_workflowinstance</Name>
+  <EntitySetName>fp_workflowinstances</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_workflowinstance">
+      <LocalizedNames>
+        <LocalizedName description="Workflow Instance" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Workflow Instances" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <attributes>
+        <attribute PhysicalName="fp_workflowinstanceid">
+          <Type>primarykey</Type>
+          <Name>fp_workflowinstanceid</Name>
+          <LogicalName>fp_workflowinstanceid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Workflow Instance" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_workflowtemplateid">
+          <Type>nvarchar</Type>
+          <Name>fp_workflowtemplateid</Name>
+          <LogicalName>fp_workflowtemplateid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Workflow Template ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_formsubmissionid">
+          <Type>nvarchar</Type>
+          <Name>fp_formsubmissionid</Name>
+          <LogicalName>fp_formsubmissionid</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Form Submission ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_contextjson">
+          <Type>memo</Type>
+          <Name>fp_contextjson</Name>
+          <LogicalName>fp_contextjson</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Context JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_status">
+          <Type>picklist</Type>
+          <Name>fp_status</Name>
+          <LogicalName>fp_status</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Running" languagecode="1033" /></option>
+              <option value="100000002"><label description="Suspended" languagecode="1033" /></option>
+              <option value="100000003"><label description="Complete" languagecode="1033" /></option>
+              <option value="100000004"><label description="Failed" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Status" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_startedat">
+          <Type>datetime</Type>
+          <Name>fp_startedat</Name>
+          <LogicalName>fp_startedat</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <LocalizedNames>
+            <LocalizedName description="Started At" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_endedat">
+          <Type>datetime</Type>
+          <Name>fp_endedat</Name>
+          <LogicalName>fp_endedat</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <LocalizedNames>
+            <LocalizedName description="Ended At" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

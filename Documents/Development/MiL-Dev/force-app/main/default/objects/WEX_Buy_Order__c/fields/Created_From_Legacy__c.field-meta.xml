@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Created_From_Legacy__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True if migrated from legacy WEX system.</description>
+    <label>From Legacy WEX</label>
+    <type>Checkbox</type>
+</CustomField>

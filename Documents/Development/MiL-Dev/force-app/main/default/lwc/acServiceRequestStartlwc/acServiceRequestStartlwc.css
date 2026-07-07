@@ -1,0 +1,215 @@
+.sr-start {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+.sr-start__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.sr-start__title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.sr-start__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.sr-start__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.sr-start__search-icon {
+    position: absolute;
+    left: 10px;
+    width: 16px;
+    height: 16px;
+    color: #6b7280;
+    pointer-events: none;
+}
+
+.sr-start__search-input {
+    padding: 7px 12px 7px 32px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    color: #374151;
+    min-width: 220px;
+}
+
+.sr-start__search-input:focus {
+    outline: none;
+    border-color: #0065a4;
+}
+
+.sr-start-toggle {
+    display: flex;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.sr-start-toggle__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background: #ffffff;
+    border: none;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.sr-start-toggle__btn + .sr-start-toggle__btn { border-left: 1px solid #d1d5db; }
+
+.sr-start-toggle__btn--active {
+    background: #0065a4;
+    color: #ffffff;
+}
+
+.sr-start__loading {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 0;
+}
+
+.sr-start__error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+}
+
+.sr-start__error-msg { color: #c23934; margin: 0; font-size: 0.9rem; }
+
+.sr-start__empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6b7280;
+}
+
+.sr-start__empty-msg { font-size: 1rem; margin: 0; }
+
+.sr-start__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.sr-start-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1.25rem;
+    background: #ffffff;
+    cursor: pointer;
+    transition: box-shadow 150ms, border-color 150ms;
+}
+
+.sr-start-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-color: #0065a4;
+}
+
+.sr-start-card__number {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #0065a4;
+    margin: 0 0 0.25rem;
+}
+
+.sr-start-card__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 0.4rem;
+}
+
+.sr-start-card__desc {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+.sr-start__list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.sr-start-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.25rem;
+    background: #ffffff;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 120ms;
+}
+
+.sr-start-row:last-child { border-bottom: none; }
+.sr-start-row:hover { background: #f5f9fd; }
+
+.sr-start-row__text { flex: 1; min-width: 0; }
+
+.sr-start-row__number {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #0065a4;
+    margin: 0 0 0.15rem;
+}
+
+.sr-start-row__title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 0.15rem;
+}
+
+.sr-start-row__desc {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sr-start-row__chevron {
+    width: 18px;
+    height: 18px;
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+@media (max-width: 992px) {
+    .sr-start__grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+    .sr-start { padding: 1.25rem 1rem; }
+    .sr-start__grid { grid-template-columns: 1fr; }
+    .sr-start__header { flex-direction: column; align-items: stretch; }
+    .sr-start__controls { justify-content: space-between; }
+}

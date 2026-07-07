@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Related_Transaction__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Related Transaction</label>
+    <referenceTo>WEX_Transaction__c</referenceTo>
+    <relationshipLabel>Workday Documents</relationshipLabel>
+    <relationshipName>Workday_Documents</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

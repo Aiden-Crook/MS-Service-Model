@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Entitlement_Class__c</fullName>
+    <description>The entitlement class (e.g., WT, DE, WE, General Security).</description>
+    <label>Entitlement Class</label>
+    <required>true</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>WEX_Entitlement_Class</valueSetName>
+    </valueSet>
+</CustomField>

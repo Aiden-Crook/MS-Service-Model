@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Configurable list of service request &quot;start&quot; form tiles shown in the portal&apos;s Create Service Request picker. Active__c controls visibility.</description>
+    <label>Service Request Form</label>
+    <pluralLabel>Service Request Forms</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

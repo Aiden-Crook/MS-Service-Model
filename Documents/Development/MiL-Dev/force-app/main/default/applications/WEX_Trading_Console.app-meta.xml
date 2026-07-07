@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0066CC</headerColor>
+    </brand>
+    <description>Murray Irrigation Water Exchange — internal trading and operations console.</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <label>WEX Trading Console</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>WEX_Allocation_Account__c</tabs>
+    <tabs>WEX_Buy_Order__c</tabs>
+    <tabs>WEX_Sell_Order__c</tabs>
+    <tabs>WEX_Quote__c</tabs>
+    <tabs>WEX_Transaction__c</tabs>
+    <tabs>WEX_Workday_Document__c</tabs>
+    <tabs>standard-Case</tabs>
+    <tabs>WEX_Landholding__c</tabs>
+    <tabs>WEX_Encumbrance__c</tabs>
+    <tabs>WEX_Allocation_Relationship__c</tabs>
+    <tabs>WEX_Notification__c</tabs>
+    <tabs>WEX_Market_Price__c</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

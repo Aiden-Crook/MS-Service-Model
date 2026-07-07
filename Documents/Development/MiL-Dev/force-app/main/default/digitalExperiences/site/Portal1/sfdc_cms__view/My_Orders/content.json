@@ -1,0 +1,67 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "My Orders",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"4409c6ff-63b7-4d54-8b92-1ac8d17cc290\",\"columns\":[{\"UUID\":\"fda7884c-02d0-4f9c-8c35-04a09c6bba92\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:wexPortalMyOrders",
+              "id" : "3bc056ff-2d85-4fe8-a898-cc054eda4c90",
+              "type" : "component"
+            } ],
+            "id" : "fda7884c-02d0-4f9c-8c35-04a09c6bba92",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "4409c6ff-63b7-4d54-8b92-1ac8d17cc290",
+          "type" : "component"
+        } ],
+        "id" : "91e96f94-de5b-46fb-b393-13ec4c9e027d",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "My Orders",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "bfc000cd-4d16-4c14-b7d5-36c65fe85560",
+          "type" : "component"
+        } ],
+        "id" : "785bb948-6cec-476d-a60c-ed22b76c98e4",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "796a35f6-a03c-4724-b730-2a571b75dde3",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-my-orders"
+  },
+  "urlName" : "my-orders"
+}

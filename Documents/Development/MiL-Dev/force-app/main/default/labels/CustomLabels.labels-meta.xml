@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>WEX_Quote_Expired</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>WEX Quote Expired</shortDescription>
+        <value>This quote has expired. Please request a new one.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Insufficient_Balance</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>WEX Insufficient Balance</shortDescription>
+        <value>Insufficient allocation balance.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Order_Cancelled_Toast</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order Cancelled Toast</shortDescription>
+        <value>Order cancelled successfully.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Order_Created_Toast</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order Created Toast</shortDescription>
+        <value>Order created: {0}</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Suspended_Account_Error</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Suspended Account Error</shortDescription>
+        <value>Cannot trade on a suspended allocation account.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Delegated_Cannot_Sell</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Delegated Cannot Sell</shortDescription>
+        <value>Delegated accounts cannot sell water.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Market_Closed_Banner</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Market Closed Banner</shortDescription>
+        <value>Market is currently closed. Trading resumes at {0}.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_MFA_Required</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>MFA Required</shortDescription>
+        <value>Two-factor authentication is required for this action.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Settlement_Pending_Banner</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Settlement Pending</shortDescription>
+        <value>Settlement is processing. You will be notified when complete.</value>
+    </labels>
+    <labels>
+        <fullName>WEX_Confirm_Cancel_Order</fullName>
+        <categories>WEX,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Confirm Cancel Order</shortDescription>
+        <value>Are you sure you want to cancel this order? This cannot be undone.</value>
+    </labels>
+</CustomLabels>

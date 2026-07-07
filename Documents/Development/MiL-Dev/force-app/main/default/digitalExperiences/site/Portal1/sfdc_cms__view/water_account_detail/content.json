@@ -1,0 +1,78 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "Water Account Detail",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"1eeb667e-7b10-49d5-a104-ea5f76ac7803\", \"columns\": [{\"UUID\": \"f7b24ed3-66f3-4d1d-9c14-bf5165b84147\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milWexWaterAccountDetail",
+                      "id": "d12f95f9-9cb4-4375-adc1-c55a4a661c35",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "308c3970-a2e4-4cdc-a82d-fdf5f8969a29",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "cb7b3728-d066-45e4-b647-da58296ca763",
+              "type": "component"
+            }
+          ],
+          "id": "fa6daaa9-0b9d-498c-bb77-aad93842f1b6",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "pageTitle": "Water Account Detail",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "794d1590-746f-4eee-9f48-e60f4ebb3186",
+              "type": "component"
+            }
+          ],
+          "id": "2d7e7724-c09d-4ce9-82a8-a5614eda55d6",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "4500bbd8-441f-413a-94de-c76977cae39a",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-water-account-detail"
+  },
+  "urlName": "water-account-detail"
+}

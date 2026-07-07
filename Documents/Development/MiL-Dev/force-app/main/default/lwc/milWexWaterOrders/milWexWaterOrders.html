@@ -1,0 +1,96 @@
+<template>
+    <div class="wo-page">
+
+        <template if:true={noAccountSelected}>
+            <div class="wo-card">
+                <p class="wo-empty">No account selected. Use the account switcher in the header to choose an account.</p>
+            </div>
+        </template>
+
+        <template if:false={noAccountSelected}>
+
+            <div class="wo-header">
+                <h1 class="wo-header__title">Water Orders</h1>
+                <div class="wo-header__actions">
+                    <button class="wo-btn wo-btn--primary" onclick={navigateToCreateStandard}>
+                        Create Standard Water Order
+                    </button>
+                    <button class="wo-btn wo-btn--secondary" onclick={navigateToCreateMultiflow}>
+                        Create Multiflow Water Order
+                    </button>
+                </div>
+            </div>
+
+            <div class="wo-card">
+                <div class="wo-filters">
+                    <lightning-dual-listbox
+                        name="status"
+                        label="Status"
+                        source-label="Available"
+                        selected-label="Selected"
+                        options={statusOptions}
+                        value={_statusFilter}
+                        onchange={onStatusChange}
+                        class="wo-filter__status">
+                    </lightning-dual-listbox>
+                    <lightning-input type="date" label="Start Date From"
+                        onchange={onDateFromChange} class="wo-filter__date"></lightning-input>
+                    <lightning-input type="date" label="Start Date To"
+                        onchange={onDateToChange} class="wo-filter__date"></lightning-input>
+                </div>
+
+                <template if:true={isLoading}>
+                    <div class="wo-loading">
+                        <lightning-spinner alternative-text="Loading water orders" size="small"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template if:false={isLoading}>
+
+                    <template if:true={hasError}>
+                        <p class="wo-error">{error}</p>
+                    </template>
+
+                    <template if:false={hasError}>
+                        <template if:true={hasOrders}>
+                            <div class="wo-table-wrap">
+                                <table class="wo-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Water Order Number</th>
+                                            <th scope="col">Water Account</th>
+                                            <th scope="col">Volume (ML)</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Start Date</th>
+                                            <th scope="col"><span class="wo-sr-only">View</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={orderRows} for:item="row">
+                                            <tr key={row.id} class="wo-table__row"
+                                                data-id={row.id} onclick={navigateToDetail}
+                                                onkeydown={handleKeyDown} tabindex="0" role="button"
+                                                aria-label={row.name}>
+                                                <td class="wo-table__name">{row.name}</td>
+                                                <td>{row.waterAccountName}</td>
+                                                <td>{row.volumeFmt}</td>
+                                                <td><span class={row.statusClass}>{row.status}</span></td>
+                                                <td>{row.startDate}</td>
+                                                <td class="wo-table__arrow">&#8250;</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={hasOrders}>
+                            <p class="wo-empty">No water orders found.</p>
+                        </template>
+                    </template>
+
+                </template>
+            </div>
+
+        </template>
+    </div>
+</template>

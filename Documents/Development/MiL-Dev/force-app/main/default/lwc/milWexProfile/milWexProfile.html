@@ -1,0 +1,179 @@
+<template>
+    <div class="prof-page">
+
+        <!-- ── Personal Details ─────────────────────────── -->
+        <div class="prof-card">
+            <div class="prof-card__header">
+                <h2 class="prof-card__title">Personal Details</h2>
+                <template if:true={isViewing}>
+                    <button class="prof-btn prof-btn--ghost" onclick={startEdit}>Edit</button>
+                </template>
+            </div>
+
+            <template if:true={profileLoading}>
+                <div class="prof-loading">
+                    <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={profileError}>
+                <p class="prof-error">{profileError}</p>
+            </template>
+
+            <template if:true={_saveSuccess}>
+                <p class="prof-success">Profile saved successfully.</p>
+            </template>
+
+            <template if:true={isViewing}>
+                <template if:true={profile}>
+                    <dl class="prof-fields">
+                        <div class="prof-field">
+                            <dt>First Name</dt>
+                            <dd>{profile.firstName}</dd>
+                        </div>
+                        <div class="prof-field">
+                            <dt>Last Name</dt>
+                            <dd>{profile.lastName}</dd>
+                        </div>
+                        <div class="prof-field">
+                            <dt>Email</dt>
+                            <dd>{profile.email}</dd>
+                        </div>
+                        <div class="prof-field">
+                            <dt>Phone</dt>
+                            <dd>{profile.phone}</dd>
+                        </div>
+                        <div class="prof-field">
+                            <dt>Mobile</dt>
+                            <dd>{profile.mobilePhone}</dd>
+                        </div>
+                        <template if:true={hasMailingAddress}>
+                            <div class="prof-field prof-field--full">
+                                <dt>Postal Address</dt>
+                                <dd class="prof-field__address">{mailingAddressFormatted}</dd>
+                            </div>
+                        </template>
+                    </dl>
+                </template>
+            </template>
+
+            <template if:true={isEditing}>
+                <div class="prof-form">
+                    <div class="prof-form__row">
+                        <div class="prof-form__group">
+                            <label class="prof-form__label" for="firstName">First Name</label>
+                            <input id="firstName" type="text" class="prof-form__input"
+                                   value={_draft.firstName} data-field="firstName"
+                                   onchange={handleDraftChange}/>
+                        </div>
+                        <div class="prof-form__group">
+                            <label class="prof-form__label" for="lastName">Last Name</label>
+                            <input id="lastName" type="text" class="prof-form__input"
+                                   value={_draft.lastName} data-field="lastName"
+                                   onchange={handleDraftChange}/>
+                        </div>
+                    </div>
+                    <div class="prof-form__group">
+                        <label class="prof-form__label" for="profEmail">Email</label>
+                        <input id="profEmail" type="email" class="prof-form__input"
+                               value={_draft.email} data-field="email"
+                               onchange={handleDraftChange}/>
+                    </div>
+                    <div class="prof-form__row">
+                        <div class="prof-form__group">
+                            <label class="prof-form__label" for="phone">Phone</label>
+                            <input id="phone" type="tel" class="prof-form__input"
+                                   value={_draft.phone} data-field="phone"
+                                   onchange={handleDraftChange}/>
+                        </div>
+                        <div class="prof-form__group">
+                            <label class="prof-form__label" for="mobilePhone">Mobile</label>
+                            <input id="mobilePhone" type="tel" class="prof-form__input"
+                                   value={_draft.mobilePhone} data-field="mobilePhone"
+                                   onchange={handleDraftChange}/>
+                        </div>
+                    </div>
+                    <template if:true={_saveError}>
+                        <p class="prof-error">{_saveError}</p>
+                    </template>
+                    <div class="prof-form__actions">
+                        <button class="prof-btn prof-btn--ghost" onclick={cancelEdit}>Cancel</button>
+                        <button class="prof-btn prof-btn--primary" onclick={saveProfile}
+                                disabled={_isSaving}>
+                            <template if:true={_isSaving}>Saving&#x2026;</template>
+                            <template if:false={_isSaving}>Save Changes</template>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- ── Security ────────────────────────────────── -->
+        <div class="prof-card">
+            <div class="prof-card__header">
+                <h2 class="prof-card__title">Security</h2>
+            </div>
+            <div class="prof-security__row">
+                <div>
+                    <p class="prof-security__label">Password</p>
+                    <p class="prof-security__hint">Change your portal login password.</p>
+                </div>
+                <button class="prof-btn prof-btn--ghost" onclick={openPasswordModal}>
+                    Change Password
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Change Password Modal ──────────────────────── -->
+    <template if:true={_pwdOpen}>
+        <div class="prof-modal-backdrop" onclick={closePasswordModal}></div>
+        <div class="prof-modal" role="dialog" aria-modal="true" aria-labelledby="pwdModalTitle">
+            <div class="prof-modal__header">
+                <h2 id="pwdModalTitle" class="prof-modal__title">Change Password</h2>
+                <button class="prof-modal__close" onclick={closePasswordModal}
+                        aria-label="Close">&#x2715;</button>
+            </div>
+            <div class="prof-modal__body">
+                <template if:true={_pwdSuccess}>
+                    <p class="prof-success">Password changed successfully.</p>
+                </template>
+                <template if:false={_pwdSuccess}>
+                    <div class="prof-form__group">
+                        <label class="prof-form__label" for="pwdCurrent">Current Password</label>
+                        <input id="pwdCurrent" type="password" class="prof-form__input"
+                               value={_pwd.current} data-field="current"
+                               onchange={handlePwdChange}/>
+                    </div>
+                    <div class="prof-form__group">
+                        <label class="prof-form__label" for="pwdNew">New Password</label>
+                        <input id="pwdNew" type="password" class="prof-form__input"
+                               value={_pwd.newPwd} data-field="newPwd"
+                               onchange={handlePwdChange}/>
+                    </div>
+                    <div class="prof-form__group">
+                        <label class="prof-form__label" for="pwdConfirm">Confirm New Password</label>
+                        <input id="pwdConfirm" type="password" class="prof-form__input"
+                               value={_pwd.confirm} data-field="confirm"
+                               onchange={handlePwdChange}/>
+                    </div>
+                    <template if:true={_pwdError}>
+                        <p class="prof-error">{_pwdError}</p>
+                    </template>
+                </template>
+            </div>
+            <template if:false={_pwdSuccess}>
+                <div class="prof-modal__footer">
+                    <button class="prof-btn prof-btn--ghost" onclick={closePasswordModal}>Cancel</button>
+                    <button class="prof-btn prof-btn--primary" onclick={savePassword}
+                            disabled={_pwdSaving}>
+                        <template if:true={_pwdSaving}>Saving&#x2026;</template>
+                        <template if:false={_pwdSaving}>Change Password</template>
+                    </button>
+                </div>
+            </template>
+        </div>
+    </template>
+
+</template>

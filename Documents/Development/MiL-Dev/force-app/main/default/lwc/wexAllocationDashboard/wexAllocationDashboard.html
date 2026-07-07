@@ -1,0 +1,49 @@
+<template>
+    <lightning-card title="Allocation Account Dashboard" icon-name="custom:custom10">
+        <div class="slds-p-around_medium">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+            <template if:false={isLoading}>
+                <template if:true={error}>
+                    <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                        <span>{error}</span>
+                    </div>
+                </template>
+                <template if:true={account}>
+                    <div class="slds-grid slds-gutters slds-wrap">
+                        <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                            <div class="slds-box slds-text-align_center">
+                                <p class="slds-text-heading_medium">{account.Current_Allocation_ML__c}</p>
+                                <p class="slds-text-color_weak">Total Allocation (ML)</p>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                            <div class="slds-box slds-text-align_center available-box">
+                                <p class="slds-text-heading_medium">{account.Available_Balance_ML__c}</p>
+                                <p class="slds-text-color_weak">Available (ML)</p>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                            <div class="slds-box slds-text-align_center escrow-box">
+                                <p class="slds-text-heading_medium">{encumberedBalance}</p>
+                                <p class="slds-text-color_weak">In Escrow (ML)</p>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                            <div class="slds-box slds-text-align_center">
+                                <p class="slds-text-heading_medium">{account.Account_Type__c}</p>
+                                <p class="slds-text-color_weak">Account Type</p>
+                            </div>
+                        </div>
+                    </div>
+                    <template if:true={isSuspended}>
+                        <div class="slds-notify slds-notify_alert slds-theme_warning slds-m-top_medium" role="alert">
+                            <span>This account is suspended. Trading is disabled.</span>
+                        </div>
+                    </template>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

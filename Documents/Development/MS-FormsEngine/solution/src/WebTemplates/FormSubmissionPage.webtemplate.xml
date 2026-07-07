@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebTemplate IsCustomTemplate="true" IntroducedVersion="1.0.0.0">
+  <Name>Forms Engine - Submission Page</Name>
+  <Description>Renders an active fp_formdefinition as an interactive form using the Forms Engine React renderer. Pass the form GUID as the formId query parameter.</Description>
+  <Source><![CDATA[
+{% assign formid = request.params['formId'] %}
+
+{% if formid == blank %}
+  <div class="alert alert-danger" role="alert">
+    No form specified. Add a <code>?formId=&lt;guid&gt;</code> parameter to the URL.
+  </div>
+{% else %}
+  {% fetchxml formquery %}
+    <fetch top="1">
+      <entity name="fp_formdefinition">
+        <attribute name="fp_title" />
+        <attribute name="fp_status" />
+        <filter>
+          <condition attribute="fp_formdefinitionid" operator="eq" value="{{ formid | escape }}" />
+          <condition attribute="fp_status" operator="eq" value="100000002" />
+        </filter>
+      </entity>
+    </fetch>
+  {% endfetchxml %}
+
+  {% if formquery.results.entities.size == 0 %}
+    <div class="alert alert-danger" role="alert">
+      Form not found or not active.
+    </div>
+  {% else %}
+    {% assign formdef = formquery.results.entities[0] %}
+    <h1 class="fp-form-title">{{ formdef.fp_title }}</h1>
+    <div id="fp-renderer" data-form-id="{{ formid | escape }}"></div>
+
+    <link rel="stylesheet" href="{{ '/WebResources/fp_fluent_tokens.css' | full_url }}" />
+    <script src="{{ '/WebResources/fp_form_portal.js' | full_url }}"></script>
+  {% endif %}
+{% endif %}
+]]></Source>
+</WebTemplate>

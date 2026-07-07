@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role Name="Forms Engine Reader" IntroducedVersion="1.0.0.0"
+      description="Read-only access to all Forms Platform data.">
+  <RolePrivileges>
+    <RolePrivilege name="prvReadfp_formdefinition" level="Basic" />
+    <RolePrivilege name="prvReadfp_formsubmission" level="Basic" />
+    <RolePrivilege name="prvReadfp_formdraft" level="Basic" />
+    <RolePrivilege name="prvReadfp_workflowtemplate" level="Basic" />
+    <RolePrivilege name="prvReadfp_workflowinstance" level="Basic" />
+    <RolePrivilege name="prvReadfp_nodeexecution" level="Basic" />
+    <RolePrivilege name="prvReadfp_tenantconfig" level="Basic" />
+    <RolePrivilege name="prvReadfp_auditlog" level="Basic" />
+  </RolePrivileges>
+</Role>

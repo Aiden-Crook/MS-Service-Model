@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MFA_Method__c</fullName>
+    <description>Preferred MFA mechanism for this contact.</description>
+    <label>MFA Method</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Salesforce_Authenticator</fullName>
+                <default>true</default>
+                <label>Salesforce Authenticator</label>
+            </value>
+            <value>
+                <fullName>Email_Code</fullName>
+                <default>false</default>
+                <label>Email Code</label>
+            </value>
+            <value>
+                <fullName>SMS_Code</fullName>
+                <default>false</default>
+                <label>SMS Code</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

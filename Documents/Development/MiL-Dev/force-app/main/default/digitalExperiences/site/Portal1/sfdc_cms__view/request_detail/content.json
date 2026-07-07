@@ -1,0 +1,80 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "Request Detail",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "dxpStyle": {},
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"e87580c3-dcf7-4671-b72b-2d5edf276d25\", \"columns\": [{\"UUID\": \"d2c1be94-82c3-4812-b4d0-d83a55500497\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milWexRequestDetail",
+                      "id": "2b963381-44dd-4202-bedb-984599a660ee",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "61522c06-5129-4327-a231-d02f2696cae0",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "d5c8d8a6-c342-4a51-a065-126b6aef1a81",
+              "type": "component"
+            }
+          ],
+          "id": "a74d1d0c-20d1-4272-8aae-1af44c5aa5d4",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "dxpStyle": {},
+                "pageTitle": "Request Detail",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "a6f90010-71f5-42d9-8259-c0ab3c5a1566",
+              "type": "component"
+            }
+          ],
+          "id": "ec45c616-dd00-4645-85ba-a2e9e19b3a48",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "849f83e1-1da0-47f4-8ef3-7a34ef012381",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-request-detail"
+  },
+  "urlName": "request-detail"
+}

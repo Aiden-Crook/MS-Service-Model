@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Grants visibility to the Case record type: Conversions. Assign to users who need to create or work cases of this type only.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>MiL Case RT — Conversions</label>
+    <recordTypeVisibilities>
+        <recordType>Case.Conversions</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+</PermissionSet>

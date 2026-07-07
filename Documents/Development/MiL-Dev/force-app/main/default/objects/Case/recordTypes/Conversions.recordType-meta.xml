@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Conversions</fullName>
+    <active>true</active>
+    <businessProcess>Conversions</businessProcess>
+    <label>Conversions</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Conversion – Irrigation</fullName><default>false</default></values>
+        <values><fullName>Conversion – Domestic</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

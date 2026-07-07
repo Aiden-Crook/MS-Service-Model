@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="FormsPlatform" constructor="WorkflowBuilderControl"
+           version="1.0.0" display-name-key="WorkflowBuilder"
+           description-key="WorkflowBuilderDescription" control-type="standard">
+
+    <property name="workflowTemplateId" display-name-key="WorkflowTemplateId"
+              description-key="WorkflowTemplateIdDesc" of-type="SingleLine.Text"
+              usage="input" required="false" />
+
+    <property name="formEngineBaseUrl" display-name-key="FormEngineBaseUrl"
+              description-key="FormEngineBaseUrlDesc" of-type="SingleLine.Text"
+              usage="input" required="false" />
+
+    <resources>
+      <code path="index.ts" order="1" />
+    </resources>
+  </control>
+</manifest>

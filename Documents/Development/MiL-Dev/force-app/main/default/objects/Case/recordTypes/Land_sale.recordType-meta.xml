@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Land_sale</fullName>
+    <active>true</active>
+    <businessProcess>Land sale</businessProcess>
+    <label>Land sale</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Land Sale – Irrigation</fullName><default>false</default></values>
+        <values><fullName>Land Sale – Domestic</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

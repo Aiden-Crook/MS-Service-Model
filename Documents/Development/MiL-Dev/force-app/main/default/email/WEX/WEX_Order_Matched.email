@@ -1,0 +1,9 @@
+Your WEX order has been matched and a transaction is being settled.
+
+Order: {!relatedTo.Name}
+Type: {!relatedTo.Water_Type__c}
+Status: {!relatedTo.Status__c}
+
+Settlement will be completed within 1–2 business days. You will receive a further notification once settlement is complete.
+
+Murray Irrigation Limited

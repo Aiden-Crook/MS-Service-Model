@@ -1,0 +1,167 @@
+.acct-page {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* Cards */
+.acct-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+.acct-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+.acct-card__title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+/* Zone 1 — Summary */
+.acct-summary__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.acct-summary__name  { font-size: 1.25rem; font-weight: 700; color: #1a1a1a; margin: 0 0 4px; }
+.acct-summary__meta  { font-size: 0.85rem; color: #6b7280; margin: 0; }
+.acct-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #e8f5e9;
+    color: #2e7d32;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.acct-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+.acct-stat {}
+.acct-stat__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 6px;
+}
+.acct-stat__note { font-size: 0.68rem; font-weight: 400; color: #9ca3af; text-transform: none; letter-spacing: 0; }
+.acct-stat__value { font-size: 1.35rem; font-weight: 700; color: #0065a4; margin: 0; }
+
+/* Zone 2 — Accounts Table */
+.acct-table-wrap { overflow-x: auto; }
+.acct-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.acct-table thead th {
+    background: #f8f9fa;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+.acct-table__row { cursor: pointer; border-bottom: 1px solid #f0f0f0; transition: background 100ms; }
+.acct-table__row:hover { background: #f0f7ff; }
+.acct-table__row:last-child { border-bottom: none; }
+.acct-table__row--active { background: #e8f0f7; }
+.acct-table__row--active:hover { background: #d6e7f5; }
+.acct-table td { padding: 11px 12px; vertical-align: middle; color: #1a1a1a; }
+.acct-table__name { font-weight: 600; color: #0065a4; }
+.acct-table__arrow { color: #9ca3af; font-size: 1.2rem; text-align: right; }
+
+/* Zone 3A — Recent Activity */
+.acct-activity {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+.acct-activity__panel {}
+.acct-activity__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #374151;
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+.acct-mini-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.acct-mini-table thead th {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #9ca3af;
+    padding: 0 0 6px;
+    text-align: left;
+    border-bottom: 1px solid #f3f4f6;
+}
+.acct-mini-table td { padding: 6px 0; color: #374151; border-bottom: 1px solid #f9fafb; vertical-align: middle; }
+.acct-mini-table tr:last-child td { border-bottom: none; }
+
+/* Zone 4 — Actions */
+.acct-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.acct-action-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    background: #ffffff;
+    text-decoration: none;
+    transition: border-color 120ms, color 120ms, background 120ms;
+}
+.acct-action-btn:hover { border-color: #0065a4; color: #0065a4; background: #f0f7ff; }
+
+/* States */
+.acct-loading { display: flex; justify-content: center; padding: 1.5rem 0; }
+.acct-error   { color: #c23934; font-size: 0.875rem; margin: 0; }
+.acct-empty   { color: #6b7280; font-size: 0.85rem; margin: 0; }
+.acct-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+@media (max-width: 900px) {
+    .acct-stats    { grid-template-columns: repeat(2, 1fr); }
+    .acct-activity { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .acct-page  { padding: 1.25rem 1rem; }
+    .acct-stats { grid-template-columns: 1fr 1fr; }
+}

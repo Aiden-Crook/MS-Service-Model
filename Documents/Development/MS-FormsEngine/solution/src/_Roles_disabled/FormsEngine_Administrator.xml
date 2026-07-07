@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role Name="Forms Engine Administrator" IntroducedVersion="1.0.0.0"
+      description="Full access to all Forms Platform data including tenant configuration and audit logs.">
+  <RolePrivileges>
+    <!-- Form definitions -->
+    <RolePrivilege name="prvCreatefp_formdefinition" level="Global" />
+    <RolePrivilege name="prvReadfp_formdefinition" level="Global" />
+    <RolePrivilege name="prvWritefp_formdefinition" level="Global" />
+    <RolePrivilege name="prvDeletefp_formdefinition" level="Global" />
+    <!-- Form submissions -->
+    <RolePrivilege name="prvCreatefp_formsubmission" level="Global" />
+    <RolePrivilege name="prvReadfp_formsubmission" level="Global" />
+    <RolePrivilege name="prvWritefp_formsubmission" level="Global" />
+    <RolePrivilege name="prvDeletefp_formsubmission" level="Global" />
+    <!-- Form drafts -->
+    <RolePrivilege name="prvCreatefp_formdraft" level="Global" />
+    <RolePrivilege name="prvReadfp_formdraft" level="Global" />
+    <RolePrivilege name="prvWritefp_formdraft" level="Global" />
+    <RolePrivilege name="prvDeletefp_formdraft" level="Global" />
+    <!-- Workflow templates -->
+    <RolePrivilege name="prvCreatefp_workflowtemplate" level="Global" />
+    <RolePrivilege name="prvReadfp_workflowtemplate" level="Global" />
+    <RolePrivilege name="prvWritefp_workflowtemplate" level="Global" />
+    <RolePrivilege name="prvDeletefp_workflowtemplate" level="Global" />
+    <!-- Workflow instances -->
+    <RolePrivilege name="prvCreatefp_workflowinstance" level="Global" />
+    <RolePrivilege name="prvReadfp_workflowinstance" level="Global" />
+    <RolePrivilege name="prvWritefp_workflowinstance" level="Global" />
+    <RolePrivilege name="prvDeletefp_workflowinstance" level="Global" />
+    <!-- Node executions -->
+    <RolePrivilege name="prvCreatefp_nodeexecution" level="Global" />
+    <RolePrivilege name="prvReadfp_nodeexecution" level="Global" />
+    <RolePrivilege name="prvWritefp_nodeexecution" level="Global" />
+    <RolePrivilege name="prvDeletefp_nodeexecution" level="Global" />
+    <!-- Tenant config -->
+    <RolePrivilege name="prvCreatefp_tenantconfig" level="Global" />
+    <RolePrivilege name="prvReadfp_tenantconfig" level="Global" />
+    <RolePrivilege name="prvWritefp_tenantconfig" level="Global" />
+    <RolePrivilege name="prvDeletefp_tenantconfig" level="Global" />
+    <!-- Audit log -->
+    <RolePrivilege name="prvCreatefp_auditlog" level="Global" />
+    <RolePrivilege name="prvReadfp_auditlog" level="Global" />
+    <RolePrivilege name="prvWritefp_auditlog" level="Global" />
+    <RolePrivilege name="prvDeletefp_auditlog" level="Global" />
+  </RolePrivileges>
+</Role>

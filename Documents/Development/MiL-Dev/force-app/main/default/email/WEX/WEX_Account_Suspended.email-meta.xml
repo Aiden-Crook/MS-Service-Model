@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Sent when a WEX allocation account is suspended.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>WEX Account Suspended</name>
+    <style>none</style>
+    <subject>Your WEX account has been suspended — {!relatedTo.Name}</subject>
+    <type>text</type>
+    
+</EmailTemplate>

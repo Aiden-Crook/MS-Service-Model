@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Start a Service Request",
+  "contentBody" : {
+    "activeViewId" : "Service_Request_Start",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-create-service-request",
+    "urlPrefix" : "create-service-request"
+  },
+  "urlName" : "create-service-request"
+}

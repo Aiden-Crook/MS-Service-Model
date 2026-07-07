@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Seller_Workday_Doc_ID__c</fullName>
+    <description>Workday Supplier Invoice document ID for the seller proceeds.</description>
+    <externalId>false</externalId>
+    <label>Seller Workday Doc ID</label>
+    <length>100</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

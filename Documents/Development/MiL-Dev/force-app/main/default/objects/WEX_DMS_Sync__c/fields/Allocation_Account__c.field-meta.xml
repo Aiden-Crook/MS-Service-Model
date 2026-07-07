@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Allocation_Account__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Allocation Account</label>
+    <referenceTo>WEX_Allocation_Account__c</referenceTo>
+    <relationshipLabel>DMS Syncs</relationshipLabel>
+    <relationshipName>DMS_Syncs</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

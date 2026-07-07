@@ -1,0 +1,56 @@
+<template>
+    <div class="slds-p-around_medium">
+        <h1 class="slds-text-heading_large slds-m-bottom_medium">My Transactions</h1>
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </template>
+        <template if:false={isLoading}>
+            <template if:true={loadError}>
+                <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                    <span>{loadError}</span>
+                </div>
+            </template>
+            <template if:false={loadError}>
+                <template if:true={hasTransactions}>
+                    <div class="slds-scrollable_x">
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                            <thead>
+                                <tr>
+                                    <th>Transaction #</th>
+                                    <th>Status</th>
+                                    <th>Qty (ML)</th>
+                                    <th>Buy Fee</th>
+                                    <th>Sell Fee</th>
+                                    <th>Buyer</th>
+                                    <th>Seller</th>
+                                    <th>Gov Notification</th>
+                                    <th>Reconciliation</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={transactions} for:item="tx">
+                                    <tr key={tx.Id}>
+                                        <td>{tx.Name}</td>
+                                        <td>{tx.Status__c}</td>
+                                        <td>{tx.Quantity_ML__c}</td>
+                                        <td>{tx.Buy_Fee__c}</td>
+                                        <td>{tx.Sell_Fee__c}</td>
+                                        <td>{tx.Buyer_Account_Name__c}</td>
+                                        <td>{tx.Seller_Account_Name__c}</td>
+                                        <td>{tx.Government_Notification_Status__c}</td>
+                                        <td>{tx.Reconciliation_Status__c}</td>
+                                        <td>{tx.CreatedDate}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+                <template if:false={hasTransactions}>
+                    <p class="slds-text-align_center slds-text-color_weak slds-p-around_medium">No transactions found.</p>
+                </template>
+            </template>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ACN_Format</fullName>
+    <active>false</active>
+    <description>ACN is required on Company accounts and must contain exactly 9 digits (spaces ignored).</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = &quot;Company_Account&quot;,
+    OR(
+        ISBLANK(ACN__c),
+        LEN(SUBSTITUTE(ACN__c, &quot; &quot;, &quot;&quot;)) &lt;&gt; 9,
+        NOT(REGEX(SUBSTITUTE(ACN__c, &quot; &quot;, &quot;&quot;), &quot;^[0-9]{9}$&quot;))
+    )
+)</errorConditionFormula>
+    <errorDisplayField>ACN__c</errorDisplayField>
+    <errorMessage>ACN is required and must contain exactly 9 digits.</errorMessage>
+</ValidationRule>

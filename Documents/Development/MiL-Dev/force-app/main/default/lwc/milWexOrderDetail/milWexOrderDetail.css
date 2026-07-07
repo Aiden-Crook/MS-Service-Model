@@ -1,0 +1,110 @@
+@import 'c/milWexGlobalStyles';
+
+.wod-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.wod-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--mil-blue,#0065a4);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.wod-back:hover { text-decoration: underline; }
+
+.wod-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.25rem 0 0.5rem;
+}
+.wod-header__name { font-size: 1.4rem; font-weight: 700; color: var(--mil-text,#1a1a1a); margin: 0 0 4px; }
+.wod-header__meta { font-size: 0.875rem; color: var(--mil-text-muted,#6b7280); margin: 0; }
+.wod-header__right { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+
+.wod-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #fef3c7;
+    color: #92400e;
+    white-space: nowrap;
+}
+
+.wod-card {
+    background: #ffffff;
+    border: 1px solid var(--mil-border,#e5e7eb);
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+.wod-card--warning { background: #fffbeb; border-color: #fde68a; }
+.wod-card__title { font-size: 1rem; font-weight: 700; color: var(--mil-text,#1a1a1a); margin: 0 0 1.25rem; }
+.wod-cancel-reason { font-size: 0.875rem; color: #92400e; margin: 0; white-space: pre-wrap; }
+
+.wod-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem 2rem;
+    margin: 0;
+}
+.wod-stat__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mil-text-muted,#6b7280);
+    margin-bottom: 6px;
+}
+.wod-stat__value { font-size: 1.35rem; font-weight: 700; color: var(--mil-blue,#0065a4); margin: 0; }
+
+.wod-table-wrap { overflow-x: auto; }
+.wod-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.wod-table thead th {
+    background: #f8f9fa;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mil-text-muted,#6b7280);
+    border-bottom: 1px solid var(--mil-border,#e5e7eb);
+    white-space: nowrap;
+}
+.wod-table td { padding: 11px 12px; vertical-align: middle; color: var(--mil-text,#1a1a1a); border-bottom: 1px solid #f0f0f0; }
+
+.wod-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.wod-btn--danger { background: #ffffff; color: var(--mil-red,#c23934); border-color: var(--mil-red,#c23934); }
+.wod-btn--danger:hover { background: #fef2f2; }
+
+.wod-loading { display: flex; justify-content: center; padding: 3rem 0; }
+.wod-error   { color: var(--mil-red,#c23934); font-size: 0.875rem; }
+.wod-empty   { color: var(--mil-text-muted,#6b7280); font-size: 0.85rem; margin: 0; }
+
+@media (max-width: 640px) {
+    .wod-page   { padding: 1.25rem 1rem; }
+    .wod-stats  { grid-template-columns: 1fr 1fr; }
+    .wod-header { flex-direction: column; }
+}

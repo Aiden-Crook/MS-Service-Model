@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Buyer_Not_Seller</fullName>
+    <active>true</active>
+    <description>Cannot transact with yourself.</description>
+    <errorConditionFormula>Buy_Order__r.Account__c = Sell_Order__r.Account__c</errorConditionFormula>
+    <errorMessage>Cannot transact with yourself — buyer and seller accounts must differ</errorMessage>
+</ValidationRule>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Price_per_ML__c</fullName>
+    <description>Maximum price per ML the broker may accept when buying. Active only when Price Authority = Within Fixed Range.</description>
+    <label>Max Price per ML</label>
+    <precision>18</precision>
+    <scale>2</scale>
+    <required>false</required>
+    <type>Currency</type>
+</CustomField>

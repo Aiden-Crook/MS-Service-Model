@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Permitted_Water_Types__c</fullName>
+    <label>Permitted Water Types</label>
+    <required>true</required>
+    <type>MultiselectPicklist</type>
+    <visibleLines>3</visibleLines>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>WT</fullName><default>false</default><label>Water Trade (WT)</label></value>
+            <value><fullName>DE</fullName><default>false</default><label>Delivery Entitlement (DE)</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

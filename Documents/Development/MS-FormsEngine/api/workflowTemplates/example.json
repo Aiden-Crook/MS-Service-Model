@@ -1,0 +1,39 @@
+{
+  "id": "example",
+  "name": "Example Workflow",
+  "graph": {
+    "startNodeId": "n1",
+    "nodes": {
+      "n1": {
+        "id": "n1",
+        "type": "condition",
+        "config": { "expression": "{{status}} == 'approved'" },
+        "branches": { "true": "n2", "false": "n3" }
+      },
+      "n2": {
+        "id": "n2",
+        "type": "sendEmail",
+        "config": {
+          "to": "{{submittedBy}}",
+          "subject": "Your form was approved",
+          "body": "Hello, your submission {{formSubmissionId}} has been approved."
+        },
+        "next": "n4"
+      },
+      "n3": {
+        "id": "n3",
+        "type": "sendEmail",
+        "config": {
+          "to": "{{submittedBy}}",
+          "subject": "Your form needs review",
+          "body": "Hello, your submission {{formSubmissionId}} requires further review."
+        }
+      },
+      "n4": {
+        "id": "n4",
+        "type": "delay",
+        "config": { "durationSeconds": 86400 }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# Node
+node_modules/
+.next/
+out/
+
+# .NET
+bin/
+obj/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Licenses
+licenses/*.lic
+
+# Build
+dist/
+build/
+
+# Supabase CLI local state (config.toml and migrations/ ARE tracked; only runtime state is ignored)
+supabase/.temp/
+supabase/.branches/
+.worktrees/

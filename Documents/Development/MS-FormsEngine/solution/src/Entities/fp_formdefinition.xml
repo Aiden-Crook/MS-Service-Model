@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Form Definition" OriginalName="fp_formdefinition">fp_formdefinition</Name>
+  <EntitySetName>fp_formdefinitions</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_formdefinition">
+      <LocalizedNames>
+        <LocalizedName description="Form Definition" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Form Definitions" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Stores form schema JSON and lifecycle state." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <attribute PhysicalName="fp_formdefinitionid">
+          <Type>primarykey</Type>
+          <Name>fp_formdefinitionid</Name>
+          <LogicalName>fp_formdefinitionid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Form Definition" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_title">
+          <Type>nvarchar</Type>
+          <Name>fp_title</Name>
+          <LogicalName>fp_title</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>255</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Title" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_schemajson">
+          <Type>memo</Type>
+          <Name>fp_schemajson</Name>
+          <LogicalName>fp_schemajson</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Schema JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_status">
+          <Type>picklist</Type>
+          <Name>fp_status</Name>
+          <LogicalName>fp_status</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Draft" languagecode="1033" /></option>
+              <option value="100000002"><label description="Active" languagecode="1033" /></option>
+              <option value="100000003"><label description="Archived" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Status" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_workflowtemplateid">
+          <Type>nvarchar</Type>
+          <Name>fp_workflowtemplateid</Name>
+          <LogicalName>fp_workflowtemplateid</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Workflow Template ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+  <savedqueries>
+    <savedquery>
+      <savedqueryid>{a1b2c3d4-0001-0001-0001-000000000001}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>1</IsDefault>
+      <IsQuickFindQuery>0</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Active Form Definitions</Name>
+      <QueryType>0</QueryType>
+      <ReturnedTypeCode>fp_formdefinition</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_title" select="1" preview="1" icon="1"><row name="result" id="fp_formdefinitionid"><cell name="fp_title" width="300" /><cell name="fp_status" width="120" /><cell name="createdon" width="150" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formdefinition"><attribute name="fp_title" /><attribute name="fp_status" /><attribute name="fp_formdefinitionid" /><attribute name="createdon" /><filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter><order attribute="fp_title" descending="false" /></entity></fetch>]]></fetchxml>
+    </savedquery>
+    <savedquery>
+      <savedqueryid>{a1b2c3d4-0001-0001-0001-000000000002}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>0</IsDefault>
+      <IsQuickFindQuery>1</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Quick Find Active Form Definitions</Name>
+      <QueryType>4</QueryType>
+      <ReturnedTypeCode>fp_formdefinition</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_title" select="1" preview="1" icon="1"><row name="result" id="fp_formdefinitionid"><cell name="fp_title" width="300" /><cell name="fp_status" width="120" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formdefinition"><attribute name="fp_title" /><attribute name="fp_status" /><attribute name="fp_formdefinitionid" /><filter type="or"><condition attribute="fp_title" operator="like" value="{0}" /></filter></entity></fetch>]]></fetchxml>
+    </savedquery>
+    <savedquery>
+      <savedqueryid>{a1b2c3d4-0001-0001-0001-000000000003}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>0</IsDefault>
+      <IsQuickFindQuery>0</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>All Form Definitions</Name>
+      <QueryType>0</QueryType>
+      <ReturnedTypeCode>fp_formdefinition</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_title" select="1" preview="1" icon="1"><row name="result" id="fp_formdefinitionid"><cell name="fp_title" width="300" /><cell name="fp_status" width="120" /><cell name="createdon" width="150" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formdefinition"><attribute name="fp_title" /><attribute name="fp_status" /><attribute name="fp_formdefinitionid" /><attribute name="createdon" /><order attribute="fp_title" descending="false" /></entity></fetch>]]></fetchxml>
+    </savedquery>
+  </savedqueries>
+  <FormXml>
+    <forms type="main">
+      <systemform unmodified="1">
+        <formid>{a1b2c3d4-0001-0002-0001-000000000001}</formid>
+        <name>Information</name>
+        <objecttypecode>fp_formdefinition</objecttypecode>
+        <type>2</type>
+        <formactivationstate>1</formactivationstate>
+        <isairmerged>0</isairmerged>
+        <form>
+          <tabs>
+            <tab name="tab_general" id="{a1b2c3d4-0001-0002-0001-000000000010}" IsUserDefined="0" locklevel="0" showlabel="true" expanded="true">
+              <labels>
+                <label description="General" languagecode="1033" />
+              </labels>
+              <columns>
+                <column width="100%">
+                  <sections>
+                    <section name="header_section" id="{a1b2c3d4-0001-0002-0001-000000000011}" IsUserDefined="0" locklevel="0" showlabel="false" columns="2">
+                      <rows>
+                        <row>
+                          <cell id="{a1b2c3d4-0001-0002-0001-000000000020}" showlabel="true" colspan="1">
+                            <labels><label description="Title" languagecode="1033" /></labels>
+                            <control id="fp_title" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="fp_title" disabled="false" />
+                          </cell>
+                          <cell id="{a1b2c3d4-0001-0002-0001-000000000021}" showlabel="true" colspan="1">
+                            <labels><label description="Status" languagecode="1033" /></labels>
+                            <control id="fp_status" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="fp_status" disabled="false" />
+                          </cell>
+                        </row>
+                        <row>
+                          <cell id="{a1b2c3d4-0001-0002-0001-000000000022}" showlabel="true" colspan="2">
+                            <labels><label description="Workflow Template ID" languagecode="1033" /></labels>
+                            <control id="fp_workflowtemplateid" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="fp_workflowtemplateid" disabled="false" />
+                          </cell>
+                        </row>
+                      </rows>
+                    </section>
+                    <section name="builder_section" id="{a1b2c3d4-0001-0002-0001-000000000012}" IsUserDefined="0" locklevel="0" showlabel="false" columns="1">
+                      <labels>
+                        <label description="Form Builder" languagecode="1033" />
+                      </labels>
+                      <rows>
+                        <row>
+                          <cell id="{a1b2c3d4-0001-0002-0001-000000000030}" showlabel="false" colspan="1" rowspan="20">
+                            <labels><label description="Schema JSON" languagecode="1033" /></labels>
+                            <control id="fp_schemajson" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="fp_schemajson" disabled="false">
+                              <customControl id="fp_schemajson" formFactor="0" name="FormsPlatform.FormBuilderControl">
+                                <parameters>
+                                  <formDefinitionId type="Attribute">fp_formdefinitionid</formDefinitionId>
+                                </parameters>
+                              </customControl>
+                              <customControl id="fp_schemajson" formFactor="2" name="FormsPlatform.FormBuilderControl">
+                                <parameters>
+                                  <formDefinitionId type="Attribute">fp_formdefinitionid</formDefinitionId>
+                                </parameters>
+                              </customControl>
+                            </control>
+                          </cell>
+                        </row>
+                      </rows>
+                    </section>
+                  </sections>
+                </column>
+              </columns>
+            </tab>
+          </tabs>
+        </form>
+      </systemform>
+    </forms>
+  </FormXml>
+</Entity>

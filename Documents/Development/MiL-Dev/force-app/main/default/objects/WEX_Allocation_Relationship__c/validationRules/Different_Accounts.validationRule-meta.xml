@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Different_Accounts</fullName>
+    <active>true</active>
+    <description>Primary and secondary accounts must be different.</description>
+    <errorConditionFormula>Primary_Account__c = Secondary_Account__c</errorConditionFormula>
+    <errorMessage>Primary and secondary accounts cannot be the same</errorMessage>
+</ValidationRule>

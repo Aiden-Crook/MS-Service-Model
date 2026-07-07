@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expires_At__c</fullName>
+    <description>Auto-computed: 15 minutes after CreatedDate.</description>
+    <externalId>false</externalId>
+    <formula>CreatedDate + (15/1440)</formula>
+    <label>Expires At</label>
+    <type>DateTime</type>
+</CustomField>

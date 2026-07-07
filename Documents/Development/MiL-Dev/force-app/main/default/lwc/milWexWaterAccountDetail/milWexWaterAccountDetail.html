@@ -1,0 +1,69 @@
+<template>
+    <div class="wad-page">
+        <a href={backUrl} class="wad-back">&#8592; My Accounts</a>
+
+        <template if:true={noId}>
+            <div class="wad-card">
+                <p class="wad-error">No account specified. Return to <a href={backUrl}>My Accounts</a>.</p>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="wad-loading">
+                <lightning-spinner alternative-text="Loading account" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={hasError}>
+            <div class="wad-card">
+                <p class="wad-error">{error}</p>
+                <a href={backUrl}>&#8592; Back to My Accounts</a>
+            </div>
+        </template>
+
+        <template if:true={detail}>
+
+            <div class="wad-header">
+                <div>
+                    <h1 class="wad-header__name">{detail.name}</h1>
+                    <p class="wad-header__meta">
+                        <template if:true={detail.lrno}>LRNO: {detail.lrno} &#160;&#183;&#160; </template>
+                        {detail.entitlementClass}
+                    </p>
+                </div>
+                <div class="wad-header__actions">
+                    <span class="wad-badge">{detail.status}</span>
+                    <template if:true={showManageAccessButton}>
+                        <a href={manageAccessUrl} class="wad-btn wad-btn--primary">Manage Access</a>
+                    </template>
+                </div>
+            </div>
+
+            <div class="wad-card">
+                <h2 class="wad-card__title">Balance &amp; Entitlements</h2>
+                <dl class="wad-stats">
+                    <template for:each={detailStats} for:item="stat">
+                        <div key={stat.label} class="wad-stat">
+                            <dt class="wad-stat__label">
+                                {stat.label}
+                                <template if:true={stat.note}>
+                                    <span class="wad-stat__note">{stat.note}</span>
+                                </template>
+                            </dt>
+                            <dd class="wad-stat__value">{stat.value}</dd>
+                        </div>
+                    </template>
+                </dl>
+            </div>
+
+            <div class="wad-card">
+                <h2 class="wad-card__title">Ownership Status Report</h2>
+                <p class="wad-osr-hint">Generate a formal report for this Water Account.</p>
+                <button class="wad-btn wad-btn--ghost" disabled>
+                    Download OSR — Coming Soon
+                </button>
+            </div>
+
+        </template>
+    </div>
+</template>

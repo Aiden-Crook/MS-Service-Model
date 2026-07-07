@@ -1,0 +1,141 @@
+<template>
+    <div class="wam-page">
+        <template if:true={noAccountId}>
+            <div class="wam-card">
+                <p class="wam-error">No account specified.</p>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="wam-loading">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={showDenied}>
+            <div class="wam-card">
+                <p class="wam-error">You don't have permission to manage access for this account.</p>
+            </div>
+        </template>
+
+        <template if:true={showLoadError}>
+            <div class="wam-card">
+                <p class="wam-error">Something went wrong loading this page. Please refresh and try again.</p>
+            </div>
+        </template>
+
+        <template if:true={showTable}>
+            <div class="wam-header">
+                <h1 class="wam-header__title">Manage Account Access</h1>
+                <button class="wam-btn wam-btn--primary" onclick={handleShowAddForm}>Add Person</button>
+            </div>
+
+            <div class="wam-card">
+                <template if:true={hasRecords}>
+                    <table class="wam-table">
+                        <thead>
+                            <tr>
+                                <th>Person</th>
+                                <th>Applies To</th>
+                                <template for:each={flagFields} for:item="f">
+                                    <th key={f.key} class="wam-table__flag-head">{f.label}</th>
+                                </template>
+                                <th>Expiry</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={records} for:item="r">
+                                <tr key={r.Id}>
+                                    <td>{r.PersonAccount__r.Name}</td>
+                                    <td>{r.appliesTo}</td>
+                                    <template for:each={r.flagValues} for:item="fv">
+                                        <td key={fv.key} class="wam-table__flag-cell">
+                                            <input type="checkbox" checked={fv.value} data-id={r.Id} data-field={fv.key} onchange={handleToggle} />
+                                        </td>
+                                    </template>
+                                    <td>{r.expiryLabel}</td>
+                                    <td>
+                                        <template if:false={r.isOwnerRow}>
+                                            <template if:false={r.confirmingDelete}>
+                                                <button class="wam-link-btn" data-id={r.Id} onclick={handleDeleteClick}>Remove</button>
+                                            </template>
+                                            <template if:true={r.confirmingDelete}>
+                                                <button class="wam-link-btn wam-link-btn--danger" data-id={r.Id} onclick={handleConfirmDelete}>Confirm</button>
+                                                <button class="wam-link-btn" data-id={r.Id} onclick={handleCancelDelete}>Cancel</button>
+                                            </template>
+                                        </template>
+                                        <template if:true={r.isOwnerRow}>
+                                            <span class="wam-owner-tag" title="Owner access can't be revoked here — contact Murray Irrigation support">Owner</span>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </template>
+                <template if:false={hasRecords}>
+                    <p class="wam-empty">No one has access to this account yet.</p>
+                </template>
+            </div>
+
+            <template if:true={showAddForm}>
+                <div class="wam-modal-backdrop">
+                    <div class="wam-modal">
+                        <h2 class="wam-card__title">Add Person</h2>
+
+                        <div class="wam-field">
+                            <label class="wam-field__label" for="wam-email">Email address</label>
+                            <input id="wam-email" type="email" class="wam-input" value={addEmail} onchange={handleEmailChange} />
+                        </div>
+                        <button class="wam-btn wam-btn--ghost" onclick={handleFindPerson}>Find</button>
+
+                        <template if:true={personNotFound}>
+                            <p class="wam-error">No portal user found with that email.</p>
+                        </template>
+
+                        <template if:true={foundPerson}>
+                            <p class="wam-found">Found: {foundPerson.name}</p>
+
+                            <div class="wam-field">
+                                <label class="wam-field__label" for="wam-account">Account</label>
+                                <lightning-combobox
+                                    name="account"
+                                    id="wam-account"
+                                    options={accountOptions}
+                                    value={newAccessAccountId}
+                                    onchange={handleNewAccessAccountChange}>
+                                </lightning-combobox>
+                            </div>
+
+                            <div class="wam-field">
+                                <label class="wam-field__label" for="wam-expiry">Access expiry (optional)</label>
+                                <input id="wam-expiry" type="date" class="wam-input" onchange={handleNewAccessExpiryChange} />
+                            </div>
+
+                            <div class="wam-flag-grid">
+                                <template for:each={flagFields} for:item="f">
+                                    <label key={f.key} class="wam-flag-check">
+                                        <input type="checkbox" data-field={f.key} onchange={handleNewAccessFlagChange} />
+                                        {f.label}
+                                    </label>
+                                </template>
+                            </div>
+
+                            <div class="wam-modal__actions">
+                                <button class="wam-btn wam-btn--ghost" onclick={handleCancelAdd}>Cancel</button>
+                                <button class="wam-btn wam-btn--primary" disabled={disableGrant} onclick={handleGrantAccess}>Grant Access</button>
+                            </div>
+                        </template>
+
+                        <template if:false={foundPerson}>
+                            <div class="wam-modal__actions">
+                                <button class="wam-btn wam-btn--ghost" onclick={handleCancelAdd}>Cancel</button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

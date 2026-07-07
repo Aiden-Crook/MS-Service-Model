@@ -1,0 +1,14 @@
+:host {
+    --sds-c-card-heading-color-text: #0065a4;
+    --sds-c-card-color-border: #cde4f5;
+}
+
+h3.slds-text-heading_small {
+    color: #0065a4;
+    font-weight: 600;
+}
+
+.slds-table thead th {
+    background-color: #0065a4;
+    color: #ffffff;
+}

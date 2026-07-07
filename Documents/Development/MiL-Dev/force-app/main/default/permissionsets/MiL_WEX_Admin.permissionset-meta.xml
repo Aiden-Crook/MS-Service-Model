@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>MiL WEX Admin — full read/write on all WEX objects for internal operations staff. Assign to MiL staff who manage trades, orders, invoices, seasons, and DMS operations.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>MiL WEX Admin</label>
+
+    <classAccesses>
+        <apexClass>WEXWaterOrdersController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Water_Order__c.Total_Volume_Requested_ML__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>

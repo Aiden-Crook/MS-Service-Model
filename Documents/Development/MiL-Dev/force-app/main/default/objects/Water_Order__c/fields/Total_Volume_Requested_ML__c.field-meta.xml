@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Volume_Requested_ML__c</fullName>
+    <label>Total Volume Requested (ML)</label>
+    <summarizedField>Flow_Request__c.Volume_ML__c</summarizedField>
+    <summaryForeignKey>Flow_Request__c.Water_Order__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <type>Summary</type>
+</CustomField>

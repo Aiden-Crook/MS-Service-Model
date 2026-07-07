@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Audit Log" OriginalName="fp_auditlog">fp_auditlog</Name>
+  <EntitySetName>fp_auditlogs</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_auditlog">
+      <LocalizedNames>
+        <LocalizedName description="Audit Log" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Audit Logs" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <attributes>
+        <attribute PhysicalName="fp_auditlogid">
+          <Type>primarykey</Type>
+          <Name>fp_auditlogid</Name>
+          <LogicalName>fp_auditlogid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Audit Log" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_action">
+          <Type>nvarchar</Type>
+          <Name>fp_action</Name>
+          <LogicalName>fp_action</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>255</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Action" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_entityname">
+          <Type>nvarchar</Type>
+          <Name>fp_entityname</Name>
+          <LogicalName>fp_entityname</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Entity Name" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_recordid">
+          <Type>nvarchar</Type>
+          <Name>fp_recordid</Name>
+          <LogicalName>fp_recordid</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Record ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_userid">
+          <Type>nvarchar</Type>
+          <Name>fp_userid</Name>
+          <LogicalName>fp_userid</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="User ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_detailsjson">
+          <Type>memo</Type>
+          <Name>fp_detailsjson</Name>
+          <LogicalName>fp_detailsjson</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>65536</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Details JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_occurredat">
+          <Type>datetime</Type>
+          <Name>fp_occurredat</Name>
+          <LogicalName>fp_occurredat</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <LocalizedNames>
+            <LocalizedName description="Occurred At" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

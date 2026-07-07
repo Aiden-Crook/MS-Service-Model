@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppModule
+  CanBeDeleted="1"
+  ClientType="4"
+  Description="Administration console for Forms Platform — manage form definitions, submissions, workflow templates, and tenant configuration."
+  FormFactor="3"
+  IntroducedVersion="2.0.0.0"
+  IsDefault="0"
+  IsFeatured="0"
+  Name="Forms Platform Admin"
+  NavigationType="0"
+  UniqueName="FormsAdmin">
+  <AppModuleRoleMaps />
+  <AppModuleSiteMapXml>
+    <SiteMap xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <Area Id="FormsAdminArea" Title="Forms Platform" Icon="WebResource/fp_icon_svg">
+        <SubArea Id="fp_formdefinition_sa" EntityName="fp_formdefinition" Title="Form Definitions" />
+        <SubArea Id="fp_formsubmission_sa" EntityName="fp_formsubmission" Title="Submissions" />
+        <SubArea Id="fp_workflowtemplate_sa" EntityName="fp_workflowtemplate" Title="Workflow Templates" />
+        <SubArea Id="fp_workflowinstance_sa" EntityName="fp_workflowinstance" Title="Workflow Runs" />
+        <SubArea Id="fp_tenantconfig_sa" EntityName="fp_tenantconfig" Title="Tenant Config" />
+      </Area>
+    </SiteMap>
+  </AppModuleSiteMapXml>
+</AppModule>

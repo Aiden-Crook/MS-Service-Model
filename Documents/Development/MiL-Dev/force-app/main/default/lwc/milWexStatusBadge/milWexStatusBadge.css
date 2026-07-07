@@ -1,0 +1,20 @@
+:host { display: inline-flex; }
+
+.mil-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.mil-badge--draft       { background: #f3f4f6; color: #6b7280; }
+.mil-badge--new         { background: #dbeafe; color: #0065a4; }
+.mil-badge--submitted   { background: #e0e7ff; color: #4338ca; }
+.mil-badge--in-progress { background: #fef3c7; color: #b45309; }
+.mil-badge--completed   { background: #dcfce7; color: #15803d; }
+.mil-badge--cancelled   { background: #f3f4f6; color: #6b7280; }
+.mil-badge--on-hold     { background: #fef9c3; color: #854d0e; }
+.mil-badge--default     { background: #f3f4f6; color: #374151; }

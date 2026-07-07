@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Inclusion</fullName>
+    <active>true</active>
+    <businessProcess>Inclusion</businessProcess>
+    <label>Inclusion</label>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values><fullName>Inclusion – New LRN</fullName><default>false</default></values>
+        <values><fullName>Inclusion – Existing LRN</fullName><default>false</default></values>
+    </picklistValues>
+</RecordType>

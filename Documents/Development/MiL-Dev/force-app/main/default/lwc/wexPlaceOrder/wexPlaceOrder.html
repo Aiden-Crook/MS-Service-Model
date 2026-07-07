@@ -1,0 +1,142 @@
+<template>
+    <lightning-card title="Place Order" icon-name="utility:add">
+        <div class="slds-p-around_medium">
+            <template if:true={isSuspended}>
+                <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                    <span>Account is suspended. Trading is disabled.</span>
+                </div>
+            </template>
+            <template if:false={isSuspended}>
+
+                <!-- Order Direction Toggle -->
+                <lightning-radio-group
+                    name="orderType"
+                    label="Order Direction"
+                    options={orderTypeOptions}
+                    value={orderType}
+                    type="button"
+                    onchange={handleOrderTypeChange}
+                    class="slds-m-bottom_medium">
+                </lightning-radio-group>
+
+                <!-- Sell-specific: escrow notice -->
+                <template if:true={isSell}>
+                    <div class="slds-box escrow-notice slds-m-bottom_medium">
+                        <div class="slds-media slds-media_center">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:info" size="small" variant="warning"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <p class="slds-text-body_regular">
+                                    <strong>Water held in escrow:</strong> When you list a sell offer, the specified volume of water will be
+                                    transferred to a Murray Irrigation escrow account. The water will be returned to your account
+                                    if the offer is cancelled or expires unfilled.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Buy-specific: bid info -->
+                <template if:true={isBuy}>
+                    <div class="slds-box buy-notice slds-m-bottom_medium">
+                        <div class="slds-media slds-media_center">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <p class="slds-text-body_regular">
+                                    <strong>Buy Bid (Limit Order):</strong> Enter the maximum price you are willing to pay per ML
+                                    and the quantity. Your bid will be listed on the exchange and matched when a compatible sell offer is available.
+                                    Maximum 1,000 ML per bid.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <lightning-combobox
+                    label="Water Type"
+                    value={waterType}
+                    options={waterTypeOptions}
+                    onchange={handleWaterTypeChange}
+                    class="slds-m-bottom_small"
+                    required>
+                </lightning-combobox>
+                <lightning-input
+                    type="number"
+                    label="Quantity (ML)"
+                    value={quantity}
+                    onchange={handleQuantityChange}
+                    min="0.1"
+                    max={quantityMax}
+                    step="0.1"
+                    class="slds-m-bottom_small"
+                    required>
+                </lightning-input>
+                <lightning-input
+                    type="number"
+                    label={priceLabel}
+                    value={pricePerMl}
+                    onchange={handlePriceChange}
+                    min="0.01"
+                    step="0.01"
+                    class="slds-m-bottom_small"
+                    required>
+                </lightning-input>
+                <template if:true={isBuy}>
+                    <lightning-combobox
+                        label="Payment Method"
+                        value={paymentMethod}
+                        options={paymentMethodOptions}
+                        onchange={handlePaymentMethodChange}
+                        class="slds-m-bottom_medium">
+                    </lightning-combobox>
+                </template>
+
+                <!-- Sell escrow confirmation checkbox -->
+                <template if:true={isSell}>
+                    <div class="slds-m-bottom_medium">
+                        <lightning-input
+                            type="checkbox"
+                            label="I understand that listing this sell offer will transfer my water into Murray Irrigation escrow until the offer is matched or cancelled."
+                            checked={escrowAcknowledged}
+                            onchange={handleEscrowAckChange}>
+                        </lightning-input>
+                    </div>
+                </template>
+
+                <template if:true={orderError}>
+                    <div class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_small" role="alert">
+                        <span>{orderError}</span>
+                    </div>
+                </template>
+                <template if:true={successMessage}>
+                    <div class="success-panel slds-m-bottom_small">
+                        <div class="slds-media slds-media_center">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:success" size="small" variant="success"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <p class="slds-text-body_regular"><strong>{successOrderRef}</strong></p>
+                                <p class="slds-text-color_weak slds-text-body_small">{successMessage}</p>
+                                <template if:true={paymentDueDate}>
+                                    <p class="payment-due slds-m-top_xx-small">
+                                        Invoice date: {invoiceDate} &bull; Payment due: {paymentDueDate}
+                                    </p>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <lightning-button
+                    label={submitLabel}
+                    variant={submitVariant}
+                    onclick={handleSubmit}
+                    disabled={isSubmitDisabled}>
+                </lightning-button>
+            </template>
+        </div>
+    </lightning-card>
+</template>

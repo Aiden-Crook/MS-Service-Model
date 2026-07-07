@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Primary</fullName>
+        <default>true</default>
+        <label>Primary (Owner)</label>
+    </customValue>
+    <customValue>
+        <fullName>Delegated</fullName>
+        <default>false</default>
+        <label>Delegated (Authorised)</label>
+    </customValue>
+    <masterLabel>WEX Allocation Account Type</masterLabel>
+</GlobalValueSet>

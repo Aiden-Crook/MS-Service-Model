@@ -1,0 +1,57 @@
+/*
+ * Murray Irrigation Water Exchange — Global Site Styles
+ * Brand: Blue #0065a4 | Green #00a94f | Sky #00a4e4 | Orange #f58426 | Grey #4d4d4f
+ */
+
+/* ---------- MiL Brand Tokens (available to all LWC via CSS var inheritance) ---------- */
+:root {
+    --mil-blue:         #0065a4;
+    --mil-blue-dark:    #004d7a;
+    --mil-blue-light:   #e6f3fa;
+    --mil-green:        #00a94f;
+    --mil-green-dark:   #007d3a;
+    --mil-green-light:  #e6f9ee;
+    --mil-sky:          #00a4e4;
+    --mil-orange:       #f58426;
+    --mil-grey:         #4d4d4f;
+    --mil-text:         #1a1b1e;
+    --mil-bg:           #f0f4f8;
+    --mil-card-border:  #cde4f5;
+    --mil-card-shadow:  0 2px 8px rgba(0, 101, 164, 0.10);
+
+    /* Propagate into lightning-card via SLDS hooks */
+    --sds-c-card-color-border:         #cde4f5;
+    --sds-c-card-heading-color-text:   #0065a4;
+}
+
+/* ---------- Base ---------- */
+html,
+body {
+    height: 100%;
+    font-family: Calibri, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    color: #1a1b1e;
+}
+
+html {
+    background: #f0f4f8;
+}
+
+body {
+    margin: 0;
+}
+
+/* ---------- Typography ---------- */
+h1, h2, h3, h4, h5, h6 {
+    color: #0065a4;
+    font-weight: 600;
+}
+
+a {
+    color: #0065a4;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #004d7a;
+    text-decoration: underline;
+}

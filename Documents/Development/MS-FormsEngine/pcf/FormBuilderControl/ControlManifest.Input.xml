@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="FormsPlatform" constructor="FormBuilderControl"
+           version="1.0.0" display-name-key="FormBuilder"
+           description-key="FormBuilderDescription" control-type="standard">
+
+    <property name="formEngineBaseUrl" display-name-key="FormEngineBaseUrl"
+              description-key="FormEngineBaseUrlDesc" of-type="SingleLine.Text"
+              usage="input" required="true" />
+
+    <resources>
+      <code path="index.ts" order="1" />
+    </resources>
+  </control>
+</manifest>

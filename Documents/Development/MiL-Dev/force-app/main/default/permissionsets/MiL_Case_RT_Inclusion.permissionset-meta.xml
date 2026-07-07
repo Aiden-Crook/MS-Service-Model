@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Grants visibility to the Case record type: Inclusion. Assign to users who need to create or work cases of this type only.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>MiL Case RT — Inclusion</label>
+    <recordTypeVisibilities>
+        <recordType>Case.Inclusion</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+</PermissionSet>

@@ -1,0 +1,5 @@
+{
+  "apiName": "water_orders",
+  "type": "sfdc_cms__view",
+  "path": "views"
+}

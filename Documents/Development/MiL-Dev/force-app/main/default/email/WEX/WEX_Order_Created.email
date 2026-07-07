@@ -1,0 +1,12 @@
+Your WEX order has been listed on the Murray Irrigation Water Exchange.
+
+Order: {!relatedTo.Name}
+Type: {!relatedTo.Water_Type__c}
+Quantity: {!relatedTo.Quantity_ML__c} ML
+Price: ${!relatedTo.Price_per_ML__c}/ML
+Status: {!relatedTo.Status__c}
+Listed: {!relatedTo.Listed_Date__c}
+
+Please log in to the WEX Trading Console to view or manage your order.
+
+Murray Irrigation Limited

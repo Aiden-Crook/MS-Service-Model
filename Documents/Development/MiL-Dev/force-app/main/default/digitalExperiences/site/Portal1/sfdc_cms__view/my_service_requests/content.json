@@ -1,0 +1,80 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "My Service Requests",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "dxpStyle": {},
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"1394c413-f47c-414b-8086-015f0dd83cbb\", \"columns\": [{\"UUID\": \"388778e4-1ff7-493e-a7c5-b49f53fa52df\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milWexMyServiceRequests",
+                      "id": "53617851-cf40-4d83-9a85-4ded1a35c970",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "c3257a9a-c81d-4b43-b449-eefa1ac11535",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "581e938b-f050-42a7-b6f3-5bdd4771ef4f",
+              "type": "component"
+            }
+          ],
+          "id": "28ae7286-2876-429e-bbd6-c449b8ddbc0a",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "dxpStyle": {},
+                "pageTitle": "My Service Requests",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "87042708-81c5-42d2-8be6-91f182bd0e73",
+              "type": "component"
+            }
+          ],
+          "id": "89d6e88c-d9bc-48c4-aa17-58601de8d16a",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "1ba15827-9fc6-4e6b-8071-c2de6248081d",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-my-service-requests"
+  },
+  "urlName": "my-service-requests"
+}

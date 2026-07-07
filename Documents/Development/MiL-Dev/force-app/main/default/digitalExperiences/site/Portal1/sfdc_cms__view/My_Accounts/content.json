@@ -1,0 +1,79 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "My Accounts",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"fa2abec3-6a44-44d9-9d0d-ef9c5ae1f915\", \"columns\": [{\"UUID\": \"406e018f-0fe9-44f3-8a92-9837edb82f4e\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": []}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milWexMyAccounts",
+                      "id": "019571c6-72a7-418a-bc8a-ef6a86efd708",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "406e018f-0fe9-44f3-8a92-9837edb82f4e",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "fa2abec3-6a44-44d9-9d0d-ef9c5ae1f915",
+              "type": "component"
+            }
+          ],
+          "id": "d4a9b3bf-85e1-4a66-8a91-8ad9e74845c8",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "pageTitle": "My Accounts",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "3bdc028e-1061-4cc0-bce9-774b89afcbf4",
+              "type": "component"
+            }
+          ],
+          "id": "dfc412e8-c5cc-4266-9a45-89c39a9e2c79",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "e5e0b4b4-009c-4be6-8e4e-d52a91dbadaf",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-my-accounts"
+  },
+  "urlName": "my-accounts"
+}
+

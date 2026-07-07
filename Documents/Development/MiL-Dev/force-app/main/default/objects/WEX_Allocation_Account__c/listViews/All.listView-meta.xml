@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+    <columns>Allocation_Account_Code__c</columns>
+    <columns>Account__c</columns>
+    <columns>Account_Type__c</columns>
+    <columns>Available_Balance_ML__c</columns>
+    <columns>Trading_Enabled__c</columns>
+    <columns>Suspension_Date__c</columns>
+</ListView>

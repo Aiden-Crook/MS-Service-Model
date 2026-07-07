@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "Market",
+  "contentBody": {
+    "activeViewId": "Market",
+    "configurationTags": [],
+    "pageAccess": "UseParent",
+    "routeType": "custom-market",
+    "urlPrefix": "market"
+  },
+  "urlName": "market"
+}

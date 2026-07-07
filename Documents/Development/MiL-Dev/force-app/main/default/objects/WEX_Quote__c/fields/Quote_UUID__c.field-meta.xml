@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Quote_UUID__c</fullName>
+    <caseSensitive>true</caseSensitive>
+    <description>System-generated GUID. Used as the public quote identifier in REST APIs.</description>
+    <externalId>true</externalId>
+    <label>Quote UUID</label>
+    <length>36</length>
+    <required>true</required>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

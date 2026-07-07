@@ -1,0 +1,89 @@
+<template>
+    <lightning-card title="Quote Calculator" icon-name="utility:money">
+        <div class="slds-p-around_medium">
+            <div class="slds-grid slds-gutters slds-wrap">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-radio-group
+                        name="quoteType"
+                        label="Quote Type"
+                        options={quoteTypeOptions}
+                        value={quoteType}
+                        type="button"
+                        onchange={handleQuoteTypeChange}
+                        class="slds-m-bottom_small">
+                    </lightning-radio-group>
+                    <lightning-combobox
+                        label="Water Type"
+                        value={waterType}
+                        options={waterTypeOptions}
+                        onchange={handleWaterTypeChange}
+                        class="slds-m-bottom_small"
+                        required>
+                    </lightning-combobox>
+                    <lightning-input
+                        type="number"
+                        label="Quantity (ML)"
+                        value={quantity}
+                        onchange={handleQuantityChange}
+                        min="0.1"
+                        step="0.1"
+                        class="slds-m-bottom_small"
+                        required>
+                    </lightning-input>
+                    <lightning-input
+                        type="number"
+                        label="Requested Price ($/ML)"
+                        value={requestedPrice}
+                        onchange={handlePriceChange}
+                        min="0"
+                        step="0.01"
+                        class="slds-m-bottom_small">
+                    </lightning-input>
+                    <lightning-button
+                        label="Get Quote"
+                        variant="brand"
+                        onclick={handleGetQuote}
+                        disabled={isCalculating}
+                        class="slds-m-top_small">
+                    </lightning-button>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <template if:true={isCalculating}>
+                        <lightning-spinner alternative-text="Calculating" size="medium"></lightning-spinner>
+                    </template>
+                    <template if:true={quoteResult}>
+                        <div class="slds-box slds-theme_shade">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Quote Result</h3>
+                            <dl class="slds-dl_horizontal">
+                                <dt class="slds-dl_horizontal__label">Matching Price</dt>
+                                <dd class="slds-dl_horizontal__detail">${quoteResult.matchingPrice}/ML</dd>
+                                <dt class="slds-dl_horizontal__label">Matching Qty</dt>
+                                <dd class="slds-dl_horizontal__detail">{quoteResult.matchingQuantity} ML</dd>
+                                <dt class="slds-dl_horizontal__label">Order Fee</dt>
+                                <dd class="slds-dl_horizontal__detail">${quoteResult.orderFee}</dd>
+                                <dt class="slds-dl_horizontal__label">Matching Fee</dt>
+                                <dd class="slds-dl_horizontal__detail">${quoteResult.matchingFee}</dd>
+                                <dt class="slds-dl_horizontal__label">Total Cost</dt>
+                                <dd class="slds-dl_horizontal__detail slds-text-color_success">${quoteResult.totalCost}</dd>
+                                <dt class="slds-dl_horizontal__label">Expires</dt>
+                                <dd class="slds-dl_horizontal__detail">{quoteResult.expiresAt}</dd>
+                            </dl>
+                            <lightning-button
+                                label="Commit Quote"
+                                variant="success"
+                                onclick={handleCommitQuote}
+                                disabled={isCommitting}
+                                class="slds-m-top_small">
+                            </lightning-button>
+                        </div>
+                    </template>
+                    <template if:true={quoteError}>
+                        <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                            <span>{quoteError}</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+</template>

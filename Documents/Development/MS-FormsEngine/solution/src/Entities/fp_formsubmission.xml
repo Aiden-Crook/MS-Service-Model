@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity>
+  <Name LocalizedName="Form Submission" OriginalName="fp_formsubmission">fp_formsubmission</Name>
+  <EntitySetName>fp_formsubmissions</EntitySetName>
+  <IsBPFEntity>0</IsBPFEntity>
+  <EntityInfo>
+    <entity Name="fp_formsubmission">
+      <LocalizedNames>
+        <LocalizedName description="Form Submission" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Form Submissions" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <attributes>
+        <attribute PhysicalName="fp_formsubmissionid">
+          <Type>primarykey</Type>
+          <Name>fp_formsubmissionid</Name>
+          <LogicalName>fp_formsubmissionid</LogicalName>
+          <RequiredLevel>systemrequired</RequiredLevel>
+          <LocalizedNames>
+            <LocalizedName description="Form Submission" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_formdefinitionid">
+          <Type>nvarchar</Type>
+          <Name>fp_formdefinitionid</Name>
+          <LogicalName>fp_formdefinitionid</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Form Definition ID" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_valuesjson">
+          <Type>memo</Type>
+          <Name>fp_valuesjson</Name>
+          <LogicalName>fp_valuesjson</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Values JSON" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_submittedby">
+          <Type>nvarchar</Type>
+          <Name>fp_submittedby</Name>
+          <LogicalName>fp_submittedby</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <LocalizedNames>
+            <LocalizedName description="Submitted By" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_submittedat">
+          <Type>datetime</Type>
+          <Name>fp_submittedat</Name>
+          <LogicalName>fp_submittedat</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <LocalizedNames>
+            <LocalizedName description="Submitted At" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+        <attribute PhysicalName="fp_status">
+          <Type>picklist</Type>
+          <Name>fp_status</Name>
+          <LogicalName>fp_status</LogicalName>
+          <RequiredLevel>required</RequiredLevel>
+          <optionset>
+            <OptionSetType>picklist</OptionSetType>
+            <options>
+              <option value="100000001"><label description="Received" languagecode="1033" /></option>
+              <option value="100000002"><label description="Processing" languagecode="1033" /></option>
+              <option value="100000003"><label description="Complete" languagecode="1033" /></option>
+              <option value="100000004"><label description="Rejected" languagecode="1033" /></option>
+            </options>
+          </optionset>
+          <LocalizedNames>
+            <LocalizedName description="Status" languagecode="1033" />
+          </LocalizedNames>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+  <savedqueries>
+    <savedquery>
+      <savedqueryid>{b2c3d4e5-0001-0001-0001-000000000001}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>1</IsDefault>
+      <IsQuickFindQuery>0</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Recent Submissions</Name>
+      <QueryType>0</QueryType>
+      <ReturnedTypeCode>fp_formsubmission</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_formdefinitionid" select="1" preview="1" icon="1"><row name="result" id="fp_formsubmissionid"><cell name="fp_formdefinitionid" width="200" /><cell name="fp_submittedby" width="150" /><cell name="fp_submittedat" width="150" /><cell name="fp_status" width="120" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formsubmission"><attribute name="fp_formdefinitionid" /><attribute name="fp_submittedby" /><attribute name="fp_submittedat" /><attribute name="fp_status" /><attribute name="fp_formsubmissionid" /><filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter><order attribute="fp_submittedat" descending="true" /></entity></fetch>]]></fetchxml>
+    </savedquery>
+    <savedquery>
+      <savedqueryid>{b2c3d4e5-0001-0001-0001-000000000002}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>0</IsDefault>
+      <IsQuickFindQuery>1</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Quick Find Recent Submissions</Name>
+      <QueryType>4</QueryType>
+      <ReturnedTypeCode>fp_formsubmission</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_formdefinitionid" select="1" preview="1" icon="1"><row name="result" id="fp_formsubmissionid"><cell name="fp_formdefinitionid" width="200" /><cell name="fp_submittedby" width="150" /><cell name="fp_status" width="120" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formsubmission"><attribute name="fp_formdefinitionid" /><attribute name="fp_submittedby" /><attribute name="fp_status" /><attribute name="fp_formsubmissionid" /><filter type="or"><condition attribute="fp_submittedby" operator="like" value="{0}" /><condition attribute="fp_formdefinitionid" operator="like" value="{0}" /></filter></entity></fetch>]]></fetchxml>
+    </savedquery>
+    <savedquery>
+      <savedqueryid>{b2c3d4e5-0001-0001-0001-000000000003}</savedqueryid>
+      <IsCustomizable>1</IsCustomizable>
+      <CanBeDeleted>1</CanBeDeleted>
+      <IsDefault>0</IsDefault>
+      <IsQuickFindQuery>0</IsQuickFindQuery>
+      <IsPrivate>0</IsPrivate>
+      <IsUserDefined>0</IsUserDefined>
+      <Name>Received Submissions</Name>
+      <QueryType>0</QueryType>
+      <ReturnedTypeCode>fp_formsubmission</ReturnedTypeCode>
+      <LayoutXml><![CDATA[<grid name="resultset" jump="fp_formdefinitionid" select="1" preview="1" icon="1"><row name="result" id="fp_formsubmissionid"><cell name="fp_formdefinitionid" width="200" /><cell name="fp_submittedby" width="150" /><cell name="fp_submittedat" width="150" /></row></grid>]]></LayoutXml>
+      <fetchxml><![CDATA[<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false"><entity name="fp_formsubmission"><attribute name="fp_formdefinitionid" /><attribute name="fp_submittedby" /><attribute name="fp_submittedat" /><attribute name="fp_formsubmissionid" /><filter type="and"><condition attribute="fp_status" operator="eq" value="100000001" /></filter><order attribute="fp_submittedat" descending="true" /></entity></fetch>]]></fetchxml>
+    </savedquery>
+  </savedqueries>
+</Entity>

@@ -1,0 +1,34 @@
+{
+  "name": "ms-formsengine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:portal": "vite build --config vite.portal.config.ts",
+    "build:pcf": "cd pcf && npm run build && cd .. && node scripts/copy-pcf-bundles.mjs",
+    "build:solution": "npm run build:pcf && npm run build:portal",
+    "preview": "vite preview",
+    "swa": "swa start http://localhost:5173 --run \"npm run dev\" --api-location api"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@fluentui/react-components": "^9.54.0",
+    "@xyflow/react": "^12.10.2",
+    "ajv": "^8.17.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.53.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8",
+    "vitest": "^4.1.7"
+  }
+}

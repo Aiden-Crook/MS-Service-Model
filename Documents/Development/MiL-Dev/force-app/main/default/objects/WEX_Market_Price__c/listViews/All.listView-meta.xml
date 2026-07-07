@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+    <columns>NAME</columns>
+    <columns>Water_Type__c</columns>
+    <columns>Weighted_Avg_Price__c</columns>
+    <columns>Highest_Buy_Price__c</columns>
+    <columns>Lowest_Sell_Price__c</columns>
+    <columns>Total_Volume__c</columns>
+    <columns>Total_Value__c</columns>
+    <columns>Record_Date__c</columns>
+</ListView>

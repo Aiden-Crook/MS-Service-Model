@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "Allocation Detail",
+  "contentBody": {
+    "activeViewId": "Allocation_Detail",
+    "configurationTags": [],
+    "pageAccess": "UseParent",
+    "routeType": "custom-allocation-detail",
+    "urlPrefix": "allocation"
+  },
+  "urlName": "allocation"
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_Expired_If_Committing</fullName>
+    <active>true</active>
+    <description>Quote cannot be committed past its expiry.</description>
+    <errorConditionFormula>AND(OR(ISPICKVAL(Status__c, &apos;Committed_Matching&apos;), ISPICKVAL(Status__c, &apos;Committed_Full&apos;)), NOW() &gt; Expires_At__c)</errorConditionFormula>
+    <errorMessage>Cannot commit an expired quote</errorMessage>
+</ValidationRule>

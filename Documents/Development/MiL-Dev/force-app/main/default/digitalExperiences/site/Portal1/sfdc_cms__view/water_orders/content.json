@@ -1,0 +1,80 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "Water Orders",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "dxpStyle": {},
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\": \"689cecc8-8dfe-4218-b4ec-5b92a543950d\", \"columns\": [{\"UUID\": \"87afae0a-4477-4318-bea7-c1f8d004ef9b\", \"columnName\": \"Column 1\", \"columnKey\": \"col1\", \"columnWidth\": \"12\", \"seedComponents\": null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {},
+                      "definition": "c:milWexWaterOrders",
+                      "id": "4aa30a69-a87d-44d6-b823-cc6ad5fb772e",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "aa2c0eec-1418-4059-b836-f33c7b4f15df",
+                  "name": "col1",
+                  "title": "Column 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "6f283a6d-67c9-459c-88da-eaf321fc36ac",
+              "type": "component"
+            }
+          ],
+          "id": "aa4f6e10-4980-400b-a99c-28edd1413c11",
+          "name": "content",
+          "title": "Content",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "dxpStyle": {},
+                "pageTitle": "Water Orders",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "2474495a-c5cb-4655-a0e5-03c00631e320",
+              "type": "component"
+            }
+          ],
+          "id": "496f876c-d05c-4759-9801-0d27f753aac4",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "dead9671-e3e8-4e55-99c0-9aef1f2dbf70",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "gfhzEKEEBRbjAhS0N6FAtsHIKGFrIA",
+    "viewType": "custom-water-orders"
+  },
+  "urlName": "water-orders"
+}
