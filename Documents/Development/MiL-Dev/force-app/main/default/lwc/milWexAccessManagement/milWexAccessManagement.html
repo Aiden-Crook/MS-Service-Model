@@ -18,6 +18,12 @@
             </div>
         </template>
 
+        <template if:true={showLoadError}>
+            <div class="wam-card">
+                <p class="wam-error">Something went wrong loading this page. Please refresh and try again.</p>
+            </div>
+        </template>
+
         <template if:true={showTable}>
             <div class="wam-header">
                 <h1 class="wam-header__title">Manage Account Access</h1>
