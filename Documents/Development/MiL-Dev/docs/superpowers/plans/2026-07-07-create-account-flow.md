@@ -1291,7 +1291,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
             <inputParameters>
                 <name>fieldApiName</name>
                 <value>
-                    <stringValue>Name</stringValue>
+                    <stringValue>ParentId</stringValue>
                 </value>
             </inputParameters>
             <inputParameters>

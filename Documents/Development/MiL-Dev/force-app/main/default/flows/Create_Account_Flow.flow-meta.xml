@@ -762,7 +762,7 @@
             <inputParameters>
                 <name>fieldApiName</name>
                 <value>
-                    <stringValue>Name</stringValue>
+                    <stringValue>ParentId</stringValue>
                 </value>
             </inputParameters>
             <inputParameters>
