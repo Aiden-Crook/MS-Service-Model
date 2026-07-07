@@ -1,24 +1,11 @@
 // without sharing: portal users access water orders via Account_Access__c, not sharing rules.
-// Access control is enforced programmatically via isAccountAccessible().
+// Access control is enforced programmatically via WEXAccountAccessUtil.
 public without sharing class WEXWaterOrdersController {
-
-    private static Boolean isAccountAccessible(Id accountId) {
-        List<User> users = [SELECT AccountId FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        if (users.isEmpty()) return false;
-        User u = users[0];
-        // Internal users have no AccountId — allow unrestricted access
-        if (u.AccountId == null) return true;
-        return ![SELECT Id FROM Account_Access__c
-                 WHERE PersonAccount__c = :u.AccountId
-                 AND (Land_Account__c = :accountId OR Water_Account__c = :accountId)
-                 AND View_Water_Orders__c = true
-                 LIMIT 1].isEmpty();
-    }
 
     @AuraEnabled(cacheable=true)
     public static List<Map<String, Object>> getWaterOrdersList(Id accountId, Map<String, Object> filters) {
         try {
-            if (!isAccountAccessible(accountId)) {
+            if (!WEXAccountAccessUtil.isAccountAccessible(accountId, new Set<String>{'View_Water_Orders__c'})) {
                 throw new AuraHandledException('Account not accessible.');
             }
 
@@ -64,7 +51,7 @@ public without sharing class WEXWaterOrdersController {
     @AuraEnabled(cacheable=true)
     public static Map<String, Object> getOrderDetail(Id accountId, Id orderId) {
         try {
-            if (!isAccountAccessible(accountId)) {
+            if (!WEXAccountAccessUtil.isAccountAccessible(accountId, new Set<String>{'View_Water_Orders__c'})) {
                 throw new AuraHandledException('Account not accessible.');
             }
 
