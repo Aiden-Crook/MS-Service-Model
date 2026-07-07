@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ABN_Checksum</fullName>
+    <active>false</active>
+    <description>ABN is required on Customer and Company accounts, must be 11 digits, and must pass the official ABN checksum (spaces ignored).</description>
+    <errorConditionFormula>AND(
+    OR(
+        RecordType.DeveloperName = &quot;Customer_Account&quot;,
+        RecordType.DeveloperName = &quot;Company_Account&quot;
+    ),
+    OR(
+        ISBLANK(ABN__c),
+        LEN(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;)) &lt;&gt; 11,
+        NOT(REGEX(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), &quot;^[0-9]{11}$&quot;)),
+        AND(
+            NOT(ISBLANK(ABN__c)),
+            LEN(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;)) = 11,
+            REGEX(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), &quot;^[0-9]{11}$&quot;),
+            MOD(
+                (VALUE(LEFT(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 1)) - 1) * 10 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 2, 1)) * 1 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 3, 1)) * 3 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 4, 1)) * 5 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 5, 1)) * 7 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 6, 1)) * 9 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 7, 1)) * 11 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 8, 1)) * 13 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 9, 1)) * 15 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 10, 1)) * 17 +
+                VALUE(MID(SUBSTITUTE(ABN__c, &quot; &quot;, &quot;&quot;), 11, 1)) * 19,
+                89
+            ) &lt;&gt; 0
+        )
+    )
+)</errorConditionFormula>
+    <errorDisplayField>ABN__c</errorDisplayField>
+    <errorMessage>ABN is required, must contain exactly 11 digits, and must be a valid ABN</errorMessage>
+</ValidationRule>
