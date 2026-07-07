@@ -42,7 +42,9 @@ Source design docs (authoritative for field-level and flow-element detail — th
 
 Two new `milWex*` LWCs replace the legacy `wexWaterOrder` component, following the same split used for My Accounts (one LWC per DXP page). One new `WEXWaterOrdersController` Apex class (`without sharing` + `isAccountAccessible()` guard, same shape as `WEXAccountsController`) handles all reads. Both DXP view JSON stubs (`water_orders`, `order_detail` under the `Portal1` site) already exist and only need the LWC reference swapped in — `portal11` is a dead duplicate site from the original scaffold commit and is not touched.
 
-Order creation and cancellation are handled entirely by Screen Flows launched from the LWC pages (buttons on the list page for the two Create flows, a Quick Action on Order Detail for Cancel) — the LWCs never write `Water_Order__c` or `Flow_Request__c` directly. This matches the documented design and is the reason the legacy `wexWaterOrder` wizard (which does direct Apex DML) is being retired rather than adapted.
+Order creation and cancellation are handled entirely by Screen Flows launched from the LWC pages (buttons on the list page for the two Create flows, a button on Order Detail for Cancel) — the LWCs never write `Water_Order__c` or `Flow_Request__c` directly. This matches the documented design and is the reason the legacy `wexWaterOrder` wizard (which does direct Apex DML) is being retired rather than adapted.
+
+**No Screen Flow has actually been wired into this portal yet.** The Form 9/11/14/25/27/29/6E and Service Request Start DXP routes reference host components (e.g. `c:milForm9Host`) that don't exist in the codebase either — those routes are placeholders in the same state as `water_orders`/`order_detail` were before this spec. So there's no working precedent to follow here, just the standard LWR mechanism: three new DXP routes (`/create-water-order`, `/create-multiflow-water-order`, `/cancel-water-order?id={orderId}`), each hosting its flow via Experience Builder's built-in Flow component (no custom Apex/LWC wrapper needed) — set the `recordId`/URL-param input variable in the component's property panel. List/detail LWC buttons navigate to these routes via `NavigationMixin`.
 
 Active account context follows the existing pattern: `localStorage['wex_activeAccountId']` + `accountswitch` window event, same as `milWexMyAccounts`.
 
@@ -103,7 +105,7 @@ Outlet-first single-segment order. User selects an Active, DMS-synced Outlet →
 Same outlet-first flow, but Crop Usage is captured once for the whole order and delivery segments are captured via a repeating screen into a collection, then one `Flow_Request__c` per segment is inserted in a loop. All records Draft. Ends → Water Orders list.
 
 ### FLO_CancelWaterOrder
-Launch: Quick Action on `Water_Order__c`, surfaced on Order Detail. `Draft`-only — any other status routes to a "not eligible" screen. Retrieves all child `Flow_Request__c` records (no status filter), shows them on the confirmation screen when there's more than one, captures a required cancellation reason (max 1000 chars), then bulk-updates the order and every Flow Request to `Cancelled` in the same transaction. Fault handling distinguishes a retrieval error (nothing attempted) from a save error (order cancelled but Flow Requests not updated → flagged for ops remediation, not silently retried). Full element/screen/fault spec already written in the Cancel technical design doc — build to that spec as-is.
+Launch: Cancel button on `milWexOrderDetail`, navigating to `/cancel-water-order?id={orderId}` (the source FDD specifies a Quick Action, but Order Detail is a custom LWC page with no native Quick Action surface — a routed flow page is the equivalent in this architecture). `Draft`-only — any other status routes to a "not eligible" screen. Retrieves all child `Flow_Request__c` records (no status filter), shows them on the confirmation screen when there's more than one, captures a required cancellation reason (max 1000 chars), then bulk-updates the order and every Flow Request to `Cancelled` in the same transaction. Fault handling distinguishes a retrieval error (nothing attempted) from a save error (order cancelled but Flow Requests not updated → flagged for ops remediation, not silently retried). Full element/screen/fault spec already written in the Cancel technical design doc — build to that spec as-is.
 
 ---
 
@@ -113,7 +115,7 @@ Launch: Quick Action on `Water_Order__c`, surfaced on Order Detail. `Draft`-only
 **View JSON:** `sfdc_cms__view/water_orders/content.json` (replace `community_builder:htmlEditor` stub with `c:milWexWaterOrders`)
 
 Table: Water Order Number | Water Account | Volume (ML) | Status | Start Date | →
-Default sort: Start Date descending. Filters: Status (multi-select), Water Account, Date Range (aligned to DMS API retrieval params per source doc). Row click → `/order-detail?id={orderId}`. "Create Standard Water Order" and "Create Multiflow Water Order" buttons launch the respective flows (embedded or via Quick Action navigation, consistent with how other flow launches are wired elsewhere in the portal).
+Default sort: Start Date descending. Filters: Status (multi-select), Water Account, Date Range (aligned to DMS API retrieval params per source doc). Row click → `/order-detail?id={orderId}`. "Create Standard Water Order" and "Create Multiflow Water Order" buttons navigate (via `NavigationMixin`) to the new `/create-water-order` and `/create-multiflow-water-order` routes.
 
 Active account reactivity: same `wex_activeAccountId` / `accountswitch` pattern as `milWexMyAccounts`.
 
@@ -132,7 +134,7 @@ Layout:
 - Stats: Total Volume Requested (ML), Total Volume Delivered (ML), DMS Order ID
 - Cancellation Reason field — shown only when Status = Cancelled
 - Flow Requests sub-list table: Outlet, Flow Rate, Start Time, End Time, Duration, Volume, Status — filterable by Outlet and Flow Rate
-- Cancel action (Quick Action → `FLO_CancelWaterOrder`) — visible only when Status = Draft
+- Cancel button, visible only when Status = Draft, navigates to `/cancel-water-order?id={orderId}` (hosts `FLO_CancelWaterOrder`)
 
 ---
 
