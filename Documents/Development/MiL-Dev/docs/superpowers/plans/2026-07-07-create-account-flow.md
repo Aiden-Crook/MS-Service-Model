@@ -131,41 +131,6 @@ Create `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml`:
         <objectType>RecordType</objectType>
     </variables>
     <variables>
-        <name>varCompanyChoice</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyABN</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyACN</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyPhone</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
         <name>varCompanyAccountId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
@@ -307,7 +272,7 @@ Create `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml`:
             <name>New_Company_Outcome</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>varCompanyChoice</leftValueReference>
+                <leftValueReference>Company_Choice_Field</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>New</stringValue>
@@ -738,41 +703,6 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
         <objectType>RecordType</objectType>
     </variables>
     <variables>
-        <name>varCompanyChoice</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyABN</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyACN</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varCompanyPhone</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
         <name>varCompanyAccountId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
@@ -1071,7 +1001,7 @@ Replace `force-app/main/default/flows/Create_Account_Flow.flow-meta.xml` in full
             <name>New_Company_Outcome</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>varCompanyChoice</leftValueReference>
+                <leftValueReference>Company_Choice_Field</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>New</stringValue>
