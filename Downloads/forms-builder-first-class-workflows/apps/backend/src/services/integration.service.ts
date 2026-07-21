@@ -341,6 +341,47 @@ export class IntegrationService {
     return {};
   }
 
+  // Resolves file content for file-type sources (csv/json/xml), handling both a public URL
+  // fetch and an uploaded file (read from the document store, falling back to local disk) —
+  // mirrors the upload-detection the csv `fetchData` branch has always used.
+  private async resolveFileContent(config: any, kind: string): Promise<string> {
+    const isUpload = config.sourceType === 'upload' || (config.url && config.url.startsWith('/uploads/'));
+
+    if (!isUpload) {
+      if (!config.url) throw new AppError(`${kind} file URL is required`, 400);
+      try {
+        const response = await axios.get(config.url, { responseType: 'text' });
+        return typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
+      } catch (error: any) {
+        throw new AppError(`Failed to fetch ${kind} file: ${error.message}`, 502);
+      }
+    }
+
+    if (!config.url) throw new AppError(`${kind} file path is missing`, 400);
+
+    try {
+      const document = await this.documentService.getDocumentByUrl(config.url);
+      if (document && document.content) {
+        return document.content.toString('utf-8');
+      }
+    } catch (dbError) {
+      logger.warn(`Failed to load document from DB for URL ${config.url}, falling back to filesystem`, { error: dbError });
+    }
+
+    const filename = path.basename(config.url);
+    const filePath = path.join(process.cwd(), 'uploads', filename);
+    try {
+      const fs = require('fs').promises;
+      await fs.access(filePath);
+      return await fs.readFile(filePath, 'utf-8');
+    } catch (err: any) {
+      if (err.code === 'ENOENT') {
+        throw new AppError(`File not found at ${filePath}. Please upload the file again.`, 404);
+      }
+      throw new AppError(`Failed to read ${kind} file: ${err.message}`, 500);
+    }
+  }
+
   async fetchData(integrationId: string | null, userId?: string, params?: { query?: string }, overrideConfig?: any): Promise<any[]> {
     try {
       let integration = null;
@@ -378,31 +419,14 @@ export class IntegrationService {
 
       // Use the resolved config
       if (type === 'file' && config.subType === 'json') {
-        const baseUrl = config.url;
-        if (!baseUrl) throw new AppError('File URL is required', 400);
-
-        try {
-          const response = await axios.get(baseUrl);
-          return normalizeRows(response.data);
-        } catch (error: any) {
-          logger.error(`Failed to fetch JSON file: ${baseUrl}`, { error: error.message });
-          throw new AppError(`Failed to fetch JSON file: ${error.message}`, 502);
-        }
+        const content = await this.resolveFileContent(config, 'JSON');
+        return normalizeRows(JSON.parse(content));
       }
 
       if (type === 'file' && config.subType === 'xml') {
-        const baseUrl = config.url;
-        if (!baseUrl) throw new AppError('File URL is required', 400);
-
-        try {
-          const response = await axios.get(baseUrl, { responseType: 'text' });
-          const parser = new XMLParser();
-          const parsed = parser.parse(response.data);
-          return normalizeRows(parsed);
-        } catch (error: any) {
-          logger.error(`Failed to fetch XML file: ${baseUrl}`, { error: error.message });
-          throw new AppError(`Failed to fetch XML file: ${error.message}`, 502);
-        }
+        const content = await this.resolveFileContent(config, 'XML');
+        const parser = new XMLParser();
+        return normalizeRows(parser.parse(content));
       }
 
        if (type === 'csv' || (type === 'file' && config.subType === 'csv')) {
@@ -1109,18 +1133,15 @@ export class IntegrationService {
            throw e;
          }
       } else if (activeType === 'csv') {
-        if (!config.url) {
-          return { success: false, message: 'File URL is required' };
-        }
         try {
-          const response = await axios.get(config.url, { responseType: 'text' });
-          const firstLine = String(response.data).split('\n')[0]?.trim();
+          const content = await this.resolveFileContent(config, 'CSV');
+          const firstLine = content.split('\n')[0]?.trim();
           if (!firstLine) {
             return { success: false, message: 'CSV file appears to be empty' };
           }
           return { success: true, message: `Connected successfully (found header: ${firstLine.slice(0, 80)})` };
         } catch (error: any) {
-          return { success: false, message: `Failed to fetch CSV file: ${error.message}` };
+          return { success: false, message: error.message };
         }
       } else if (activeType === 'supabase' || config.subType === 'supabase') {
         const url = config.url || config.host;
