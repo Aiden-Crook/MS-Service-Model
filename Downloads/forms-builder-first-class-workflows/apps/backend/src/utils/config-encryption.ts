@@ -79,7 +79,14 @@ export async function decryptSensitiveFields(config: Record<string, any>): Promi
         // Can't decrypt without a key; leave the encrypted marker in place rather than crash.
         continue;
       }
-      result[field] = await EncryptionUtils.decryptWithPassword(value.encrypted, value.iv, value.salt, key);
+      try {
+        result[field] = await EncryptionUtils.decryptWithPassword(value.encrypted, value.iv, value.salt, key);
+      } catch (error) {
+        // Wrong key or corrupted ciphertext for this one field shouldn't take down the whole
+        // config (callers like findAll() decrypt many rows in one Promise.all).
+        logger.error(`Failed to decrypt config field "${field}" — wrong key or corrupted ciphertext`, error);
+        result[field] = null;
+      }
     }
     // Plaintext (legacy, pre-encryption) values are left as-is.
   }

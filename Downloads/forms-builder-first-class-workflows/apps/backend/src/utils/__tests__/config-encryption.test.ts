@@ -59,4 +59,27 @@ describe('config-encryption', () => {
     const decrypted = await decryptSensitiveFields(config);
     expect(decrypted.password).toBe('legacy-plaintext-password');
   });
+
+  it('sets a field to null instead of throwing when decrypted with the wrong key, without affecting other fields', async () => {
+    const config = { password: 'db-password', authToken: 'bearer-token' };
+    const encrypted = await encryptSensitiveFields(config);
+
+    // Simulate a key rotation: decrypt with a different key than was used to encrypt.
+    process.env.CONFIG_ENCRYPTION_KEY = 'a-completely-different-key-for-this-test';
+    const decrypted = await decryptSensitiveFields(encrypted);
+
+    expect(decrypted.password).toBeNull();
+    expect(decrypted.authToken).toBeNull();
+  });
+
+  it('does not let one corrupted field abort decryption of the rest of the config', async () => {
+    const config = { password: 'db-password', host: 'db.example.com' };
+    const encrypted = await encryptSensitiveFields(config);
+    encrypted.password.encrypted = 'not-valid-base64-ciphertext!!!';
+
+    const decrypted = await decryptSensitiveFields(encrypted);
+
+    expect(decrypted.password).toBeNull();
+    expect(decrypted.host).toBe('db.example.com');
+  });
 });
