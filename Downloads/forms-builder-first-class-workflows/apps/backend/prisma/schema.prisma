@@ -1,0 +1,609 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id               String                @id @default(cuid())
+  name             String
+  slug             String                @unique
+  domain           String?               @unique
+  phoneNumber      String?
+  email            String?
+  supportEmail     String?
+  logo             String?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  auditLogsEnabled Boolean               @default(false)
+  maxForms         Int                   @default(100)
+  maxSubmissions   Int                   @default(1000)
+  maxUsers         Int                   @default(10)
+  maxWorkflows     Int                   @default(10)
+  features         Json                  @default("{}")
+  auditLogs        AuditLog[]
+  featureUsageLogs FeatureUsageLog[]
+  enabledFeatures  OrganizationFeature[]
+  tenants          Tenant[]
+  users            User[]
+
+  @@map("organizations")
+}
+
+model Tenant {
+  id                  String               @id @default(cuid())
+  name                String
+  slug                String               @unique
+  customDomain        String?              @unique
+  phoneNumber         String?
+  email               String?
+  supportEmail        String?
+  logo                String?
+  primaryColor        String?
+  secondaryColor      String?
+  accentColor         String?
+  favicon             String?
+  companyName         String?
+  features            Json                 @default("{}")
+  organizationId      String
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  contents            Content[]
+  dataSources         DataSource[]
+  documents           Document[]
+  folders             Folder[]
+  forms               Form[]
+  fragments           Fragment[]
+  images              Image[]
+  integrations        Integration[]
+  pluginInstallations PluginInstallation[]
+  members             TenantMember[]
+
+  ssoConfig           TenantSSOConfig?
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workflows           Workflow[]
+
+  @@index([organizationId])
+  @@map("tenants")
+}
+
+model TenantSSOConfig {
+  id               String   @id @default(cuid())
+  tenantId         String   @unique
+  provider         String   @default("oidc")
+  clientId         String
+  clientSecret     String
+  issuerUrl        String
+  authorizationUrl String?
+  tokenUrl         String?
+  userInfoUrl      String?
+  isEnabled        Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_sso_configs")
+}
+
+model TenantMember {
+  id        String   @id @default(cuid())
+  userId    String
+  tenantId  String
+  role      String   @default("member")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+  @@map("tenant_members")
+}
+
+model User {
+  id                String            @id @default(cuid())
+  email             String            @unique
+  name              String?
+  password          String
+  role              String            @default("user")
+  department        String?
+  language          String            @default("en-US")
+  timezone          String            @default("UTC")
+  isActive          Boolean           @default(true)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  organizationId    String?
+  auditLogs         AuditLog[]
+  documents         Document[]
+  featureUsageLogs  FeatureUsageLog[]
+  folders           Folder[]
+  formRevisions     FormRevision[]
+  submissions       FormSubmission[]
+  forms             Form[]
+  fragments         Fragment[]
+  integrations      Integration[]
+  tenantMemberships TenantMember[]
+  organization      Organization?     @relation(fields: [organizationId], references: [id])
+  workflows         Workflow[]
+
+  @@index([organizationId])
+  @@map("users")
+}
+
+model Content {
+  id          String         @id @default(cuid())
+  title       String
+  slug        String         @unique
+  content     String?
+  excerpt     String?
+  published   Boolean        @default(false)
+  publishedAt DateTime?
+  section     String
+  order       Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  tenantId    String?
+  images      ContentImage[]
+  tenant      Tenant?        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([published])
+  @@map("contents")
+}
+
+model Image {
+  id              String           @id @default(cuid())
+  filename        String
+  originalName    String
+  url             String
+  alt             String?
+  width           Int?
+  height          Int?
+  size            Int
+  mimeType        String
+  uploadedAt      DateTime         @default(now())
+  tenantId        String?
+  contentImages   ContentImage[]
+
+  tenant          Tenant?          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("images")
+}
+
+model Document {
+  id           String          @id @default(cuid())
+  filename     String
+  originalName String
+  url          String
+  content      Bytes?
+  base64Data   String?
+  size         Int
+  mimeType     String
+  type         String          @default("System")
+  uploadedAt   DateTime        @default(now())
+  userId       String?
+  tenantId     String?
+  submissionId String?
+  submission   FormSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  tenant       Tenant?         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user         User?           @relation(fields: [userId], references: [id])
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([submissionId])
+  @@map("documents")
+}
+
+model ContentImage {
+  id        String  @id @default(cuid())
+  contentId String
+  imageId   String
+  order     Int     @default(0)
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  image     Image   @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, imageId])
+  @@map("content_images")
+}
+
+model Folder {
+  id        String   @id @default(cuid())
+  name      String
+  color     String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  tenantId  String?
+  parentId  String?
+  parent    Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[] @relation("FolderHierarchy")
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  forms     Form[]
+
+  @@index([userId])
+  @@index([tenantId])
+  @@index([parentId])
+  @@map("folders")
+}
+
+model Form {
+  id               String           @id @default(cuid())
+  title            String
+  slug             String?          @unique
+  description      String?
+  schema           Json
+  draftSchema      Json?
+  settings         Json?
+  isPublished      Boolean          @default(false)
+  publishedAt      DateTime?
+  accessType       String           @default("guest")
+  allowedAuthTypes Json?
+  enableApprovals  Boolean          @default(false)
+  workflowCount    Int              @default(0)
+  deletedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  userId           String
+  tenantId         String?
+  folderId         String?
+  backupSchedule   BackupSchedule?
+  assignments      FormAssignment[]
+  backups          FormBackup[]
+  revisions        FormRevision[]
+  schedules        FormSchedule[]
+  submissions      FormSubmission[]
+  folder           Folder?          @relation(fields: [folderId], references: [id])
+  tenant           Tenant?          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tenantId])
+  @@index([folderId])
+  @@index([deletedAt])
+  @@index([tenantId, userId, deletedAt])
+  @@map("forms")
+}
+
+model FormBackup {
+  id        String   @id @default(cuid())
+  formId    String
+  data      String
+  size      Int
+  createdAt DateTime @default(now())
+  createdBy String?
+  form      Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@map("form_backups")
+}
+
+model BackupSchedule {
+  id         String    @id @default(cuid())
+  formId     String    @unique
+  frequency  String
+  dayOfWeek  Int?
+  dayOfMonth Int?
+  time       String
+  isEnabled  Boolean   @default(true)
+  lastRun    DateTime?
+  nextRun    DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  form       Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@map("backup_schedules")
+}
+
+model FormSchedule {
+  id             String    @id @default(cuid())
+  formId         String
+  name           String?
+  frequency      String
+  cronExpression String?
+  data           Json?
+  dayOfWeek      Int?
+  dayOfMonth     Int?
+  time           String?
+  isEnabled      Boolean   @default(true)
+  lastRun        DateTime?
+  nextRun        DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  createdBy      String?
+  form           Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId])
+  @@map("form_schedules")
+}
+
+model FormRevision {
+  id        String   @id @default(cuid())
+  formId    String
+  schema    Json
+  createdAt DateTime @default(now())
+  createdBy String
+  comment   String?
+  user      User     @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  form      Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@map("form_revisions")
+}
+
+model FormSubmission {
+  id                 String              @id @default(cuid())
+  formId             String
+  formVersionId      String?
+  data               Json
+  status             String              @default("SUBMITTED")
+  submittedAt        DateTime            @default(now())
+  ipAddress          String?
+  userAgent          String?
+  isTest             Boolean             @default(false)
+  magicLinkToken     String?             @unique
+  guestEmail         String?
+  tokenExpires       DateTime?
+  userId             String?
+  approvals          Approval[]
+  documents          Document[]
+  form               Form                @relation(fields: [formId], references: [id], onDelete: Cascade)
+  user               User?               @relation(fields: [userId], references: [id])
+  workflowExecutions WorkflowExecution[]
+
+  @@index([formId])
+  @@index([userId])
+  @@index([status])
+  @@index([formId, status, submittedAt])
+  @@index([data], type: Gin)
+  @@map("form_submissions")
+}
+
+model Workflow {
+  id            String              @id @default(cuid())
+  name          String
+  description   String?
+  triggerType   String              @default("manual")
+  triggerConfig Json?
+  steps         Json
+  isActive      Boolean             @default(true)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  userId        String
+  tenantId      String?
+  executions    WorkflowExecution[]
+  tenant        Tenant?             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tenantId])
+  @@map("workflows")
+}
+
+model WorkflowExecution {
+  id                   String          @id @default(cuid())
+  workflowDefinitionId String?
+  workflowId           String?
+  submissionId         String?
+  triggerType          String
+  status               String
+  logs                 Json
+  generatedFiles       Json
+  context              Json?
+  currentStepId        String?
+  startedAt            DateTime        @default(now())
+  completedAt          DateTime?
+  submission           FormSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  workflow             Workflow?       @relation(fields: [workflowDefinitionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+  @@index([workflowDefinitionId])
+  @@map("workflow_executions")
+}
+
+model Approval {
+  id           String         @id @default(cuid())
+  submissionId String
+  stepId       String
+  stepName     String
+  status       String         @default("PENDING")
+  assignedTo   String?
+  token        String?        @unique
+  tokenExpires DateTime?
+  comments     String?
+  reviewedAt   DateTime?
+  reviewedBy   String?
+  metadata     Json?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  submission   FormSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+  @@index([assignedTo])
+  @@index([submissionId, status])
+  @@map("approvals")
+}
+
+model FormAssignment {
+  id        String    @id @default(cuid())
+  formId    String
+  assignee  String
+  status    String    @default("PENDING")
+  dueDate   DateTime?
+  metadata  Json?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  form      Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId])
+  @@index([assignee])
+  @@map("form_assignments")
+}
+
+model Fragment {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  schema      Json
+  category    String?
+  isPublic    Boolean  @default(false)
+  tags        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      String
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tenantId])
+  @@map("fragments")
+}
+
+model Integration {
+  id          String       @id @default(cuid())
+  type        String
+  name        String
+  config      Json
+  userId      String
+  tenantId    String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  dataSources DataSource[]
+  tenant      Tenant?      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tenantId])
+  @@map("integrations")
+}
+
+model DataSource {
+  id            String       @id @default(cuid())
+  name          String
+  description   String?
+  integrationId String?
+  config        Json?
+  entities      Json?
+  tenantId      String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  integration   Integration? @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  tenant        Tenant?      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([integrationId])
+  @@map("data_sources")
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  action         String
+  entity         String
+  entityId       String?
+  details        String?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime     @default(now())
+  userId         String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Plugin {
+  id            String               @id @default(cuid())
+  name          String
+  key           String               @unique
+  description   String?
+  version       String               @default("1.0.0")
+  author        String?
+  type          String
+  category      String               @default("custom")
+  configSchema  Json?
+  scriptUrl     String?
+  code          String?
+  compiledCode  String?
+  manifest      Json?
+  isPublic      Boolean              @default(false)
+  isVerified    Boolean              @default(false)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  installations PluginInstallation[]
+
+  @@map("plugins")
+}
+
+model PluginInstallation {
+  id        String   @id @default(cuid())
+  pluginId  String
+  tenantId  String
+  settings  Json?
+  isEnabled Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  plugin    Plugin   @relation(fields: [pluginId], references: [id], onDelete: Cascade)
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([pluginId, tenantId])
+  @@map("plugin_installations")
+}
+
+model Feature {
+  id            String                @id @default(cuid())
+  name          String                @unique
+  key           String                @unique
+  description   String?
+  category      String                @default("general")
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  usageLogs     FeatureUsageLog[]
+  organizations OrganizationFeature[]
+
+  @@map("features")
+}
+
+model OrganizationFeature {
+  id             String       @id @default(cuid())
+  organizationId String
+  featureId      String
+  isEnabled      Boolean      @default(true)
+  settings       Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  feature        Feature      @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, featureId])
+  @@map("organization_features")
+}
+
+model FeatureUsageLog {
+  id             String       @id @default(cuid())
+  featureId      String
+  organizationId String
+  userId         String?
+  action         String?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  feature        Feature      @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id])
+
+  @@index([featureId])
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("feature_usage_logs")
+}
+
+
+

@@ -1,0 +1,433 @@
+{
+  "id": "d6ca660f-4e32-4fa9-bbdd-988cd9115477",
+  "name": "Vaccine wastage report",
+  "description": "Imported from SmartIQ (Version undefined)",
+  "version": "1.0.0",
+  "pages": [
+    {
+      "id": "9e37638d-b8c5-4bd1-a61d-8b75dc4bd36f",
+      "name": "Introduction",
+      "title": "Introduction",
+      "order": 0,
+      "sections": [
+        {
+          "id": "acfb7771-fcbd-41f9-9bbc-d16e839e6b45",
+          "name": "Vaccine wastage report",
+          "title": "Vaccine wastage report",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "5b093c95-0daa-4792-b1c4-12c23d57dfa0",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "6c0b132e-0832-4ee6-846f-dccab63d73cd",
+                  "name": "Summaryofservice",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Summary of service"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "0c9630cb-0ba1-45af-90be-aebf87431286",
+                  "name": "Coldchainbreaches",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 1,
+                  "properties": {
+                    "content": "Cold chain breaches"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4bb0300c-5936-4d03-b32e-5074c73b6810",
+      "name": "Privacy statement",
+      "title": "Privacy statement",
+      "order": 1,
+      "sections": [
+        {
+          "id": "4d033082-8482-43cb-80a2-c1cae7dea1f2",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "36aa503d-9298-4805-96b0-4b1a6c90dd42",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "ea90c4f0-3ce1-4e79-8000-7812c4591eea",
+                  "name": "Privacystatement",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Privacy statement"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "66e2e82d-0981-4fb0-81a2-0f8decaf1446",
+      "name": "Reporter details",
+      "title": "Reporter details",
+      "order": 2,
+      "sections": [
+        {
+          "id": "79bcea88-1160-43ad-bcc9-f49502362a84",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "7d0952e3-126e-4b15-9c77-150bba15824d",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "040165b9-705a-46dd-a7da-04dd932a3bde",
+                  "name": "Whatisyourclinicsname",
+                  "label": "What is your clinic's name?",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                },
+                {
+                  "id": "a508aabb-1746-4090-ad9d-aa55dfde670b",
+                  "name": "Whereisthecliniclocated",
+                  "label": "Where is the clinic located?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 1,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "NT",
+                        "value": "NT"
+                      },
+                      {
+                        "label": "SA",
+                        "value": "SA"
+                      },
+                      {
+                        "label": "WA",
+                        "value": "WA"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "0ba0b637-65f0-4c74-8816-9ed230d56b5c",
+                  "name": "Givenname",
+                  "label": "Given name",
+                  "type": "text",
+                  "required": true,
+                  "order": 2,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                },
+                {
+                  "id": "3ad684be-86ca-4b49-8831-0032932606ac",
+                  "name": "Familyname",
+                  "label": "Family name",
+                  "type": "text",
+                  "required": true,
+                  "order": 3,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                },
+                {
+                  "id": "827a51bf-2b7e-42e2-9e52-3a90d9080623",
+                  "name": "Fullname",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 4,
+                  "properties": {
+                    "content": "Full name"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "17831106-d757-4ee3-97e1-4de09bd66d84",
+                  "name": "Whatdatedidthewastagehappen",
+                  "label": "What date did the wastage happen?",
+                  "type": "text",
+                  "required": true,
+                  "order": 5,
+                  "properties": {
+                    "defaultValue": "[q66.168]"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c76236fa-4c81-46d2-8988-a9c3073d0967",
+      "name": "Vaccine wastage details",
+      "title": "Vaccine wastage details",
+      "order": 3,
+      "sections": [
+        {
+          "id": "8ca1c74a-acea-43db-ab4f-403fbbf1c9fa",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "9d2e992d-2113-48b5-950f-d41647af2239",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "1cf417d6-7519-4991-9c29-62b7a9db2f65",
+                  "name": "Whatwasthebrandofvaccinethatwaswasted",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "What was the brand of vaccine that was wasted?",
+                    "helpText": "Select all that apply"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "56b10b5f-d770-4c57-aa23-318ba4140e2e",
+          "name": "<!--Vaccine details - Hidden/Review-->",
+          "title": "<!--Vaccine details - Hidden/Review-->",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "f1c2a419-8928-49ce-a08b-55877433aa98",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "4a09b71d-1f02-4f4d-a983-991e4f24eabf",
+                  "name": "Reasonforwastage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Reason for wastage"
+                  },
+                  "validation": {}
+                }
+              ]
+            },
+            {
+              "id": "ba2abd55-9137-46b2-9d59-dd994d68e69a",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "5acc2b31-d2ed-49c5-876a-5571cda52898",
+                  "name": "Vaccines",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Vaccine/s"
+                  },
+                  "validation": {}
+                }
+              ]
+            },
+            {
+              "id": "b4ef21eb-18fa-43c0-93d7-82e7c29e89ce",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "c1393889-37e3-4541-9cea-7c1755012c0c",
+                  "name": "Totalwasted",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Total wasted"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0c118276-4540-4119-9321-53e41b401f09",
+      "name": "Other details",
+      "title": "Other details",
+      "order": 4,
+      "sections": [
+        {
+          "id": "a6e31fa8-faf5-4c43-bb2b-3da31bf9cbf6",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "927efc6c-af74-4445-9c31-b2ecd5a0111a",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "8b1e2e2d-91c3-4f35-bd0e-fd0a3155acc1",
+                  "name": "Comments",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Comments"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "b071ae42-dba7-4d6b-9f3c-62c5f65ae028",
+                  "name": "Comments",
+                  "label": "Comments",
+                  "type": "text",
+                  "required": false,
+                  "order": 1,
+                  "properties": {
+                    "helpText": "Enter any other comments relating to this report."
+                  },
+                  "validation": {
+                    "maxLength": 400
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f5e9fc08-4e48-43f9-8e66-f5463b3eb661",
+      "name": "Review",
+      "title": "Review",
+      "order": 5,
+      "sections": [
+        {
+          "id": "61a76b44-630d-4c6b-80d3-8232acf475d2",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "c8776cff-7cdf-48a9-8bdd-03ec6c7940dd",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "2993abaf-bc17-4046-9b24-f5ffb6be7641",
+                  "name": "ReCaptcha",
+                  "label": "ReCaptcha",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": [],
+  "workflows": [
+    {
+      "id": "wf_default_email",
+      "name": "Email Notification",
+      "enabled": true,
+      "trigger": {
+        "type": "form_submit",
+        "config": {}
+      },
+      "actions": [
+        {
+          "id": "act_email_admin",
+          "type": "email",
+          "config": {
+            "to": "admin@example.com",
+            "subject": "New Submission: Vaccine wastage report",
+            "message": "A new form has been submitted."
+          }
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "theme": "light",
+    "layout": "standard",
+    "submitButton": {
+      "text": "Submit"
+    }
+  },
+  "createdAt": "2025-12-09T09:39:50.072Z",
+  "updatedAt": "2025-12-09T09:39:50.072Z"
+}

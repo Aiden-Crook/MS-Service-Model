@@ -1,0 +1,314 @@
+{
+  "id": "contact-form-example",
+  "name": "Contact Form",
+  "description": "A comprehensive contact form with multiple sections and field types",
+  "version": "1.0.0",
+  "pages": [
+    {
+      "id": "personal-info-page",
+      "name": "Personal Information",
+      "title": "Tell us about yourself",
+      "description": "Please provide your basic contact information",
+      "order": 0,
+      "sections": [
+        {
+          "id": "contact-details-section",
+          "name": "Contact Details",
+          "title": "Contact Information",
+          "description": "Your basic contact details",
+          "order": 0,
+          "layout": {
+            "type": "grid",
+            "columns": 2,
+            "gap": 16
+          },
+          "fields": [
+            {
+              "id": "first-name-field",
+              "name": "firstName",
+              "label": "First Name",
+              "type": "text",
+              "placeholder": "Enter your first name",
+              "required": true,
+              "width": "half",
+              "order": 0,
+              "properties": {},
+              "validation": {
+                "required": true,
+                "minLength": 2,
+                "maxLength": 50
+              }
+            },
+            {
+              "id": "last-name-field",
+              "name": "lastName",
+              "label": "Last Name",
+              "type": "text",
+              "placeholder": "Enter your last name",
+              "required": true,
+              "width": "half",
+              "order": 1,
+              "properties": {},
+              "validation": {
+                "required": true,
+                "minLength": 2,
+                "maxLength": 50
+              }
+            },
+            {
+              "id": "email-field",
+              "name": "email",
+              "label": "Email Address",
+              "type": "email",
+              "placeholder": "your@email.com",
+              "required": true,
+              "width": "full",
+              "order": 2,
+              "properties": {},
+              "validation": {
+                "required": true
+              }
+            },
+            {
+              "id": "phone-field",
+              "name": "phone",
+              "label": "Phone Number",
+              "type": "phone",
+              "placeholder": "(555) 123-4567",
+              "required": false,
+              "width": "full",
+              "order": 3,
+              "properties": {},
+              "validation": {}
+            }
+          ]
+        }
+      ],
+      "navigation": {
+        "showBack": false,
+        "showNext": true,
+        "backText": "Previous",
+        "nextText": "Continue"
+      }
+    },
+    {
+      "id": "additional-info-page",
+      "name": "Additional Information",
+      "title": "Additional Details",
+      "description": "Tell us more about your inquiry",
+      "order": 1,
+      "sections": [
+        {
+          "id": "inquiry-details-section",
+          "name": "Inquiry Details",
+          "title": "Inquiry Details",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1,
+            "gap": 16
+          },
+          "fields": [
+            {
+              "id": "subject-field",
+              "name": "subject",
+              "label": "Subject",
+              "type": "select",
+              "placeholder": "Select a subject",
+              "required": true,
+              "width": "full",
+              "order": 0,
+              "properties": {
+                "options": [
+                  { "label": "General Inquiry", "value": "general" },
+                  { "label": "Technical Support", "value": "support" },
+                  { "label": "Sales Question", "value": "sales" },
+                  { "label": "Partnership", "value": "partnership" },
+                  { "label": "Other", "value": "other" }
+                ]
+              },
+              "validation": {
+                "required": true
+              }
+            },
+            {
+              "id": "priority-field",
+              "name": "priority",
+              "label": "Priority Level",
+              "type": "radio",
+              "required": true,
+              "width": "full",
+              "order": 1,
+              "properties": {
+                "options": [
+                  { "label": "Low", "value": "low" },
+                  { "label": "Medium", "value": "medium" },
+                  { "label": "High", "value": "high" },
+                  { "label": "Urgent", "value": "urgent" }
+                ]
+              },
+              "validation": {
+                "required": true
+              }
+            },
+            {
+              "id": "message-field",
+              "name": "message",
+              "label": "Message",
+              "type": "textarea",
+              "placeholder": "Please describe your inquiry in detail...",
+              "required": true,
+              "width": "full",
+              "order": 2,
+              "properties": {
+                "rows": 6
+              },
+              "validation": {
+                "required": true,
+                "minLength": 10,
+                "maxLength": 1000
+              }
+            },
+            {
+              "id": "newsletter-field",
+              "name": "newsletter",
+              "label": "Subscribe to our newsletter",
+              "type": "switch",
+              "required": false,
+              "width": "full",
+              "order": 3,
+              "properties": {},
+              "validation": {}
+            }
+          ]
+        },
+        {
+          "id": "attachments-section",
+          "name": "Attachments",
+          "title": "File Attachments",
+          "description": "Optional file attachments",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1,
+            "gap": 16
+          },
+          "fields": [
+            {
+              "id": "attachments-field",
+              "name": "attachments",
+              "label": "Attach Files",
+              "type": "file",
+              "description": "Upload relevant documents (max 10MB each)",
+              "required": false,
+              "width": "full",
+              "order": 0,
+              "properties": {
+                "multiple": true,
+                "accept": ".pdf,.doc,.docx,.txt,.jpg,.png"
+              },
+              "validation": {
+                "maxFileSize": 10485760
+              }
+            }
+          ]
+        }
+      ],
+      "navigation": {
+        "showBack": true,
+        "showNext": true,
+        "backText": "Back",
+        "nextText": "Submit"
+      }
+    }
+  ],
+  "variables": [
+    {
+      "id": "user-name",
+      "name": "userName",
+      "type": "string",
+      "scope": "global",
+      "defaultValue": "",
+      "description": "Current user's full name"
+    },
+    {
+      "id": "user-email",
+      "name": "userEmail",
+      "type": "string",
+      "scope": "global",
+      "defaultValue": "",
+      "description": "Current user's email address"
+    },
+    {
+      "id": "form-submitted-at",
+      "name": "submittedAt",
+      "type": "date",
+      "scope": "workflow",
+      "description": "Timestamp when form was submitted"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "email-notification-workflow",
+      "name": "Email Notification",
+      "trigger": {
+        "type": "form_submit",
+        "config": {}
+      },
+      "actions": [
+        {
+          "id": "send-confirmation-email",
+          "type": "send_email",
+          "config": {
+            "to": "{{userEmail}}",
+            "subject": "Thank you for your inquiry",
+            "template": "confirmation_email",
+            "variables": {
+              "userName": "{{userName}}",
+              "submittedAt": "{{submittedAt}}"
+            }
+          }
+        },
+        {
+          "id": "send-admin-notification",
+          "type": "send_email",
+          "config": {
+            "to": "admin@company.com",
+            "subject": "New form submission received",
+            "template": "admin_notification",
+            "variables": {
+              "userName": "{{userName}}",
+              "userEmail": "{{userEmail}}",
+              "priority": "{{priority}}",
+              "message": "{{message}}"
+            }
+          }
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "settings": {
+    "theme": "light",
+    "submitButton": {
+      "text": "Send Message",
+      "style": "primary",
+      "position": "center"
+    },
+    "saveProgress": true,
+    "multiPage": true,
+    "showProgress": true,
+    "header": {
+      "enabled": false,
+      "content": "",
+      "alignment": "center"
+    },
+    "footer": {
+      "enabled": false,
+      "content": "",
+      "alignment": "center"
+    }
+  },
+  "createdAt": "2024-01-15T10:00:00.000Z",
+  "updatedAt": "2024-01-15T10:00:00.000Z"
+}

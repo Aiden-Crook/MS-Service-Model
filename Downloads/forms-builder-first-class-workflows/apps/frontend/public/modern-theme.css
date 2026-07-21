@@ -1,0 +1,126 @@
+/* Modern Clean Theme for Form Builder
+ * Import this file or copy the contents into the "Custom CSS" section of the Form Builder Style tab.
+ */
+
+/* Main Container Styling */
+.form-preview-wrapper {
+  /* Gradient background for a modern look */
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  /* Add some spacing and rounding */
+  padding: 40px !important;
+  border-radius: 16px;
+  /* Subtle shadow for depth */
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+  /* Define a primary color variable for easy changes */
+  --theme-primary: #3b82f6;
+  --theme-primary-hover: #2563eb;
+  --theme-text: #1e293b;
+  --theme-border: #e2e8f0;
+}
+
+/* Typography - Headings */
+.form-preview-wrapper h1,
+.form-preview-wrapper h2,
+.form-preview-wrapper h3 {
+  color: var(--theme-text);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+/* Decorative underline for H2 */
+.form-preview-wrapper h2::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 4px;
+  background: var(--theme-primary);
+  margin-top: 12px;
+  border-radius: 2px;
+}
+
+/* Form Controls (Inputs, Selects, Textareas) */
+.form-preview-wrapper input,
+.form-preview-wrapper textarea,
+.form-preview-wrapper select {
+  background-color: #ffffff;
+  border: 2px solid var(--theme-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+/* Hover state for inputs */
+.form-preview-wrapper input:hover,
+.form-preview-wrapper textarea:hover,
+.form-preview-wrapper select:hover {
+  border-color: #cbd5e1;
+}
+
+/* Focus state for inputs - Glow effect */
+.form-preview-wrapper input:focus,
+.form-preview-wrapper textarea:focus,
+.form-preview-wrapper select:focus {
+  border-color: var(--theme-primary);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+/* Labels */
+.form-preview-wrapper label {
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.925rem;
+  margin-bottom: 0.5rem;
+  display: inline-block;
+}
+
+/* Highlight label when input is focused (requires :focus-within on parent if available, 
+   but here we target standard label) */
+
+/* Submit Button Customization */
+.form-preview-wrapper button.bg-primary {
+  /* Override default background with a gradient */
+  background: linear-gradient(to right, var(--theme-primary), var(--theme-primary-hover)) !important;
+  padding: 14px 36px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  border-radius: 50px;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.form-preview-wrapper button.bg-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+  filter: brightness(1.05);
+}
+
+.form-preview-wrapper button.bg-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+/* Custom Checkbox/Radio styling */
+.form-preview-wrapper input[type="checkbox"],
+.form-preview-wrapper input[type="radio"] {
+  accent-color: var(--theme-primary);
+  width: 1.1em;
+  height: 1.1em;
+  cursor: pointer;
+}
+
+/* Helper text */
+.form-preview-wrapper p.text-muted-foreground {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  font-style: italic;
+  margin-top: 4px;
+}

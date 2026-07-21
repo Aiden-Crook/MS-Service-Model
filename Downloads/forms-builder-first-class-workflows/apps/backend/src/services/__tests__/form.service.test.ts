@@ -1,0 +1,90 @@
+import { FormService } from '../form.service';
+import { formRepository } from '../../repositories/form.repository';
+import { prisma } from '../../lib/prisma';
+import { AppError } from '../../utils/AppError';
+
+// Mock dependencies
+jest.mock('../../repositories/form.repository');
+jest.mock('../../lib/prisma', () => ({
+  prisma: {
+    tenant: {
+      findUnique: jest.fn(),
+    },
+    user: {
+      findUnique: jest.fn(),
+    },
+    organization: {
+      findUnique: jest.fn(),
+    },
+    form: {
+      count: jest.fn(),
+      aggregate: jest.fn(),
+    },
+  },
+}));
+jest.mock('../../utils/logger');
+
+describe('FormService', () => {
+  let formService: FormService;
+
+  beforeEach(() => {
+    formService = new FormService();
+    jest.clearAllMocks();
+  });
+
+  describe('getWorkflowCount', () => {
+    it('should return 0 for null schema', () => {
+      // @ts-ignore - reaching into private method for test
+      expect(formService.getWorkflowCount(null)).toBe(0);
+    });
+
+    it('should return workflow count from object schema', () => {
+      const schema = { workflows: [{}, {}] };
+      // @ts-ignore
+      expect(formService.getWorkflowCount(schema)).toBe(2);
+    });
+
+    it('should return workflow count from string schema', () => {
+      const schema = JSON.stringify({ workflows: [{}] });
+      // @ts-ignore
+      expect(formService.getWorkflowCount(schema)).toBe(1);
+    });
+
+    it('should return 0 for invalid string schema', () => {
+      // @ts-ignore
+      expect(formService.getWorkflowCount('invalid json')).toBe(0);
+    });
+  });
+
+  describe('createForm', () => {
+    const userId = 'user-1';
+    const tenantId = 'tenant-1';
+    const createRequest = {
+      title: 'Test Form',
+      slug: 'test-form',
+      schema: { pages: [{ fields: [] }] },
+    };
+
+    it('should create a form when limits are not reached', async () => {
+      (prisma.tenant.findUnique as jest.Mock).mockResolvedValue({ organizationId: 'org-1' });
+      (prisma.organization.findUnique as jest.Mock).mockResolvedValue({ maxForms: 10, maxWorkflows: 10 });
+      (prisma.form.count as jest.Mock).mockResolvedValue(5);
+      (formRepository.create as jest.Mock).mockResolvedValue({ id: 'form-1', ...createRequest });
+
+      const result = await formService.createForm(userId, createRequest, tenantId);
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe('form-1');
+      expect(formRepository.create).toHaveBeenCalled();
+    });
+
+    it('should throw AppError when form limit is reached', async () => {
+      (prisma.tenant.findUnique as jest.Mock).mockResolvedValue({ organizationId: 'org-1' });
+      (prisma.organization.findUnique as jest.Mock).mockResolvedValue({ maxForms: 5, maxWorkflows: 10 });
+      (prisma.form.count as jest.Mock).mockResolvedValue(5);
+
+      await expect(formService.createForm(userId, createRequest, tenantId))
+        .rejects.toThrow(AppError);
+    });
+  });
+});

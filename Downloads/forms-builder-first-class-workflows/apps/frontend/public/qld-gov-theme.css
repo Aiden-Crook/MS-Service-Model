@@ -1,0 +1,141 @@
+/* Queensland Government Theme
+ * Based on QLD Gov Design System principles
+ * Copy this into the "Custom CSS" section of the Form Builder
+ */
+
+/* Import Lato font if possible, otherwise fallback to sans-serif */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap');
+
+/* Target both the builder preview and the public form */
+.form-preview-wrapper,
+.public-form-wrapper {
+  /* QLD Gov Corporate Maroon */
+  --qld-maroon: #590020;
+  --qld-maroon-hover: #420018;
+  --qld-gold: #ffb400;
+  --qld-grey-light: #f2f2f2;
+  --qld-text: #222222;
+  --qld-border: #717171;
+  
+  font-family: 'Lato', Helvetica, Arial, sans-serif !important;
+  color: var(--qld-text);
+  background-color: #ffffff;
+}
+
+/* Reset padding for public view to avoid double padding if container has it */
+.public-form-wrapper {
+  padding: 0;
+}
+
+/* Page Container adjustment */
+.form-preview-wrapper > div,
+.public-form-wrapper > div {
+  padding: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Headings */
+.form-preview-wrapper h1, .public-form-wrapper h1,
+.form-preview-wrapper h2, .public-form-wrapper h2,
+.form-preview-wrapper h3, .public-form-wrapper h3 {
+  color: var(--qld-text);
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  letter-spacing: normal;
+}
+
+.form-preview-wrapper h1, .public-form-wrapper h1 {
+  font-size: 2.5rem;
+  color: var(--qld-maroon);
+  border-bottom: 4px solid var(--qld-maroon);
+  padding-bottom: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.form-preview-wrapper h2, .public-form-wrapper h2 {
+  font-size: 1.75rem;
+  border-bottom: 1px solid #dcdcdc;
+  padding-bottom: 10px;
+}
+
+/* Inputs & Form Fields */
+.form-preview-wrapper input, .public-form-wrapper input,
+.form-preview-wrapper textarea, .public-form-wrapper textarea,
+.form-preview-wrapper select, .public-form-wrapper select {
+  border: 1px solid var(--qld-border);
+  border-radius: 0px !important; /* QLD Gov tends to use square corners */
+  padding: 12px 16px;
+  font-size: 1rem;
+  color: var(--qld-text);
+  background-color: #ffffff;
+  box-shadow: none;
+  transition: border-color 0.2s;
+}
+
+/* Focus States - High Accessibility */
+.form-preview-wrapper input:focus, .public-form-wrapper input:focus,
+.form-preview-wrapper textarea:focus, .public-form-wrapper textarea:focus,
+.form-preview-wrapper select:focus, .public-form-wrapper select:focus {
+  outline: 3px solid var(--qld-maroon) !important;
+  outline-offset: 2px;
+  border-color: var(--qld-maroon);
+  box-shadow: none;
+}
+
+/* Labels */
+.form-preview-wrapper label, .public-form-wrapper label {
+  color: var(--qld-text);
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Required Asterisk */
+.form-preview-wrapper label span.text-destructive,
+.public-form-wrapper label span.text-destructive {
+  color: #d91818; /* Accessible Red */
+}
+
+/* Buttons */
+.form-preview-wrapper button.bg-primary, .public-form-wrapper button.bg-primary {
+  background: var(--qld-maroon) !important;
+  color: #ffffff !important;
+  border-radius: 4px !important; /* Slight rounding is acceptable */
+  padding: 12px 32px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  text-transform: none;
+}
+
+.form-preview-wrapper button.bg-primary:hover, .public-form-wrapper button.bg-primary:hover {
+  background-color: var(--qld-maroon-hover) !important;
+  text-decoration: underline;
+}
+
+.form-preview-wrapper button.bg-primary:focus, .public-form-wrapper button.bg-primary:focus {
+  outline: 3px solid var(--qld-gold) !important;
+  outline-offset: 2px;
+}
+
+/* Secondary Buttons */
+.form-preview-wrapper button.bg-secondary, .public-form-wrapper button.bg-secondary,
+.form-preview-wrapper button.border-primary, .public-form-wrapper button.border-primary {
+  background: transparent !important;
+  border: 2px solid var(--qld-text) !important;
+  color: var(--qld-text) !important;
+  border-radius: 4px !important;
+}
+
+.form-preview-wrapper button.bg-secondary:hover, .public-form-wrapper button.bg-secondary:hover {
+  background-color: #f2f2f2 !important;
+}
+
+/* Helper Text */
+.form-preview-wrapper p.text-muted-foreground, .public-form-wrapper p.text-muted-foreground {
+  font-size: 0.9rem;
+  color: #444;
+}

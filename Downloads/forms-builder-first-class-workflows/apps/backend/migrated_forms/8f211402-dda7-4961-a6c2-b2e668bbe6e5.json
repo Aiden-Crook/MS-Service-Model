@@ -1,0 +1,725 @@
+{
+  "id": "8f211402-dda7-4961-a6c2-b2e668bbe6e5",
+  "name": "Suspected fraud report",
+  "description": "Imported from SmartIQ (Version undefined)",
+  "version": "1.0.0",
+  "pages": [
+    {
+      "id": "a21fb43e-3b4d-4764-a224-9cc3cdb54a63",
+      "name": "Introduction",
+      "title": "Introduction",
+      "order": 0,
+      "sections": [
+        {
+          "id": "ca0e2cc7-4391-4c5d-8897-596a5ef23f23",
+          "name": "Report suspected fraud in an NT Government agency",
+          "title": "Report suspected fraud in an NT Government agency",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "6c6df2cd-79f4-4d0d-9822-ad9d26ec812b",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "95ae8d30-ee87-4ecb-b701-eda959596897",
+                  "name": "Introductionlabel",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Introduction label"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "96b7d2e0-53fe-4db8-9096-026e50fd715e",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "ee652601-ce15-4d14-81f7-ca8d1bb81a4b",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "772db466-ac14-4f24-af12-33ca0122162c",
+                  "name": "WhichNTGovernmentdepartmentareyoureportinga",
+                  "label": "Which NT Government department are you reporting about?",
+                  "type": "radio",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "Department of Agriculture and Fisheries",
+                        "value": "Department of Agriculture and Fisheries"
+                      },
+                      {
+                        "label": "Department of Mining and Energy",
+                        "value": "Department of Mining and Energy"
+                      },
+                      {
+                        "label": "Department of Trade, Business and Asian Relations",
+                        "value": "Department of Trade, Business and Asian Relations"
+                      },
+                      {
+                        "label": "Department of Tourism and Hospitality",
+                        "value": "Department of Tourism and Hospitality"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "179c0fd6-2396-4875-a4d8-dd1615296d93",
+          "name": "Section 3",
+          "title": "",
+          "order": 2,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "5f91be58-ea49-4f34-aded-3f667a8c1978",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "0139730e-4757-44b2-b154-28b378446c28",
+                  "name": "Wouldyouliketoremainanonymous",
+                  "label": "Would you like to remain anonymous?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "No",
+                        "value": "No"
+                      },
+                      {
+                        "label": "Yes, I would like to remain anonymous",
+                        "value": "Yes, I would like to remain anonymous"
+                      }
+                    ],
+                    "helpText": "We accept anonymous reports, however this can make it difficult for us to assess and investigate.",
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "4e46e3ec-478d-444f-85aa-41fcc579a63a",
+                  "name": "Byremaininganonymouswewillnotbeabletocon",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 2,
+                  "properties": {
+                    "content": "By remaining anonymous, we will not be able to confirm information you provide or request further information from you. We will also be unable to advise you of the outcome of your report."
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8b9729df-7327-4887-b2b6-d52489bbd4b5",
+      "name": "Your details",
+      "title": "Your details",
+      "order": 2,
+      "sections": [
+        {
+          "id": "e5353c37-4c80-44a9-adc4-5f0be92cd7fc",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "e7f61c01-b063-4ef3-9bd6-bd2474b6b1ad",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "5ae72811-4b26-4a3a-b39a-bb904717118a",
+                  "name": "Givenname",
+                  "label": "Given name",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                },
+                {
+                  "id": "1c0fbf4e-8182-43c8-90d4-b18442921f8a",
+                  "name": "Familyname",
+                  "label": "Family name",
+                  "type": "text",
+                  "required": true,
+                  "order": 1,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3bb9071d-7399-47a5-be44-3205b57f5fa1",
+          "name": "Section 4",
+          "title": "",
+          "order": 3,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "1e2abe81-35cc-41f5-9007-0b0e07836ae6",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "07d25a64-ea87-40d5-a4d9-ce91ab456f23",
+                  "name": "Phone",
+                  "label": "Phone",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "helpText": "Mobile or landline number",
+                    "dataType": "phone"
+                  },
+                  "validation": {
+                    "pattern": "^\\({0,1}((0|\\+61|61)(1|2|3|4|5|6|7|8|9)){0,1}\\){0,1}(\\ |-){0,1}[0-9]{2}(\\ |-){0,1}[0-9]{2}(\\ |-){0,1}[0-9]{1}(\\ |-){0,1}[0-9]{3}$"
+                  }
+                },
+                {
+                  "id": "60898c43-9e18-45bd-a771-77bbd0ecd1bc",
+                  "name": "InvalidPhonemessage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 3,
+                  "properties": {
+                    "content": "Invalid Phone message"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4deae1dd-d29c-4d94-8c1b-32cc260137b6",
+          "name": "Section 5",
+          "title": "",
+          "order": 4,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "393d4e9a-14bb-4a04-8190-432ec729fd0f",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "0b72bb5f-189a-4237-9b1f-a0179bfa9c33",
+                  "name": "Email",
+                  "label": "Email",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 255
+                  }
+                },
+                {
+                  "id": "99cbd73c-f9ec-45af-afdd-bc49f79a7730",
+                  "name": "InvalidEmailMessage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 2,
+                  "properties": {
+                    "content": "Invalid Email Message"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ec76985e-3818-408c-85b8-cd5058162b3e",
+      "name": "Suspected fraud details",
+      "title": "Suspected fraud details",
+      "order": 3,
+      "sections": [
+        {
+          "id": "82116c40-c01f-49ec-b961-3c46ecaf5024",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "abcc6614-ab57-483f-8e22-1bedc53855e2",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "e4a36d8d-b04a-4f44-ab35-e9c62edca2ce",
+                  "name": "Doyouknowtheexactdateofthesuspectedfraud",
+                  "label": "Do you know the exact date of the suspected fraud?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "Yes",
+                        "value": "Yes"
+                      },
+                      {
+                        "label": "No",
+                        "value": "No"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a8d78e52-b22a-48cb-b31c-f0aa57750f0d",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "d269a02e-2f7f-413a-ae83-bbe210c486fb",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "b314d087-f8ab-48e3-a93c-398449e8559f",
+                  "name": "Whatdatedidthesuspectedfraudoccur",
+                  "label": "What date did the suspected fraud occur?",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "f102bd60-c635-4d05-baa0-7a5c91332063",
+          "name": "Section 3",
+          "title": "",
+          "order": 2,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "fa4abcc2-4419-4407-8ec7-ccd3dd30b18a",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "29eb0750-479f-4c27-8722-c12e4745e1ca",
+                  "name": "Wheredidthesuspectedfraudhappen",
+                  "label": "Where did the suspected fraud happen?",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "da22f698-e824-4d10-964a-31feb5be1333",
+          "name": "Section 4",
+          "title": "",
+          "order": 3,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "3e23a2b4-495e-4c84-8298-e94e34ae02ef",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "d16cfa8a-9855-466c-acb7-452e79d74ec3",
+                  "name": "Providefulldetailsofthesuspectedfraud",
+                  "label": "Provide full details of the suspected fraud",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "helpText": "Provide as much detail as possible to assist in our investigation.  For example, include the name and details of the person suspected of fraud.  Specify the actions taken by them or their organisation."
+                  },
+                  "validation": {
+                    "maxLength": 3500
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5c7fdfa0-6e2c-445c-aae2-66c70a9a5835",
+          "name": "Section 5",
+          "title": "",
+          "order": 4,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "748e037b-4502-43b2-ae32-a4d8517ab402",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "aba1bf5e-f9ae-4d60-b81f-8c8ae59fbef1",
+                  "name": "Attachupto5documentsrelatingtoyourreport",
+                  "label": "Attach up to 5 documents relating to your report",
+                  "type": "text",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "helpText": "File types allowed: doc, docx, pdf, txt, jpg, jpeg. Size limit per file: 5MB."
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "58a3d0e3-eba7-412d-8dc7-2f0e11ebc37e",
+                  "name": "ShowSupportingDocuments",
+                  "label": "ShowSupportingDocuments",
+                  "type": "text",
+                  "required": false,
+                  "order": 3,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06096e98-94a6-40db-a104-78dd1980f582",
+      "name": "Witness details",
+      "title": "Witness details",
+      "order": 4,
+      "sections": [
+        {
+          "id": "82402e48-1ac6-49d1-8796-46f2491614f6",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "ede01757-7784-4e4d-9b35-9806c0ffa1bf",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "30df6f15-2a8a-4b71-906a-295882305890",
+                  "name": "Didanyonewitnesstheevents",
+                  "label": "Did anyone witness the events?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "Yes",
+                        "value": "Yes"
+                      },
+                      {
+                        "label": "No",
+                        "value": "No"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7512eb86-1b7e-4fb3-8eb1-32746599fc60",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "79957792-0760-443f-b974-a95ce8b72ef2",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "53dc382b-359c-4881-a754-b145db58f025",
+                  "name": "Witnessfullname",
+                  "label": "Witness full name",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                },
+                {
+                  "id": "70720644-030f-4a1e-a9ed-f30f423c7ed4",
+                  "name": "Phone",
+                  "label": "Phone",
+                  "type": "text",
+                  "required": false,
+                  "order": 1,
+                  "properties": {
+                    "helpText": "Mobile or landline number",
+                    "dataType": "phone"
+                  },
+                  "validation": {
+                    "pattern": "^\\({0,1}((0|\\+61|61)(1|2|3|4|5|6|7|8|9)){0,1}\\){0,1}(\\ |-){0,1}[0-9]{2}(\\ |-){0,1}[0-9]{2}(\\ |-){0,1}[0-9]{1}(\\ |-){0,1}[0-9]{3}$"
+                  }
+                },
+                {
+                  "id": "f3ffe773-d1a6-4219-bd22-dc9bf2617c7e",
+                  "name": "InvalidPhonemessage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 4,
+                  "properties": {
+                    "content": "Invalid Phone message"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "e20d88ea-9bf2-4b52-9118-98b029e91a70",
+                  "name": "Witnessemail",
+                  "label": "Witness email",
+                  "type": "text",
+                  "required": false,
+                  "order": 5,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 255
+                  }
+                },
+                {
+                  "id": "e45aa4d4-a719-49a5-9516-3a9ba1c8edb2",
+                  "name": "InvalidEmailMessage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 7,
+                  "properties": {
+                    "content": "Invalid Email Message"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca84b6c6-3f56-44ff-b0fd-3944f2fc7e77",
+      "name": "Confidentiality and submission",
+      "title": "Confidentiality and submission",
+      "order": 6,
+      "sections": [
+        {
+          "id": "b8ceb1bf-7b28-46d0-9937-0a973fcb5094",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "013cae3f-c38d-4ce4-bbd8-44cec7186c8b",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "daea3cf6-f55a-403e-9c19-662d6f227088",
+                  "name": "Confidentialitylabel",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Confidentiality label"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "8ada2f22-2f70-40af-b81c-b0182c96797c",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "fe78fefe-daff-4f7c-9a62-8344852f3bc0",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "a16b8ed9-d2f7-4bb2-ab01-476c1262fb0c",
+                  "name": "Declaration1",
+                  "label": "Declaration 1",
+                  "type": "checkbox",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "I understand and agree with the above statements",
+                        "value": "I understand and agree with the above statements"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "8ded610a-6dd5-458b-ba43-4621d5789f67",
+                  "name": "Declaration2",
+                  "label": "Declaration 2",
+                  "type": "checkbox",
+                  "required": true,
+                  "order": 1,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "I confirm that I am making a suspected fraud report about the [q144.232|department]",
+                        "value": "I confirm that I am making a suspected fraud report about the department"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "51e4e149-7452-4b4e-8cab-7dd71f606edb",
+                  "name": "reCAPTCHA",
+                  "label": "reCAPTCHA",
+                  "type": "text",
+                  "required": false,
+                  "order": 2,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": [],
+  "workflows": [
+    {
+      "id": "wf_default_email",
+      "name": "Email Notification",
+      "enabled": true,
+      "trigger": {
+        "type": "form_submit",
+        "config": {}
+      },
+      "actions": [
+        {
+          "id": "act_email_admin",
+          "type": "email",
+          "config": {
+            "to": "admin@example.com",
+            "subject": "New Submission: Suspected fraud report",
+            "message": "A copy of your report will be emailed to you."
+          }
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "theme": "light",
+    "layout": "standard",
+    "submitButton": {
+      "text": "Submit"
+    }
+  },
+  "createdAt": "2025-12-09T09:39:50.065Z",
+  "updatedAt": "2025-12-09T09:39:50.065Z"
+}

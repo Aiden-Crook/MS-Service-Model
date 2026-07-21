@@ -1,0 +1,105 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: quokkaforms-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=quokkaforms
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: quokkaforms-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: quokkaforms-backend
+    restart: always
+    env_file:
+      - ./apps/backend/.env
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/quokkaforms?schema=public&connection_limit=10&pool_timeout=20
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=development
+      - NODE_OPTIONS=--expose-gc --max-old-space-size=4096
+      - AI_GENERATION_URL=${NEXT_PUBLIC_AI_GENERATION_URL:-https://ollama.eskemo.net}
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./apps/backend:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  worker:
+    build:
+      context: .
+      dockerfile: ./apps/worker/Dockerfile
+      target: development
+    container_name: quokkaforms-worker
+    restart: always
+    env_file:
+      - ./apps/backend/.env
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/quokkaforms?schema=public&connection_limit=5&pool_timeout=20
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=development
+      - NODE_OPTIONS=--expose-gc --max-old-space-size=4096
+    volumes:
+      - ./apps/backend:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+      target: development
+      args:
+        NEXT_PUBLIC_AI_GENERATION_URL: ${NEXT_PUBLIC_AI_GENERATION_URL:-https://ollama.eskemo.net/api/generate}
+    container_name: quokkaforms-frontend
+    restart: always
+    environment:
+      - NEXT_PUBLIC_AI_GENERATION_URL=${NEXT_PUBLIC_AI_GENERATION_URL:-https://ollama.eskemo.net/api/generate}
+      - INTERNAL_API_URL=http://backend:3001/api
+      - NODE_ENV=development
+    ports:
+      - "3010:3000"
+    volumes:
+      - ./apps/frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:

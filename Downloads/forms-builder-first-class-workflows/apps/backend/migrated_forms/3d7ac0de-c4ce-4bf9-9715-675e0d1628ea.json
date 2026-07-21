@@ -1,0 +1,587 @@
+{
+  "id": "3d7ac0de-c4ce-4bf9-9715-675e0d1628ea",
+  "name": "Order waybill books",
+  "description": "Imported from SmartIQ (Version undefined)",
+  "version": "1.0.0",
+  "pages": [
+    {
+      "id": "c4a7048c-a2ea-4688-83eb-975ecc779c70",
+      "name": "Introduction",
+      "title": "Introduction",
+      "order": 0,
+      "sections": [
+        {
+          "id": "ce673950-8fe9-4b83-9eb7-a7bd0565c21a",
+          "name": "[FormName]",
+          "title": "[FormName]",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "24fe3871-8f41-4fd6-8bb7-56d8725572cf",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "071a2ed6-4f3e-4a58-a54a-c5c686f1b1ab",
+                  "name": "InfinitiSQLcodeFeeSchedule",
+                  "label": "Infiniti (SQL) - code.FeeSchedule",
+                  "type": "text",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "defaultValue": "1"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "d4543ec4-326b-4f09-831b-c4642ecbbb81",
+                  "name": "UsethisformtoorderabookofNTwaybillforms",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 2,
+                  "properties": {
+                    "content": "Use this form to order a book of NT waybill forms"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bd54467e-efaf-4770-b7bc-45ffae27b0c7",
+      "name": "Privacy statement",
+      "title": "Privacy statement",
+      "order": 1,
+      "sections": [
+        {
+          "id": "7b6a4880-081c-4816-b88e-eb4bcb3dd66e",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "77f1854c-3449-4b5f-a82e-b88c0a045ae5",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "1e79fc4a-8fd3-45a8-a255-50b9d102ee07",
+                  "name": "Privacystatement",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Privacy statement"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f6c748d4-04bd-41c8-b6d1-f48d350d7a65",
+      "name": "Property details",
+      "title": "Property details",
+      "order": 2,
+      "sections": [
+        {
+          "id": "8483992b-d5af-43b3-8885-c7e28ba1612c",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "3034c1be-76bc-44ec-b2d1-1e7af4f5db66",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "e5c4582e-5886-490a-bfc3-1bcacf807311",
+                  "name": "Whatisthepropertyname",
+                  "label": "What is the property name?",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e812b4ff-963a-4d13-894e-f197ba25950f",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "337dc006-fcc8-462e-806d-c347794685e2",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "496ff708-53ab-4ef6-9fd8-12f5c9d67a47",
+                  "name": "WhatisthePropertyIdentificationCodePIC",
+                  "label": "What is the Property Identification Code (PIC)?",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "helpText": "PICs begin with the letter T followed by three letters, followed by four numbers. For example, TCDG0066."
+                  },
+                  "validation": {
+                    "maxLength": 8
+                  }
+                },
+                {
+                  "id": "78f071d5-c255-4e00-8700-591ed5fb445b",
+                  "name": "InvalidPICMessage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 2,
+                  "properties": {
+                    "content": "Invalid PIC Message"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "378957ca-12a0-4a72-8cf5-84f8e1495a95",
+          "name": "Section 3",
+          "title": "",
+          "order": 2,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "b7636f35-2e75-4782-84d0-79acf772e324",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "2fcdd7eb-2ad0-43a5-b5fd-fc51062b47f2",
+                  "name": "Whoistheprimarycontact",
+                  "label": "Who is the primary contact?",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "helpText": "For example, property manager or representative"
+                  },
+                  "validation": {
+                    "maxLength": 400
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b4bf0247-da31-442a-ad50-fcf676754c19",
+          "name": "Section 4",
+          "title": "",
+          "order": 3,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "8177c3a9-8254-47fa-8b93-3037fb1a4ae4",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "bdfa1acf-a970-4c34-b57c-1b731f777565",
+                  "name": "Primarycontactphonenumber",
+                  "label": "Primary contact phone number",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "dataType": "phone"
+                  },
+                  "validation": {
+                    "maxLength": 15,
+                    "pattern": "^\\({0,1}(1800){0,1}(\\ |-){0,1}[0-9]{3}(\\ |-){0,1}[0-9]{3}$"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "0cb013f9-ee56-4062-8bba-e07bf26b1103",
+          "name": "Section 5",
+          "title": "",
+          "order": 4,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "4bb8030b-8e0e-4225-aafd-1ff9286d210b",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "03981254-b81d-4355-9fc4-d4b94d1eb90a",
+                  "name": "Primarycontactemailaddress",
+                  "label": "Primary contact email address",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "helpText": "A copy of the order and payment receipt will be sent to this address."
+                  },
+                  "validation": {
+                    "maxLength": 255
+                  }
+                },
+                {
+                  "id": "aeb5ff4f-8648-4129-b69b-e15ca68fbcc6",
+                  "name": "InvalidEmailMessageinactive",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 2,
+                  "properties": {
+                    "content": "Invalid Email Message- inactive"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1332fddc-dcd9-4645-89c9-5186b13c848e",
+      "name": "Order details",
+      "title": "Order details",
+      "order": 3,
+      "sections": [
+        {
+          "id": "02baf535-8350-49a0-a41e-103cbe3f71f0",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "209bcc70-f203-4981-a508-599aa154317f",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "67bf3e0a-78ce-486d-bfc9-68fa198c91c1",
+                  "name": "Whereisyourclosestregionaloffice",
+                  "label": "Where is your closest regional office?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "Alice Springs",
+                        "value": "Alice Springs"
+                      },
+                      {
+                        "label": "Darwin",
+                        "value": "Darwin"
+                      },
+                      {
+                        "label": "Katherine",
+                        "value": "Katherine"
+                      },
+                      {
+                        "label": "Tennant Creek",
+                        "value": "Tennant Creek"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "17d87ecb-9c88-478c-bf5f-6d0df606a547",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "99f2e3a1-90e3-4d15-a13e-0f6b5dc4a48b",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "3e9d358c-df0b-4579-af29-6f585e79a4ed",
+                  "name": "Howmanybookswouldyouliketoorder",
+                  "label": "How many books would you like to order?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "1",
+                        "value": "1"
+                      },
+                      {
+                        "label": "2",
+                        "value": "2"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5e24a186-23c2-413b-83d1-e7592c165245",
+          "name": "Section 3",
+          "title": "",
+          "order": 2,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "0bbf41e4-e093-479c-aef8-43d7a3a23578",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "9bfbc079-67fb-4239-8045-de427db94e2e",
+                  "name": "Howwouldyouliketoreceiveyourwaybillbooks",
+                  "label": "How would you like to receive your waybill book(s)?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "Send to postal address",
+                        "value": "Send to postal address"
+                      },
+                      {
+                        "label": "Pick up from a regional office",
+                        "value": "Pick up from a regional office"
+                      }
+                    ],
+                    "defaultValue": "00000000-0000-0000-0000-000000000000"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7d5d9bd7-a89c-40f3-a533-8d2a849d8f6a",
+          "name": "Section 4",
+          "title": "",
+          "order": 3,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "6a6f5413-ecf2-4d2c-961a-164410542579",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "8d6755a9-8ebc-4326-8385-695e4dfddee8",
+                  "name": "Postaladdress",
+                  "label": "Postal address",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {
+                    "maxLength": 400
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d076fc6e-bc29-4ecc-9b8f-bf1e41265523",
+      "name": "Review",
+      "title": "Review",
+      "order": 4,
+      "sections": [
+        {
+          "id": "6110aedd-5b44-4b35-b539-bbb9f7d3e507",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "7d2bd806-cd78-4b09-b146-eb15421fb524",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "f14e31f8-f55c-451b-99d1-a3a77249a50c",
+                  "name": "ReCaptcha",
+                  "label": "ReCaptcha",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "998ebe7d-91db-43d5-82b7-d9429d8cb3eb",
+      "name": "Payment",
+      "title": "Payment",
+      "order": 5,
+      "sections": [
+        {
+          "id": "242be617-33a4-487d-87ef-71779a57501c",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "f8728ba0-1158-4cfe-aa20-940edfa2765e",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "45a56862-4894-498d-94b1-c627e2cad02c",
+                  "name": "PaymentdescriptionNTWaybillbookxq23291",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 1,
+                  "properties": {
+                    "content": "<div class=\"h6 mr-2 pb-2\"><strong>Payment description<br />NT Waybill book x [q23.29|1]</strong></div>"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "9d00e367-a1fb-43e5-8e40-cda125026931",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "67caaceb-6ee5-4718-a383-49c4b737c7c3",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "4bf2d4b1-a4bb-4f35-bab6-3eb0777d98a1",
+                  "name": "GSTAmount",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "<span style=\"font-size: 1rem; font-weight: normal !important;\">GST Amount</span>"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": [],
+  "workflows": [
+    {
+      "id": "wf_default_email",
+      "name": "Email Notification",
+      "enabled": true,
+      "trigger": {
+        "type": "form_submit",
+        "config": {}
+      },
+      "actions": [
+        {
+          "id": "act_email_admin",
+          "type": "email",
+          "config": {
+            "to": "admin@example.com",
+            "subject": "New Submission: Order waybill books",
+            "message": "A new form has been submitted."
+          }
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "theme": "light",
+    "layout": "standard",
+    "submitButton": {
+      "text": "Submit"
+    }
+  },
+  "createdAt": "2025-12-09T09:39:50.059Z",
+  "updatedAt": "2025-12-09T09:39:50.059Z"
+}

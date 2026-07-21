@@ -1,0 +1,41 @@
+{
+  "cookies": [
+    {
+      "name": "authToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbWtsNHIzOHIwMDA0cHZ1NnpmbnhuZmllIiwiZW1haWwiOiJhZG1pbkBhY21lLmNvbSIsInJvbGUiOiJzdXBlcmFkbWluIiwib3JnYW5pemF0aW9uSWQiOiJjbWtsNHIzNGgwMDAwcHZ1NjVzeGUyZ2p3IiwiaWF0IjoxNzY5MTc2OTI0LCJleHAiOjE3Njk3ODE3MjR9.rCa18Ew47rLadCs_NdF3H-IrfGVTllsw5a-l3dMxt60",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1769781724,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "authToken",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbWtsNHIzOHIwMDA0cHZ1NnpmbnhuZmllIiwiZW1haWwiOiJhZG1pbkBhY21lLmNvbSIsInJvbGUiOiJzdXBlcmFkbWluIiwib3JnYW5pemF0aW9uSWQiOiJjbWtsNHIzNGgwMDAwcHZ1NjVzeGUyZ2p3IiwiaWF0IjoxNzY5MTc2OTI0LCJleHAiOjE3Njk3ODE3MjR9.rCa18Ew47rLadCs_NdF3H-IrfGVTllsw5a-l3dMxt60"
+        },
+        {
+          "name": "user",
+          "value": "{\"id\":\"cmkl4r38r0004pvu6zfnxnfie\",\"email\":\"admin@acme.com\",\"name\":\"Admin User\",\"role\":\"superadmin\",\"isActive\":true,\"organizationId\":\"cmkl4r34h0000pvu65sxe2gjw\",\"language\":\"en-AU\",\"timezone\":\"Australia/Brisbane\",\"createdAt\":\"2026-01-19T12:17:08.908Z\",\"updatedAt\":\"2026-01-22T01:11:07.339Z\"}"
+        },
+        {
+          "name": "department",
+          "value": "default"
+        },
+        {
+          "name": "organization",
+          "value": "{\"id\":\"cmkl4r34h0000pvu65sxe2gjw\",\"name\":\"Acme Corp\",\"slug\":\"acme-corp\",\"domain\":\"acme.com\",\"phoneNumber\":\"\",\"email\":\"\",\"supportEmail\":\"\",\"logo\":\"\",\"createdAt\":\"2026-01-19T12:17:08.753Z\",\"updatedAt\":\"2026-01-23T10:20:29.726Z\",\"auditLogsEnabled\":true,\"maxForms\":100,\"maxSubmissions\":1000000,\"maxUsers\":10,\"maxWorkflows\":10,\"features\":{\"forms\":true,\"workflows\":true,\"standaloneWorkflows\":true},\"tenants\":[{\"id\":\"cmkl4r35u0002pvu6iu7lliab\",\"name\":\"Headquarters\",\"slug\":\"hq\",\"customDomain\":null,\"phoneNumber\":null,\"email\":null,\"supportEmail\":null,\"logo\":null,\"primaryColor\":null,\"secondaryColor\":null,\"accentColor\":null,\"favicon\":null,\"companyName\":null,\"features\":{},\"organizationId\":\"cmkl4r34h0000pvu65sxe2gjw\",\"createdAt\":\"2026-01-19T12:17:08.802Z\",\"updatedAt\":\"2026-01-19T12:17:08.802Z\"}]}"
+        },
+        {
+          "name": "currentTenantId",
+          "value": "cmkl4r35u0002pvu6iu7lliab"
+        }
+      ]
+    }
+  ]
+}

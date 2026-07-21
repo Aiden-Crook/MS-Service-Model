@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: professional_website
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./apps/backend/.env
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/professional_website?connection_limit=10&pool_timeout=20
+      - REDIS_URL=redis://redis:6379
+      - PORT=3001
+      - JWT_SECRET=supersecret
+      - FRONTEND_URL=http://192.168.5.181:3000
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build:
+      context: ./apps/worker
+      dockerfile: Dockerfile
+    env_file:
+      - ./apps/backend/.env
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/professional_website?connection_limit=5&pool_timeout=20
+      - REDIS_URL=redis://redis:6379
+      - WORKER_CONCURRENCY=5
+    depends_on:
+      - postgres
+      - redis
+    deploy:
+      mode: replicated
+      replicas: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://192.168.5.181:3001
+      - INTERNAL_API_URL=http://backend:3001/api
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:

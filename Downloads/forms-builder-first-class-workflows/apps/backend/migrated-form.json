@@ -1,0 +1,366 @@
+{
+  "id": "e1471d8c-a1bd-4586-940e-bd42944c8b8d",
+  "name": "Aboriginal Interpreter Service interpreter registration",
+  "description": "Imported from SmartIQ (Version undefined)",
+  "version": "1.0.0",
+  "pages": [
+    {
+      "id": "5c51dfd0-2c06-4f2f-9ac1-ab63cc7b3317",
+      "name": "Introduction",
+      "title": "Introduction",
+      "order": 0,
+      "sections": [
+        {
+          "id": "c0db0644-795e-4e95-9a98-0964c0e9fb0f",
+          "name": "Register to become an Aboriginal interpreter",
+          "title": "Register to become an Aboriginal interpreter",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "5529d83c-9a16-408c-97c0-e7242462a256",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "93438b76-404c-426a-8cf9-602ed107b25c",
+                  "name": "IntroductionMessage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Introduction Message"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7bea21c7-add9-4148-bd68-5849cc0f7c1c",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "aab4940f-8678-45df-848b-9afc3d2895d4",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "cb2df7a2-6b62-44ae-98f6-3d23ece15fe9",
+                  "name": "Haveyouworkedasaninterpreterbefore",
+                  "label": "Have you worked as an interpreter before?",
+                  "type": "radio",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "Yes",
+                        "value": "Yes"
+                      },
+                      {
+                        "label": "No",
+                        "value": "No"
+                      }
+                    ]
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c43e4564-26bb-43fe-915a-89a24194234b",
+          "name": "Section 3",
+          "title": "",
+          "order": 2,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "d176e0b5-5c74-40b5-8e0a-9622fdb993ff",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "e17e5093-a249-4c8a-9830-d802fad10485",
+                  "name": "WhatareashaveyouworkedinForexamplepolic",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "<div style=\"margin-bottom: -1.5rem;\">What areas have you worked in? <span class=\"m\">*</span><br /><span class=\"d-block context-help\">For example, police, medical, courts</span></div>"
+                  },
+                  "validation": {}
+                },
+                {
+                  "id": "2c8e7eaf-4c47-40da-a9d8-3e0650d6f8bd",
+                  "name": "Whatareashaveyouworkedin",
+                  "label": "What areas have you worked in?",
+                  "type": "text",
+                  "required": true,
+                  "order": 1,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2e469e2e-23c0-4486-909b-afa48720e520",
+          "name": "Section 4",
+          "title": "",
+          "order": 3,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "33175e4a-9d20-4496-ae9e-99ad7df3476f",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "51af934c-81f1-4407-a08c-6625106f8797",
+                  "name": "Howdidyouhearaboutus",
+                  "label": "How did you hear about us?",
+                  "type": "checkbox",
+                  "required": true,
+                  "order": 0,
+                  "properties": {
+                    "options": [
+                      {
+                        "label": "Through AIS",
+                        "value": "Through AIS"
+                      },
+                      {
+                        "label": "AIS recruitment campaign",
+                        "value": "AIS recruitment campaign"
+                      },
+                      {
+                        "label": "Friend or family member",
+                        "value": "Friend or family member"
+                      },
+                      {
+                        "label": "Referred from a service provider",
+                        "value": "Referred from a service provider"
+                      },
+                      {
+                        "label": "Other",
+                        "value": "Other,"
+                      }
+                    ],
+                    "helpText": "Select all that apply"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f1d1b0b2-5cb1-488a-a2dd-57ddce8f9de1",
+      "name": "Privacy",
+      "title": "Privacy",
+      "order": 1,
+      "sections": [
+        {
+          "id": "e38c52a3-d5cc-4cb9-9887-28ad4a6ad9f5",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "ed62fda2-1330-4b26-ac06-b5e8a51128a6",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "8d308528-f77e-4492-a750-2ada986c3489",
+                  "name": "PrivacyMessage",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "Privacy Message"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9d872ab6-018a-42a1-9ba5-0632a7243e7e",
+      "name": "Language details",
+      "title": "Language details",
+      "order": 3,
+      "sections": [
+        {
+          "id": "ecd9ce03-fea8-478d-8f0d-1eee5a126652",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "0c942f3e-70e5-4c95-80ff-2e79291e95a5",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "d182abd5-124c-45fc-92c2-f9a78d767b7f",
+                  "name": "InterpretersneedtobefluentinEnglishandthe",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "<p>Interpreters need to be fluent in English and the Aboriginal languages they interpret for.</p>&#xD;&#xA;<p>Reading and writing skills in English are helpful, but not essential.</p>"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "473a02d4-10d9-49ba-86ab-413e3dc4cc59",
+      "name": "Community references",
+      "title": "Community references",
+      "order": 4,
+      "sections": [
+        {
+          "id": "d74e4b70-c9c0-4344-9c44-a1019de93a9c",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "70dcb274-39f5-49ee-8313-b4c14427fe13",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "f8f540ec-67e9-4dc1-a8ef-1e6a3837518c",
+                  "name": "ProvidethenameandcontactnumberofanAborigin",
+                  "label": "Instruction",
+                  "type": "html",
+                  "required": false,
+                  "order": 0,
+                  "properties": {
+                    "content": "<p>Provide the name and contact number of an Aboriginal person who knows you well in your community, either through work, study, or involvement in community activities.</p>&#xD;&#xA;<p>They must not be close family.</p>"
+                  },
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0a82426c-d600-4442-b2de-37c60b4144aa",
+      "name": "Review",
+      "title": "Review",
+      "order": 5,
+      "sections": [
+        {
+          "id": "72acb136-e352-40a7-904a-f7e9f0ab70ea",
+          "name": "Section 1",
+          "title": "",
+          "order": 0,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "e402125a-14f8-41f9-a4cf-4a8546c6e9a7",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "85db2dba-7b3d-41aa-9522-39757a4d924a",
+                  "name": "Summary",
+                  "label": "Summary",
+                  "type": "text",
+                  "required": false,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "607464fc-9663-414f-adbb-598224df04e2",
+          "name": "Section 2",
+          "title": "",
+          "order": 1,
+          "layout": {
+            "type": "single",
+            "columns": 1
+          },
+          "columns": [
+            {
+              "id": "c39d23e9-a49e-4a01-a92b-364158b6f626",
+              "width": "1fr",
+              "fields": [
+                {
+                  "id": "2f75c809-1995-49b1-b846-a694ab9cdb12",
+                  "name": "ReCaptcha",
+                  "label": "ReCaptcha",
+                  "type": "text",
+                  "required": true,
+                  "order": 0,
+                  "properties": {},
+                  "validation": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": [],
+  "workflows": [],
+  "settings": {
+    "theme": "light",
+    "layout": "standard",
+    "submitButton": {
+      "text": "Submit"
+    }
+  },
+  "createdAt": "2025-12-09T09:08:57.846Z",
+  "updatedAt": "2025-12-09T09:08:57.847Z"
+}
