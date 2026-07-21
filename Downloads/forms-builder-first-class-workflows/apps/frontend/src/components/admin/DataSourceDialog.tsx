@@ -169,7 +169,9 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
         ? (currentSubType === 'supabase' ? 'supabase' : currentSubType)
         : currentType === 'file'
           ? currentSubType
-          : currentType;
+          : currentType === 'api' && currentSubType === 'graphql'
+            ? 'graphql'
+            : currentType;
 
       const result = await integrationService.testConnection({ type: testType, config: currentConfig });
 
@@ -382,19 +384,29 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <Label>Database Name</Label>
-                          <Input 
-                            value={config?.database || ''} 
-                            onChange={(e) => updateConfig('database', e.target.value)} 
+                          <Input
+                            value={config?.database || ''}
+                            onChange={(e) => updateConfig('database', e.target.value)}
                           />
                         </div>
                         <div className="space-y-2">
                           <Label>Username</Label>
-                          <Input 
-                            value={config?.username || ''} 
-                            onChange={(e) => updateConfig('username', e.target.value)} 
+                          <Input
+                            value={config?.username || ''}
+                            onChange={(e) => updateConfig('username', e.target.value)}
                           />
                         </div>
                       </div>
+                      {(subType === 'postgres' || subType === 'mssql') && (
+                        <div className="space-y-2">
+                          <Label>Schema (optional)</Label>
+                          <Input
+                            value={config?.schema || ''}
+                            onChange={(e) => updateConfig('schema', e.target.value)}
+                            placeholder={subType === 'postgres' ? 'public' : 'dbo'}
+                          />
+                        </div>
+                      )}
                       <div className="space-y-2">
                         <Label>Password</Label>
                         <Input 
@@ -413,20 +425,20 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
                     </div>
                   )}
 
-                  {type === 'api' && (
+                  {type === 'api' && subType !== 'graphql' && (
                     <div className="space-y-4">
                       <div className="space-y-2">
                         <Label>Base URL</Label>
-                        <Input 
-                          value={config?.baseUrl || ''} 
-                          onChange={(e) => updateConfig('baseUrl', e.target.value)} 
+                        <Input
+                          value={config?.baseUrl || ''}
+                          onChange={(e) => updateConfig('baseUrl', e.target.value)}
                           placeholder="https://api.example.com"
                         />
                       </div>
                       <div className="space-y-2">
                         <Label>Authentication Type</Label>
-                        <Select 
-                          value={config?.authType || 'none'} 
+                        <Select
+                          value={config?.authType || 'none'}
                           onValueChange={(val) => updateConfig('authType', val)}
                         >
                           <SelectTrigger>
@@ -440,37 +452,85 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
                           </SelectContent>
                         </Select>
                       </div>
-                      
+
                       {(config?.authType === 'basic' || config?.authType === 'apiKey') && (
                          <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                               <Label>{config.authType === 'apiKey' ? 'Key Name' : 'Username'}</Label>
-                              <Input 
-                                value={config?.authKey || ''} 
-                                onChange={(e) => updateConfig('authKey', e.target.value)} 
+                              <Input
+                                value={config?.authKey || ''}
+                                onChange={(e) => updateConfig('authKey', e.target.value)}
                               />
                             </div>
                             <div className="space-y-2">
                               <Label>{config.authType === 'apiKey' ? 'Key Value' : 'Password'}</Label>
-                               <Input 
+                               <Input
                                 type="password"
-                                value={config?.authValue || ''} 
-                                onChange={(e) => updateConfig('authValue', e.target.value)} 
+                                value={config?.authValue || ''}
+                                onChange={(e) => updateConfig('authValue', e.target.value)}
                               />
                             </div>
                          </div>
                       )}
-                       
+
                       {config?.authType === 'bearer' && (
                          <div className="space-y-2">
                             <Label>Token</Label>
-                            <Input 
+                            <Input
                               type="password"
-                              value={config?.authToken || ''} 
-                              onChange={(e) => updateConfig('authToken', e.target.value)} 
+                              value={config?.authToken || ''}
+                              onChange={(e) => updateConfig('authToken', e.target.value)}
                             />
                          </div>
                       )}
+                    </div>
+                  )}
+
+                  {type === 'api' && subType === 'graphql' && (
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label>Endpoint</Label>
+                        <Input
+                          value={config?.endpoint || ''}
+                          onChange={(e) => updateConfig('endpoint', e.target.value)}
+                          placeholder="https://api.example.com/graphql"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <Label>Headers (optional)</Label>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => updateConfig('headers', [...(config?.headers || []), { key: '', value: '' }])}
+                          >
+                            Add Header
+                          </Button>
+                        </div>
+                        {(config?.headers || []).map((header: { key: string; value: string }, index: number) => (
+                          <div key={index} className="grid grid-cols-2 gap-2">
+                            <Input
+                              value={header.key}
+                              placeholder="Header name"
+                              onChange={(e) => {
+                                const headers = [...(config?.headers || [])];
+                                headers[index] = { ...headers[index], key: e.target.value };
+                                updateConfig('headers', headers);
+                              }}
+                            />
+                            <Input
+                              value={header.value}
+                              placeholder="Header value"
+                              onChange={(e) => {
+                                const headers = [...(config?.headers || [])];
+                                headers[index] = { ...headers[index], value: e.target.value };
+                                updateConfig('headers', headers);
+                              }}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
 
