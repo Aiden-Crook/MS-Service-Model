@@ -54,3 +54,6 @@ backups/
 **/dist/
 **/build/
 **/.next/
+
+# Local git worktrees
+.worktrees/
