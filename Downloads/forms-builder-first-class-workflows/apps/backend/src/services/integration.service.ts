@@ -9,6 +9,7 @@ import { getStorageService, IStorageService } from './storage.service';
 import { DocumentService } from './document.service';
 import path from 'path';
 import { circuitBreakerRegistry } from '../lib/circuit-breaker';
+import { normalizeRows } from './data-connectors/row-normalizer';
 
 export class IntegrationService {
   private storageService: IStorageService;
@@ -375,6 +376,19 @@ export class IntegrationService {
       logger.info(`Fetching data for type: ${type}`, { integrationId, config });
 
       // Use the resolved config
+      if (type === 'file' && config.subType === 'json') {
+        const baseUrl = config.url;
+        if (!baseUrl) throw new AppError('File URL is required', 400);
+
+        try {
+          const response = await axios.get(baseUrl);
+          return normalizeRows(response.data);
+        } catch (error: any) {
+          logger.error(`Failed to fetch JSON file: ${baseUrl}`, { error: error.message });
+          throw new AppError(`Failed to fetch JSON file: ${error.message}`, 502);
+        }
+      }
+
        if (type === 'csv' || (type === 'file' && config.subType === 'csv')) {
          let content = '';
          
@@ -596,6 +610,35 @@ export class IntegrationService {
     }
 
     if (!type) throw new Error('Configuration missing type');
+
+    if (type === 'file' && config.subType === 'json') {
+      try {
+        const rows = await this.fetchData(integrationId, undefined, {}, overrideConfig);
+        if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
+          return { entities: [] };
+        }
+
+        const fields = Object.keys(rows[0]).map(key => ({
+          name: key,
+          label: key,
+          type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
+        }));
+
+        return {
+          entities: [
+            {
+              name: 'main',
+              label: path.basename(config.url || 'JSON File'),
+              type: 'table',
+              fields
+            }
+          ]
+        };
+      } catch (e) {
+        logger.error('Failed to discover JSON schema', e);
+        return { entities: [] };
+      }
+    }
 
     if (type === 'csv' || (type === 'file' && config.subType === 'csv')) {
        // For CSV, the "schema" is basically the headers of the file
