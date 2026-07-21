@@ -1109,7 +1109,19 @@ export class IntegrationService {
            throw e;
          }
       } else if (activeType === 'csv') {
-         return { success: true, message: 'CSV Configuration valid' };
+        if (!config.url) {
+          return { success: false, message: 'File URL is required' };
+        }
+        try {
+          const response = await axios.get(config.url, { responseType: 'text' });
+          const firstLine = String(response.data).split('\n')[0]?.trim();
+          if (!firstLine) {
+            return { success: false, message: 'CSV file appears to be empty' };
+          }
+          return { success: true, message: `Connected successfully (found header: ${firstLine.slice(0, 80)})` };
+        } catch (error: any) {
+          return { success: false, message: `Failed to fetch CSV file: ${error.message}` };
+        }
       } else if (activeType === 'supabase' || config.subType === 'supabase') {
         const url = config.url || config.host;
         const key = config.serviceRoleSecret || config.anonKey;
