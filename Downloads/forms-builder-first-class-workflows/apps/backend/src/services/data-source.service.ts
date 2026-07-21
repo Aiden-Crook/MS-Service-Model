@@ -2,6 +2,7 @@ import { prisma } from '../lib/prisma';
 import { IntegrationService } from './integration.service';
 import { logger } from '../utils/logger';
 import { applyDataProcessing } from '../utils/data-processing';
+import { encryptSensitiveFields, decryptSensitiveFields } from '../utils/config-encryption';
 
 export class DataSourceService {
   private integrationService: IntegrationService;
@@ -18,9 +19,10 @@ export class DataSourceService {
     entities?: any;
     tenantId: string;
   }) {
-    return prisma.dataSource.create({
-      data
+    const created = await prisma.dataSource.create({
+      data: { ...data, config: await encryptSensitiveFields(data.config) }
     });
+    return { ...created, config: await decryptSensitiveFields(created.config as object) };
   }
 
   async update(id: string, data: {
@@ -29,10 +31,14 @@ export class DataSourceService {
     config?: any;
     entities?: any;
   }) {
-    return prisma.dataSource.update({
+    const updateData = data.config
+      ? { ...data, config: await encryptSensitiveFields(data.config) }
+      : data;
+    const updated = await prisma.dataSource.update({
       where: { id },
-      data
+      data: updateData
     });
+    return { ...updated, config: await decryptSensitiveFields(updated.config as object) };
   }
 
   async delete(id: string) {
@@ -42,7 +48,7 @@ export class DataSourceService {
   }
 
   async findById(id: string) {
-    return prisma.dataSource.findUnique({
+    const found = await prisma.dataSource.findUnique({
       where: { id },
       include: {
         integration: {
@@ -54,10 +60,12 @@ export class DataSourceService {
         }
       }
     });
+    if (!found) return null;
+    return { ...found, config: await decryptSensitiveFields(found.config as object) };
   }
 
   async findAll(tenantId: string) {
-    return prisma.dataSource.findMany({
+    const rows = await prisma.dataSource.findMany({
       where: { tenantId },
       include: {
         integration: {
@@ -70,6 +78,7 @@ export class DataSourceService {
       },
       orderBy: { createdAt: 'desc' }
     });
+    return Promise.all(rows.map(async row => ({ ...row, config: await decryptSensitiveFields(row.config as object) })));
   }
 
   private static readonly PUBLIC_EXECUTE_ALLOWED_KEYS = [
