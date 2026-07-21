@@ -11,6 +11,7 @@ import path from 'path';
 import { circuitBreakerRegistry } from '../lib/circuit-breaker';
 import { normalizeRows } from './data-connectors/row-normalizer';
 import { XMLParser } from 'fast-xml-parser';
+import { unwrapGraphQLType, mapGraphQLScalarToFieldType } from './data-connectors/graphql-schema-mapper';
 
 export class IntegrationService {
   private storageService: IStorageService;
@@ -583,6 +584,31 @@ export class IntegrationService {
         }
       }
 
+      if (type === 'graphql') {
+        if (!config.endpoint) throw new AppError('GraphQL endpoint is required', 400);
+        if (!config.query) throw new AppError('GraphQL query is required', 400);
+
+        const headers: any = { 'Content-Type': 'application/json' };
+        if (Array.isArray(config.headers)) {
+          config.headers.forEach((h: any) => {
+            if (h.key && h.value) headers[h.key] = h.value;
+          });
+        }
+
+        try {
+          const response = await axios.post(config.endpoint, { query: config.query, variables: config.variables }, { headers });
+          if (response.data.errors && response.data.errors.length > 0) {
+            throw new AppError(`GraphQL error: ${response.data.errors[0].message}`, 502);
+          }
+          const rootFieldName = Object.keys(response.data.data || {})[0];
+          return normalizeRows(rootFieldName ? response.data.data[rootFieldName] : response.data.data);
+        } catch (error: any) {
+          if (error instanceof AppError) throw error;
+          logger.error(`GraphQL request failed: ${config.endpoint}`, { error: error.message });
+          throw new AppError(`GraphQL request failed: ${error.message}`, 502);
+        }
+      }
+
       if (type === 'supabase' || config.subType === 'supabase') {
         const url = config.url || config.host;
         const key = config.serviceRoleSecret || config.anonKey;
@@ -892,6 +918,89 @@ export class IntegrationService {
         };
       } catch (error: any) {
         logger.error('Failed to discover API schema:', error.message);
+        return { entities: [] };
+      }
+    }
+
+    if (type === 'graphql') {
+      if (!config.endpoint) {
+        throw new AppError('GraphQL endpoint is required for schema discovery', 400);
+      }
+
+      const headers: any = { 'Content-Type': 'application/json' };
+      if (Array.isArray(config.headers)) {
+        config.headers.forEach((h: any) => {
+          if (h.key && h.value) headers[h.key] = h.value;
+        });
+      }
+
+      const introspectionQuery = `
+        query {
+          __schema {
+            queryType { name }
+            types {
+              name
+              kind
+              fields {
+                name
+                type {
+                  kind
+                  name
+                  ofType {
+                    kind
+                    name
+                    ofType {
+                      kind
+                      name
+                      ofType {
+                        kind
+                        name
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      `;
+
+      try {
+        const response = await axios.post(config.endpoint, { query: introspectionQuery }, { headers });
+        const schema = response.data?.data?.__schema;
+        if (!schema) return { entities: [] };
+
+        const typesByName = new Map<string | null, any>(schema.types.map((t: any) => [t.name, t]));
+        const queryType = typesByName.get(schema.queryType?.name);
+        if (!queryType?.fields) return { entities: [] };
+
+        const entities = queryType.fields
+          .map((field: any) => {
+            const returnType = unwrapGraphQLType(field.type);
+            if (!returnType || returnType.kind !== 'OBJECT') return null;
+
+            const objectType = typesByName.get(returnType.name);
+            if (!objectType?.fields) return null;
+
+            return {
+              name: field.name,
+              label: field.name.charAt(0).toUpperCase() + field.name.slice(1).replace(/_/g, ' '),
+              type: 'query',
+              fields: objectType.fields.map((f: any) => {
+                const fieldType = unwrapGraphQLType(f.type);
+                return {
+                  name: f.name,
+                  label: f.name,
+                  type: mapGraphQLScalarToFieldType(fieldType?.kind || 'SCALAR', fieldType?.name || null)
+                };
+              })
+            };
+          })
+          .filter((e: any) => e !== null);
+
+        return { entities };
+      } catch (error: any) {
+        logger.error('Failed to discover GraphQL schema:', error.message);
         return { entities: [] };
       }
     }
