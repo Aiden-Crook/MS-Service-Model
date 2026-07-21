@@ -141,7 +141,7 @@ export class DataSourceController {
         }
       }
 
-      const data = await this.dataSourceService.execute(id, userId, params);
+      const data = await this.dataSourceService.execute(id, userId, params, !!userId);
       res.json(data);
     } catch (error: any) {
       logger.error('Error executing data source:', error);

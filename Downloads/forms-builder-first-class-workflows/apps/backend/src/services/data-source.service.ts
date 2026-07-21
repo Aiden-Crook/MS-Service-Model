@@ -72,7 +72,14 @@ export class DataSourceService {
     });
   }
 
-  async execute(id: string, userId?: string, params?: any) {
+  private static readonly PUBLIC_EXECUTE_ALLOWED_KEYS = [
+    'filters',
+    'distinct',
+    'limit',
+    'variables'
+  ];
+
+  async execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean) {
     logger.info(`Executing data source ${id} for user ${userId}`);
     const dataSource = await this.findById(id);
     if (!dataSource) {
@@ -80,11 +87,19 @@ export class DataSourceService {
       throw new Error('Data source not found');
     }
 
+    const safeParams = isAuthenticated
+      ? params
+      : Object.fromEntries(
+          Object.entries(params || {}).filter(([key]) =>
+            DataSourceService.PUBLIC_EXECUTE_ALLOWED_KEYS.includes(key)
+          )
+        );
+
     // Merge stored config with runtime params (if any)
     // Runtime params might handle pagination, filtering, etc.
     const config = {
       ...dataSource.config as object,
-      ...params
+      ...safeParams
     };
 
     logger.info(`Data source config:`, { config, integrationId: dataSource.integrationId });
@@ -94,7 +109,7 @@ export class DataSourceService {
     let data = await this.integrationService.fetchData(
       dataSource.integrationId,
       userId,
-      params,
+      safeParams,
       config
     );
 
