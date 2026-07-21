@@ -10,6 +10,7 @@ import { DocumentService } from './document.service';
 import path from 'path';
 import { circuitBreakerRegistry } from '../lib/circuit-breaker';
 import { normalizeRows } from './data-connectors/row-normalizer';
+import { XMLParser } from 'fast-xml-parser';
 
 export class IntegrationService {
   private storageService: IStorageService;
@@ -389,6 +390,21 @@ export class IntegrationService {
         }
       }
 
+      if (type === 'file' && config.subType === 'xml') {
+        const baseUrl = config.url;
+        if (!baseUrl) throw new AppError('File URL is required', 400);
+
+        try {
+          const response = await axios.get(baseUrl, { responseType: 'text' });
+          const parser = new XMLParser();
+          const parsed = parser.parse(response.data);
+          return normalizeRows(parsed);
+        } catch (error: any) {
+          logger.error(`Failed to fetch XML file: ${baseUrl}`, { error: error.message });
+          throw new AppError(`Failed to fetch XML file: ${error.message}`, 502);
+        }
+      }
+
        if (type === 'csv' || (type === 'file' && config.subType === 'csv')) {
          let content = '';
          
@@ -635,6 +651,37 @@ export class IntegrationService {
           {
             name: 'main',
             label: path.basename(config.url || 'JSON File'),
+            type: 'table',
+            fields
+          }
+        ]
+      };
+    }
+
+    if (type === 'file' && config.subType === 'xml') {
+      let rows: any[] = [];
+      try {
+        rows = await this.fetchData(integrationId, userId, {}, overrideConfig);
+      } catch (e) {
+        logger.error('Failed to discover XML schema', e);
+        throw new Error('Failed to read XML file for schema discovery');
+      }
+
+      if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
+        return { entities: [] };
+      }
+
+      const fields = Object.keys(rows[0]).map(key => ({
+        name: key,
+        label: key,
+        type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
+      }));
+
+      return {
+        entities: [
+          {
+            name: 'main',
+            label: path.basename(config.url || 'XML File'),
             type: 'table',
             fields
           }
