@@ -612,32 +612,34 @@ export class IntegrationService {
     if (!type) throw new Error('Configuration missing type');
 
     if (type === 'file' && config.subType === 'json') {
+      let rows: any[] = [];
       try {
-        const rows = await this.fetchData(integrationId, undefined, {}, overrideConfig);
-        if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
-          return { entities: [] };
-        }
-
-        const fields = Object.keys(rows[0]).map(key => ({
-          name: key,
-          label: key,
-          type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
-        }));
-
-        return {
-          entities: [
-            {
-              name: 'main',
-              label: path.basename(config.url || 'JSON File'),
-              type: 'table',
-              fields
-            }
-          ]
-        };
+        rows = await this.fetchData(integrationId, userId, {}, overrideConfig);
       } catch (e) {
         logger.error('Failed to discover JSON schema', e);
+        throw new Error('Failed to read JSON file for schema discovery');
+      }
+
+      if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
         return { entities: [] };
       }
+
+      const fields = Object.keys(rows[0]).map(key => ({
+        name: key,
+        label: key,
+        type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
+      }));
+
+      return {
+        entities: [
+          {
+            name: 'main',
+            label: path.basename(config.url || 'JSON File'),
+            type: 'table',
+            fields
+          }
+        ]
+      };
     }
 
     if (type === 'csv' || (type === 'file' && config.subType === 'csv')) {
