@@ -130,17 +130,24 @@ describe('DataSourceService encryption', () => {
   });
 
   it('findAll() returns decrypted configs for every row', async () => {
-    const encryptedConfig = await encryptSensitiveFields({
+    const encryptedConfigOne = await encryptSensitiveFields({
       baseUrl: 'https://api.example.com',
-      authToken: 'super-secret-token'
+      authToken: 'super-secret-token-one'
+    });
+    const encryptedConfigTwo = await encryptSensitiveFields({
+      baseUrl: 'https://api2.example.com',
+      authToken: 'super-secret-token-two'
     });
 
     (prisma.dataSource.findMany as any).mockResolvedValue([
-      { id: 'ds1', tenantId: 'tenant1', integrationId: null, config: encryptedConfig }
+      { id: 'ds1', tenantId: 'tenant1', integrationId: null, config: encryptedConfigOne },
+      { id: 'ds2', tenantId: 'tenant1', integrationId: null, config: encryptedConfigTwo }
     ]);
 
     const rows = await service.findAll('tenant1');
 
-    expect(rows[0].config.authToken).toBe('super-secret-token');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].config.authToken).toBe('super-secret-token-one');
+    expect(rows[1].config.authToken).toBe('super-secret-token-two');
   });
 });
