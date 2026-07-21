@@ -2,11 +2,15 @@ import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 import { DataSourceService } from '../data-source.service';
 import { prisma } from '../../lib/prisma';
 import { IntegrationService } from '../integration.service';
+import { encryptSensitiveFields } from '../../utils/config-encryption';
 
 jest.mock('../../lib/prisma', () => ({
   prisma: {
     dataSource: {
-      findUnique: jest.fn()
+      create: jest.fn(),
+      update: jest.fn(),
+      findUnique: jest.fn(),
+      findMany: jest.fn()
     }
   }
 }));
@@ -56,5 +60,87 @@ describe('DataSourceService.execute', () => {
 
     const configPassedToFetchData = mockFetchData.mock.calls[0][3];
     expect(configPassedToFetchData.baseUrl).toBe('https://staging-api.example.com');
+  });
+});
+
+describe('DataSourceService encryption', () => {
+  let service: DataSourceService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env.CONFIG_ENCRYPTION_KEY = 'test-encryption-key-for-unit-tests-only';
+    service = new DataSourceService();
+  });
+
+  it('create() encrypts a sensitive field before prisma.dataSource.create and returns it decrypted', async () => {
+    (prisma.dataSource.create as any).mockImplementation(({ data }: any) =>
+      Promise.resolve({ id: 'ds1', ...data })
+    );
+
+    const result = await service.create({
+      name: 'Test DS',
+      config: { baseUrl: 'https://api.example.com', authToken: 'super-secret-token' },
+      tenantId: 'tenant1'
+    });
+
+    const createCallArgs = (prisma.dataSource.create as any).mock.calls[0][0];
+    expect(createCallArgs.data.config.baseUrl).toBe('https://api.example.com');
+    expect(createCallArgs.data.config.authToken).not.toBe('super-secret-token');
+    expect(typeof createCallArgs.data.config.authToken).toBe('object');
+    expect(createCallArgs.data.config.authToken).toHaveProperty('encrypted');
+
+    expect(result.config.authToken).toBe('super-secret-token');
+  });
+
+  it('update() encrypts a sensitive field before prisma.dataSource.update and returns it decrypted', async () => {
+    (prisma.dataSource.update as any).mockImplementation(({ data }: any) =>
+      Promise.resolve({ id: 'ds1', ...data })
+    );
+
+    const result = await service.update('ds1', {
+      config: { baseUrl: 'https://api.example.com', password: 'super-secret-password' }
+    });
+
+    const updateCallArgs = (prisma.dataSource.update as any).mock.calls[0][0];
+    expect(updateCallArgs.data.config.password).not.toBe('super-secret-password');
+    expect(updateCallArgs.data.config.password).toHaveProperty('encrypted');
+
+    expect(result.config.password).toBe('super-secret-password');
+  });
+
+  it('findById() returns a decrypted config when the stored row has an encrypted marker object for a sensitive field', async () => {
+    const encryptedConfig = await encryptSensitiveFields({
+      baseUrl: 'https://api.example.com',
+      authToken: 'super-secret-token'
+    });
+    // Sanity check the fixture itself is actually encrypted, not a passthrough.
+    expect(encryptedConfig.authToken).not.toBe('super-secret-token');
+
+    (prisma.dataSource.findUnique as any).mockResolvedValue({
+      id: 'ds1',
+      tenantId: 'tenant1',
+      integrationId: null,
+      config: encryptedConfig
+    });
+
+    const found = await service.findById('ds1');
+
+    expect(found!.config.baseUrl).toBe('https://api.example.com');
+    expect(found!.config.authToken).toBe('super-secret-token');
+  });
+
+  it('findAll() returns decrypted configs for every row', async () => {
+    const encryptedConfig = await encryptSensitiveFields({
+      baseUrl: 'https://api.example.com',
+      authToken: 'super-secret-token'
+    });
+
+    (prisma.dataSource.findMany as any).mockResolvedValue([
+      { id: 'ds1', tenantId: 'tenant1', integrationId: null, config: encryptedConfig }
+    ]);
+
+    const rows = await service.findAll('tenant1');
+
+    expect(rows[0].config.authToken).toBe('super-secret-token');
   });
 });
