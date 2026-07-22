@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { integrationController } from '../controllers/integration.controller';
-import { authenticateToken, requirePermission } from '../middleware/auth.middleware';
+import { authenticateToken, optionalAuthenticateToken, requirePermission } from '../middleware/auth.middleware';
 import { auditMiddleware } from '../middleware/audit.middleware';
 import { Permission } from '../types/rbac.types';
 
 const router = Router();
 
-router.post('/:id/fetch-data', integrationController.fetchData);
+router.post('/:id/fetch-data', optionalAuthenticateToken, integrationController.fetchData);
 
 // Apply auth middleware to all routes
 router.use(authenticateToken);
