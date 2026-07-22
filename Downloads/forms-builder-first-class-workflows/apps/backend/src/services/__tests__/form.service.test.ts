@@ -141,4 +141,50 @@ describe('FormService', () => {
       expect(formService.validateDataSourceAccess(form, 'some-other-id')).toBe(false);
     });
   });
+
+  describe('getDataSourceQueryTemplate', () => {
+    it('extracts the stored query template for a query-mode binding, legacy connectionId shape included', () => {
+      const form = {
+        schema: {
+          pages: [
+            {
+              sections: [
+                {
+                  properties: {
+                    dataSource: {
+                      connectionId: 'integration-1',
+                      query: 'SELECT id, name FROM users WHERE status = {{status}}'
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      expect(formService.getDataSourceQueryTemplate(form, 'integration-1'))
+        .toBe('SELECT id, name FROM users WHERE status = {{status}}');
+    });
+
+    it('returns null when the bound field has no query (e.g. table mode)', () => {
+      const form = {
+        schema: {
+          pages: [
+            {
+              sections: [
+                { properties: { dataSource: { dataSourceId: 'ds-2', table: 'users' } } }
+              ]
+            }
+          ]
+        }
+      };
+
+      expect(formService.getDataSourceQueryTemplate(form, 'ds-2')).toBeNull();
+    });
+
+    it('returns null when no field references the given id at all', () => {
+      expect(formService.getDataSourceQueryTemplate({}, 'ds-does-not-exist')).toBeNull();
+    });
+  });
 });

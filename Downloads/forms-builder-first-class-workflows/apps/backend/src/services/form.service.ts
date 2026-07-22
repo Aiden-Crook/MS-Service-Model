@@ -1030,27 +1030,29 @@ export class FormService {
     }
   }
 
-  validateDataSourceAccess(form: any, dataSourceId: string): boolean {
-    if (!form.schema) return false;
+  findDataSourceField(form: any, dataSourceId: string): any | null {
+    if (!form.schema) return null;
 
     // Ensure schema is an object
     const schema = typeof form.schema === 'string' ? JSON.parse(form.schema) : form.schema;
 
-    const checkField = (field: any): boolean => {
-      if (!field) return false;
+    const checkField = (field: any): any | null => {
+      if (!field) return null;
 
-      // Check explicit data source property (DataGrid, etc)
+      // Check explicit data source property (DataGrid, etc) — matches both the newer
+      // DataSourceBinding shape (dataSourceId) and the legacy DataSourceSettings shape
+      // (connectionId, an Integration id rather than a DataSource id).
       if (
         field.properties?.dataSource === dataSourceId ||
         field.properties?.dataSource?.dataSourceId === dataSourceId ||
         field.properties?.dataSource?.connectionId === dataSourceId
       ) {
-        return true;
+        return field;
       }
 
       // Check if it's a field that references data sources in other ways
       if (field.dataSourceId === dataSourceId) {
-        return true;
+        return field;
       }
 
       // Recursive check for container fields
@@ -1060,14 +1062,15 @@ export class FormService {
           for (const col of field.columns) {
             if (col.fields) {
               for (const childField of col.fields) {
-                if (checkField(childField)) return true;
+                const found = checkField(childField);
+                if (found) return found;
               }
             }
           }
         }
       }
 
-      return false;
+      return null;
     };
 
     // Traverse pages and fields
@@ -1075,14 +1078,30 @@ export class FormService {
       for (const page of schema.pages) {
         if (page.sections) {
           for (const section of page.sections) {
-            if (checkField(section)) return true;
+            const found = checkField(section);
+            if (found) return found;
           }
         }
       }
     }
 
-    return false;
+    return null;
   }
+
+  validateDataSourceAccess(form: any, dataSourceId: string): boolean {
+    return this.findDataSourceField(form, dataSourceId) !== null;
+  }
+
+  // For an unauthenticated caller, the trusted SQL/GraphQL query template must come from this
+  // server-loaded, published form schema — never from the client's own request — so a tampered
+  // request can't smuggle in different query text. Returns null if the matched field has no
+  // stored query (e.g. table mode, or no field references this data source at all).
+  getDataSourceQueryTemplate(form: any, dataSourceId: string): string | null {
+    const field = this.findDataSourceField(form, dataSourceId);
+    const dataSourceConfig = typeof field?.properties?.dataSource === 'object' ? field.properties.dataSource : null;
+    return dataSourceConfig?.query || null;
+  }
+
 }
 
 export const formService = new FormService();

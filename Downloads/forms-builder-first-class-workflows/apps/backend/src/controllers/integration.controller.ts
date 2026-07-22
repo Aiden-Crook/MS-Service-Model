@@ -5,6 +5,7 @@ import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../types/auth.types';
 import multer from 'multer';
 import { applyDataProcessing } from '../utils/data-processing';
+import { AppError } from '../utils/AppError';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -205,6 +206,14 @@ export class IntegrationController {
       const { id } = req.params;
       const { query, filters, distinct, limit, _formId, _versionId, _password } = req.body;
 
+      // Trusted query text to actually execute. For an authenticated caller (admin/builder
+      // preview) this is the client-supplied query, matching today's trust level. For an
+      // unauthenticated (public form-fill) caller it is overwritten below with the
+      // server-loaded, published form schema's own stored template — a public form ID is not a
+      // secret, so "this integration is referenced by some public form" does not make it safe
+      // to also trust arbitrary client-supplied SQL text.
+      let trustedQuery = query;
+
       if (!userId) {
         if (!_formId) {
           res.status(401).json({ error: 'Unauthorized: Authentication or Form Context required' });
@@ -223,9 +232,11 @@ export class IntegrationController {
           res.status(403).json({ error: 'Access denied: Integration not authorized for this form' });
           return;
         }
+
+        trustedQuery = formService.getDataSourceQueryTemplate(form, id) || undefined;
       }
 
-      let data = await integrationService.fetchData(id, userId, { query });
+      let data = await integrationService.fetchData(id, userId, { query: trustedQuery });
 
       // Apply post-processing (filters, distinct, limit)
       data = applyDataProcessing(data, { filters, distinct, limit });
@@ -233,7 +244,11 @@ export class IntegrationController {
       res.json(data);
     } catch (error) {
       logger.error('Error fetching data:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
+      }
     }
   }
 
