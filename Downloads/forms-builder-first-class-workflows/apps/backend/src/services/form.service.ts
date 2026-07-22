@@ -1040,7 +1040,11 @@ export class FormService {
       if (!field) return false;
 
       // Check explicit data source property (DataGrid, etc)
-      if (field.properties?.dataSource === dataSourceId || field.properties?.dataSource?.dataSourceId === dataSourceId) {
+      if (
+        field.properties?.dataSource === dataSourceId ||
+        field.properties?.dataSource?.dataSourceId === dataSourceId ||
+        field.properties?.dataSource?.connectionId === dataSourceId
+      ) {
         return true;
       }
 

@@ -219,9 +219,12 @@ export function useDataSource(
           
           // Use integrationService directly but pass config for backend filtering
           const params: any = {
-             query: processedConfig.query
+             query: processedConfig.query,
+             _formId: formId,
+             _versionId: versionId,
+             _password: password
           };
-          
+
           if (processedConfig.filters) params.filters = processedConfig.filters;
           if (processedConfig.distinct) params.distinct = processedConfig.distinct;
           if (processedConfig.limit) params.limit = processedConfig.limit;

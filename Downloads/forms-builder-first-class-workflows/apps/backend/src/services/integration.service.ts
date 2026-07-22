@@ -643,8 +643,9 @@ export class IntegrationService {
         const dialect = type as SqlDialect;
         const sqlConfig = toSqlConnectionConfig(config);
 
-        if (config.query) {
-          return SQL_ADAPTERS[dialect].executeTemplateQuery(sqlConfig, config.query, config.variables || {});
+        const queryText = config.query || params?.query;
+        if (queryText) {
+          return SQL_ADAPTERS[dialect].executeTemplateQuery(sqlConfig, queryText, config.variables || {});
         }
 
         const table = config.table || config.tableName || config.objectName;

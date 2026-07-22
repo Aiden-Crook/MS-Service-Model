@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { integrationService } from '../services/integration.service';
+import { FormService } from '../services/form.service';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../types/auth.types';
 import multer from 'multer';
@@ -201,15 +202,34 @@ export class IntegrationController {
   async fetchData(req: AuthenticatedRequest, res: Response) {
     try {
       const userId = req.user?.userId;
-
       const { id } = req.params;
-      const { query, filters, distinct, limit } = req.body; 
+      const { query, filters, distinct, limit, _formId, _versionId, _password } = req.body;
+
+      if (!userId) {
+        if (!_formId) {
+          res.status(401).json({ error: 'Unauthorized: Authentication or Form Context required' });
+          return;
+        }
+
+        const formService = new FormService();
+        const form = await formService.getPublicForm(_formId, _versionId, _password);
+        if (!form) {
+          res.status(403).json({ error: 'Access denied: Invalid form or credentials' });
+          return;
+        }
+
+        const isAuthorized = formService.validateDataSourceAccess(form, id);
+        if (!isAuthorized) {
+          res.status(403).json({ error: 'Access denied: Integration not authorized for this form' });
+          return;
+        }
+      }
 
       let data = await integrationService.fetchData(id, userId, { query });
-      
+
       // Apply post-processing (filters, distinct, limit)
       data = applyDataProcessing(data, { filters, distinct, limit });
-      
+
       res.json(data);
     } catch (error) {
       logger.error('Error fetching data:', error);

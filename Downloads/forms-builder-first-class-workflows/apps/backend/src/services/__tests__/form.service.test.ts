@@ -87,4 +87,58 @@ describe('FormService', () => {
         .rejects.toThrow(AppError);
     });
   });
+
+  describe('validateDataSourceAccess', () => {
+    it('should return false when the form has no schema', () => {
+      expect(formService.validateDataSourceAccess({}, 'ds-1')).toBe(false);
+    });
+
+    it('should match the newer dataSourceId shape', () => {
+      const form = {
+        schema: {
+          pages: [
+            {
+              sections: [
+                { properties: { dataSource: { dataSourceId: 'ds-1' } } }
+              ]
+            }
+          ]
+        }
+      };
+
+      expect(formService.validateDataSourceAccess(form, 'ds-1')).toBe(true);
+    });
+
+    it('should match the legacy connectionId shape used by DataSourceSettings.tsx', () => {
+      const form = {
+        schema: {
+          pages: [
+            {
+              sections: [
+                { properties: { dataSource: { connectionId: 'integration-1' } } }
+              ]
+            }
+          ]
+        }
+      };
+
+      expect(formService.validateDataSourceAccess(form, 'integration-1')).toBe(true);
+    });
+
+    it('should return false when neither shape matches the given id', () => {
+      const form = {
+        schema: {
+          pages: [
+            {
+              sections: [
+                { properties: { dataSource: { connectionId: 'integration-1' } } }
+              ]
+            }
+          ]
+        }
+      };
+
+      expect(formService.validateDataSourceAccess(form, 'some-other-id')).toBe(false);
+    });
+  });
 });
