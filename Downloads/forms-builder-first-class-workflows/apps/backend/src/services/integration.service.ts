@@ -12,6 +12,8 @@ import { circuitBreakerRegistry } from '../lib/circuit-breaker';
 import { normalizeRows } from './data-connectors/row-normalizer';
 import { XMLParser } from 'fast-xml-parser';
 import { unwrapGraphQLType, mapGraphQLScalarToFieldType } from './data-connectors/graphql-schema-mapper';
+import { SQL_ADAPTERS, toSqlConnectionConfig } from './data-connectors/sql/dispatch';
+import { SqlDialect } from './data-connectors/sql/types';
 
 export class IntegrationService {
   private storageService: IStorageService;
@@ -637,22 +639,26 @@ export class IntegrationService {
         }
       }
 
-      // Mock DB support
       if (['postgres', 'mysql', 'mssql'].includes(type)) {
-         // Mock data for demo purposes since we don't have drivers
-         if (config.objectName === 'users' || (params?.query && params.query.includes('users'))) {
-            return [
-               { id: 1, email: 'alice@example.com', name: 'Alice', created_at: '2023-01-01' },
-               { id: 2, email: 'bob@example.com', name: 'Bob', created_at: '2023-01-02' }
-            ];
-         }
-         if (config.objectName === 'orders' || (params?.query && params.query.includes('orders'))) {
-            return [
-               { id: 101, user_id: 1, total: 50.00 },
-               { id: 102, user_id: 2, total: 120.50 }
-            ];
-         }
-         return [];
+        const dialect = type as SqlDialect;
+        const sqlConfig = toSqlConnectionConfig(config);
+
+        if (config.query) {
+          return SQL_ADAPTERS[dialect].executeTemplateQuery(sqlConfig, config.query, config.variables || {});
+        }
+
+        const table = config.table || config.tableName || config.objectName;
+        if (table) {
+          return SQL_ADAPTERS[dialect].executeTableQuery(sqlConfig, {
+            table,
+            columns: config.columns,
+            filters: config.filters,
+            distinct: config.distinct,
+            limit: config.limit
+          });
+        }
+
+        throw new AppError('Either a table or a query must be configured for this data source', 400);
       }
       
       return [];
@@ -770,33 +776,13 @@ export class IntegrationService {
        return { entities: [] };
     }
     
-    // Fallback or other types (mock for now for DBs as we don't have drivers)
     if (['postgres', 'mysql', 'mssql'].includes(type)) {
-      // Return mock schema for demonstration
-      return {
-        entities: [
-          {
-            name: 'users',
-            label: 'Users',
-            type: 'table',
-            fields: [
-              { name: 'id', label: 'ID', type: 'number' },
-              { name: 'email', label: 'Email', type: 'string' },
-              { name: 'created_at', label: 'Created At', type: 'date' }
-            ]
-          },
-          {
-            name: 'orders',
-            label: 'Orders',
-            type: 'table',
-            fields: [
-              { name: 'id', label: 'ID', type: 'number' },
-              { name: 'user_id', label: 'User ID', type: 'number' },
-              { name: 'total', label: 'Total', type: 'number' }
-            ]
-          }
-        ]
-      };
+      try {
+        return await SQL_ADAPTERS[type as SqlDialect].discoverSchema(toSqlConnectionConfig(config));
+      } catch (error: any) {
+        logger.error(`Failed to discover ${type} schema:`, error.message);
+        return { entities: [] };
+      }
     }
 
     if (type === 'supabase' || config.subType === 'supabase') {
@@ -1127,12 +1113,10 @@ export class IntegrationService {
           return { success: false, message: `FTP Connection failed: ${err.message}` };
         }
       } else if (['postgres', 'mysql', 'mssql'].includes(activeType)) {
-        // Mock test since we don't have db drivers installed
-        // We validate that the required fields are present
-        if (config.host && config.port && config.database && config.username) {
-             return { success: true, message: `Configuration valid (Connection test requires ${activeType} driver)` };
+        if (!config.host || !config.port || !config.database || !config.username) {
+          return { success: false, message: 'Missing required connection details (host, port, database, username)' };
         }
-        return { success: false, message: 'Missing required connection details (host, port, database, username)' };
+        return SQL_ADAPTERS[activeType as SqlDialect].test(toSqlConnectionConfig(config));
       } else if (activeType === 'google_sheets') {
         if (!config.serviceAccountJson) {
            return { success: false, message: 'Missing Service Account JSON' };
