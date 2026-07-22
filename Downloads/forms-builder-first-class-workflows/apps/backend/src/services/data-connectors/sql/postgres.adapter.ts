@@ -25,11 +25,11 @@ async function withConnection<T>(config: SqlConnectionConfig, fn: (client: Clien
     ssl: config.ssl ? { rejectUnauthorized: false } : undefined,
     connectionTimeoutMillis: 10000,
   });
-  await client.connect();
   try {
+    await client.connect();
     return await fn(client);
   } finally {
-    await client.end();
+    await client.end().catch(() => {});
   }
 }
 
