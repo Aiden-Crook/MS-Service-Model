@@ -51,30 +51,38 @@ export class DataSourceController {
         description,
         config,
         entities
-      });
+      }, req.tenantId);
 
       res.json(dataSource);
     } catch (error) {
       logger.error('Error updating data source:', error);
-      res.status(500).json({ message: 'Internal server error' });
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: 'Internal server error' });
+      }
     }
   };
 
   delete = async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { id } = req.params;
-      await this.dataSourceService.delete(id);
+      await this.dataSourceService.delete(id, req.tenantId);
       res.status(204).send();
     } catch (error) {
       logger.error('Error deleting data source:', error);
-      res.status(500).json({ message: 'Internal server error' });
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: 'Internal server error' });
+      }
     }
   };
 
   getOne = async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { id } = req.params;
-      const dataSource = await this.dataSourceService.findById(id);
+      const dataSource = await this.dataSourceService.findById(id, req.tenantId);
       if (!dataSource) {
         throw new AppError('Data source not found', 404);
       }
@@ -149,7 +157,7 @@ export class DataSourceController {
         authoritativeQueryTemplate = formService.getDataSourceQueryTemplate(form, id) || undefined;
       }
 
-      const data = await this.dataSourceService.execute(id, userId, params, !!userId, authoritativeQueryTemplate);
+      const data = await this.dataSourceService.execute(id, userId, params, !!userId, authoritativeQueryTemplate, req.tenantId);
       res.json(data);
     } catch (error: any) {
       logger.error('Error executing data source:', error);
@@ -172,7 +180,7 @@ export class DataSourceController {
         throw new AppError('User ID is required', 401);
       }
 
-      const schema = await this.dataSourceService.discoverSchema(id, userId, config, integrationId);
+      const schema = await this.dataSourceService.discoverSchema(id, userId, config, integrationId, req.tenantId);
       res.json(schema);
     } catch (error) {
       logger.error('Error discovering schema:', error);
@@ -194,11 +202,15 @@ export class DataSourceController {
         throw new AppError('User ID is required', 401);
       }
 
-      const dataSource = await this.dataSourceService.update(id, { entities });
+      const dataSource = await this.dataSourceService.update(id, { entities }, req.tenantId);
       res.json(dataSource);
     } catch (error) {
       logger.error('Error saving schema:', error);
-      res.status(500).json({ message: 'Internal server error' });
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: 'Internal server error' });
+      }
     }
   };
 }

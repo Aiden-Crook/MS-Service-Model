@@ -3,12 +3,14 @@ import { DataSourceService } from '../data-source.service';
 import { prisma } from '../../lib/prisma';
 import { IntegrationService } from '../integration.service';
 import { encryptSensitiveFields } from '../../utils/config-encryption';
+import { AppError } from '../../utils/AppError';
 
 jest.mock('../../lib/prisma', () => ({
   prisma: {
     dataSource: {
       create: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
       findUnique: jest.fn(),
       findMany: jest.fn()
     }
@@ -169,5 +171,78 @@ describe('DataSourceService encryption', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].config.authToken).toBe('super-secret-token-one');
     expect(rows[1].config.authToken).toBe('super-secret-token-two');
+  });
+});
+
+describe('DataSourceService tenant scoping', () => {
+  let service: DataSourceService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    service = new DataSourceService();
+    (prisma.dataSource.findUnique as any).mockResolvedValue({
+      id: 'ds1',
+      tenantId: 'tenant-a',
+      integrationId: null,
+      config: { type: 'api', baseUrl: 'https://api.example.com' }
+    });
+  });
+
+  it('findById() returns the row when the caller-supplied tenantId matches', async () => {
+    const found = await service.findById('ds1', 'tenant-a');
+    expect(found).not.toBeNull();
+    expect(found!.id).toBe('ds1');
+  });
+
+  it('findById() returns null when the caller-supplied tenantId does not match — a different tenant cannot read this row', async () => {
+    const found = await service.findById('ds1', 'tenant-b');
+    expect(found).toBeNull();
+  });
+
+  it('findById() skips the tenant check entirely when no tenantId is supplied (the public execute() path)', async () => {
+    const found = await service.findById('ds1');
+    expect(found).not.toBeNull();
+  });
+
+  it('findById() treats a data source with no stored tenantId as accessible to any caller', async () => {
+    (prisma.dataSource.findUnique as any).mockResolvedValue({
+      id: 'ds1',
+      tenantId: null,
+      integrationId: null,
+      config: {}
+    });
+    const found = await service.findById('ds1', 'any-tenant');
+    expect(found).not.toBeNull();
+  });
+
+  it('update() rejects with a 404 AppError when the data source belongs to a different tenant', async () => {
+    await expect(
+      service.update('ds1', { name: 'renamed' }, 'tenant-b')
+    ).rejects.toThrow(AppError);
+    expect(prisma.dataSource.update).not.toHaveBeenCalled();
+  });
+
+  it('delete() rejects with a 404 AppError when the data source belongs to a different tenant', async () => {
+    await expect(
+      service.delete('ds1', 'tenant-b')
+    ).rejects.toThrow(AppError);
+    expect(prisma.dataSource.delete).not.toHaveBeenCalled();
+  });
+
+  it('execute() with isAuthenticated=true rejects a cross-tenant caller instead of executing against another tenant\'s connection', async () => {
+    await expect(
+      service.execute('ds1', 'user-in-tenant-b', {}, true, undefined, 'tenant-b')
+    ).rejects.toThrow(AppError);
+  });
+
+  it('execute() with isAuthenticated=false ignores tenantId entirely (public path has no tenant context of its own)', async () => {
+    const mockFetchData = (IntegrationService.prototype.fetchData as any);
+    mockFetchData.mockResolvedValue([]);
+
+    // Even though "tenant-b" doesn't match the stored "tenant-a", the public path must not
+    // apply the tenant check — it's authorized via the form-schema-reference check instead.
+    await expect(
+      service.execute('ds1', undefined, {}, false, undefined, 'tenant-b')
+    ).resolves.toEqual([]);
   });
 });

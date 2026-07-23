@@ -3,6 +3,7 @@ import { IntegrationService } from './integration.service';
 import { logger } from '../utils/logger';
 import { applyDataProcessing } from '../utils/data-processing';
 import { encryptSensitiveFields, decryptSensitiveFields } from '../utils/config-encryption';
+import { AppError } from '../utils/AppError';
 
 export class DataSourceService {
   private integrationService: IntegrationService;
@@ -25,12 +26,20 @@ export class DataSourceService {
     return { ...created, config: await decryptSensitiveFields(created.config as object) };
   }
 
+  // tenantId is only enforced when supplied — the public execute() path has no authenticated
+  // tenant context at all (that path is authorized via the published form schema instead), so
+  // callers on that path must omit it rather than pass an arbitrary/absent value.
   async update(id: string, data: {
     name?: string;
     description?: string;
     config?: any;
     entities?: any;
-  }) {
+  }, tenantId?: string) {
+    const existing = await this.findById(id, tenantId);
+    if (!existing) {
+      throw new AppError('Data source not found', 404);
+    }
+
     const updateData = data.config
       ? { ...data, config: await encryptSensitiveFields(data.config) }
       : data;
@@ -41,13 +50,18 @@ export class DataSourceService {
     return { ...updated, config: await decryptSensitiveFields(updated.config as object) };
   }
 
-  async delete(id: string) {
+  async delete(id: string, tenantId?: string) {
+    const existing = await this.findById(id, tenantId);
+    if (!existing) {
+      throw new AppError('Data source not found', 404);
+    }
+
     return prisma.dataSource.delete({
       where: { id }
     });
   }
 
-  async findById(id: string) {
+  async findById(id: string, tenantId?: string) {
     const found = await prisma.dataSource.findUnique({
       where: { id },
       include: {
@@ -61,6 +75,12 @@ export class DataSourceService {
       }
     });
     if (!found) return null;
+    // A data source with no tenantId is shared/global; one with a tenantId is only visible to
+    // the matching tenant. tenantId is only checked when the caller supplied one — the public
+    // execute() path intentionally omits it, relying on the form-schema-reference check instead.
+    if (tenantId !== undefined && found.tenantId && found.tenantId !== tenantId) {
+      return null;
+    }
     return { ...found, config: await decryptSensitiveFields(found.config as object) };
   }
 
@@ -88,12 +108,14 @@ export class DataSourceService {
     'variables'
   ];
 
-  async execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean, authoritativeQueryTemplate?: string) {
+  async execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean, authoritativeQueryTemplate?: string, tenantId?: string) {
     logger.info(`Executing data source ${id} for user ${userId}`);
-    const dataSource = await this.findById(id);
+    // Only enforce tenant scoping for authenticated callers — the public path has no tenant
+    // context of its own and is authorized separately, via the published form schema reference.
+    const dataSource = await this.findById(id, isAuthenticated ? tenantId : undefined);
     if (!dataSource) {
       logger.error(`Data source ${id} not found`);
-      throw new Error('Data source not found');
+      throw new AppError('Data source not found', 404);
     }
 
     const safeParams = isAuthenticated
@@ -132,9 +154,12 @@ export class DataSourceService {
     return data;
   }
 
-  async discoverSchema(id: string | undefined, userId: string, config?: any, integrationId?: string) {
+  // discoverSchema is only ever called by an authenticated admin/builder request (the controller
+  // rejects unauthenticated calls before reaching here), so tenantId is always enforced when an
+  // existing id is supplied.
+  async discoverSchema(id: string | undefined, userId: string, config?: any, integrationId?: string, tenantId?: string) {
     if (id && id !== 'new') {
-      const dataSource = await this.findById(id);
+      const dataSource = await this.findById(id, tenantId);
       if (dataSource) {
         // Use existing config if not provided
         config = config || dataSource.config;
