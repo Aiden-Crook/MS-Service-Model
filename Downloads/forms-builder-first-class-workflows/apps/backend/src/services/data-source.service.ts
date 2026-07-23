@@ -88,7 +88,7 @@ export class DataSourceService {
     'variables'
   ];
 
-  async execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean) {
+  async execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean, authoritativeQueryTemplate?: string) {
     logger.info(`Executing data source ${id} for user ${userId}`);
     const dataSource = await this.findById(id);
     if (!dataSource) {
@@ -106,10 +106,14 @@ export class DataSourceService {
 
     // Merge stored config with runtime params (if any)
     // Runtime params might handle pagination, filtering, etc.
-    const config = {
+    const config: any = {
       ...dataSource.config as object,
       ...safeParams
     };
+
+    if (authoritativeQueryTemplate && (dataSource.config as any)?.type === 'database') {
+      config.query = authoritativeQueryTemplate;
+    }
 
     logger.info(`Data source config:`, { config, integrationId: dataSource.integrationId });
 

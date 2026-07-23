@@ -115,6 +115,8 @@ export class DataSourceController {
       // Allow passing runtime parameters (e.g. query params for filtering)
       const params = req.query as any;
 
+      let authoritativeQueryTemplate: string | undefined;
+
       // Access Control Logic
       if (!userId) {
         // Public access requires valid form context
@@ -139,9 +141,15 @@ export class DataSourceController {
         if (!isAuthorized) {
           throw new AppError('Access denied: Data source not authorized for this form', 403);
         }
+
+        // For a database query-mode source, the SQL text must come from this server-loaded,
+        // published form schema — never from the client request — so a tampered request can't
+        // smuggle in different SQL. Non-database types and table-mode bindings are unaffected
+        // (this resolves to null for them).
+        authoritativeQueryTemplate = formService.getDataSourceQueryTemplate(form, id) || undefined;
       }
 
-      const data = await this.dataSourceService.execute(id, userId, params, !!userId);
+      const data = await this.dataSourceService.execute(id, userId, params, !!userId, authoritativeQueryTemplate);
       res.json(data);
     } catch (error: any) {
       logger.error('Error executing data source:', error);

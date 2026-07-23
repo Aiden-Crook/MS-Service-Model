@@ -61,6 +61,26 @@ describe('DataSourceService.execute', () => {
     const configPassedToFetchData = mockFetchData.mock.calls[0][3];
     expect(configPassedToFetchData.baseUrl).toBe('https://staging-api.example.com');
   });
+
+  it('forces config.query to the server-provided authoritative template for database sources, ignoring anything the client could have supplied', async () => {
+    (prisma.dataSource.findUnique as any).mockResolvedValue({
+      id: 'ds1',
+      integrationId: null,
+      config: { type: 'database', host: 'db.internal', port: 5432, database: 'app', username: 'reader', password: 'secret' }
+    });
+
+    await service.execute(
+      'ds1',
+      undefined,
+      { variables: { status: 'active' } },
+      false,
+      'SELECT id, name FROM users WHERE status = {{status}}'
+    );
+
+    const configPassedToFetchData = mockFetchData.mock.calls[0][3];
+    expect(configPassedToFetchData.query).toBe('SELECT id, name FROM users WHERE status = {{status}}');
+    expect(configPassedToFetchData.variables).toEqual({ status: 'active' });
+  });
 });
 
 describe('DataSourceService encryption', () => {
