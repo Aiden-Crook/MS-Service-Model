@@ -82,4 +82,39 @@ describe('config-encryption', () => {
     expect(decrypted.password).toBeNull();
     expect(decrypted.host).toBe('db.example.com');
   });
+
+  it('round-trips GraphQL-style header values (config.headers[].value), not just top-level fields', async () => {
+    const config = {
+      endpoint: 'https://api.example.com/graphql',
+      headers: [
+        { key: 'Authorization', value: 'Bearer super-secret-token' },
+        { key: 'X-Custom-Header', value: 'also-treated-as-sensitive' }
+      ]
+    };
+
+    const encrypted = await encryptSensitiveFields(config);
+    expect(encrypted.headers[0].key).toBe('Authorization'); // key name untouched
+    expect(encrypted.headers[0].value).not.toBe('Bearer super-secret-token'); // value is now ciphertext
+    expect(encrypted.headers[1].value).not.toBe('also-treated-as-sensitive');
+
+    const decrypted = await decryptSensitiveFields(encrypted);
+    expect(decrypted).toEqual(config);
+  });
+
+  it('sets a header value to null instead of throwing when decrypted with the wrong key', async () => {
+    const config = { headers: [{ key: 'Authorization', value: 'Bearer secret' }] };
+    const encrypted = await encryptSensitiveFields(config);
+
+    process.env.CONFIG_ENCRYPTION_KEY = 'a-completely-different-key-for-this-test';
+    const decrypted = await decryptSensitiveFields(encrypted);
+
+    expect(decrypted.headers[0].value).toBeNull();
+    expect(decrypted.headers[0].key).toBe('Authorization');
+  });
+
+  it('leaves config.headers untouched when it is not an array', async () => {
+    const config = { headers: 'not-an-array' };
+    const encrypted = await encryptSensitiveFields(config);
+    expect(encrypted.headers).toBe('not-an-array');
+  });
 });

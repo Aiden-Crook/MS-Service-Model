@@ -1226,6 +1226,23 @@ export class IntegrationService {
          } catch (e: any) {
            throw e;
          }
+      } else if (activeType === 'json') {
+        try {
+          const content = await this.resolveFileContent(config, 'JSON');
+          JSON.parse(content);
+          return { success: true, message: 'Connected successfully (valid JSON)' };
+        } catch (error: any) {
+          return { success: false, message: error.message };
+        }
+      } else if (activeType === 'xml') {
+        try {
+          const content = await this.resolveFileContent(config, 'XML');
+          const parser = new XMLParser();
+          parser.parse(content);
+          return { success: true, message: 'Connected successfully (valid XML)' };
+        } catch (error: any) {
+          return { success: false, message: error.message };
+        }
       } else if (activeType === 'csv') {
         try {
           const content = await this.resolveFileContent(config, 'CSV');
