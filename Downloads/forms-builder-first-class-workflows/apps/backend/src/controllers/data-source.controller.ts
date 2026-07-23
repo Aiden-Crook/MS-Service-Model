@@ -4,6 +4,7 @@ import { FormService } from '../services/form.service';
 import { AppError } from '../utils/AppError';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../types/auth.types';
+import { GlobalRole } from '../types/rbac.types';
 
 export class DataSourceController {
   private dataSourceService: DataSourceService;
@@ -155,6 +156,21 @@ export class DataSourceController {
         // smuggle in different SQL. Non-database types and table-mode bindings are unaffected
         // (this resolves to null for them).
         authoritativeQueryTemplate = formService.getDataSourceQueryTemplate(form, id) || undefined;
+      } else {
+        // Authenticated caller: this route uses optionalAuthenticateToken (not protect +
+        // requireTenantMembership, since it must also serve anonymous public form-fills above),
+        // so tenant membership isn't verified by route middleware here — check it explicitly.
+        // req.tenantId itself is derived from the client-controllable x-tenant-id header when no
+        // subdomain resolved it, so its mere presence proves nothing without this check.
+        const isGlobalAdmin = [GlobalRole.SUPER_ADMIN, GlobalRole.ORG_ADMIN, GlobalRole.ORG_OWNER].includes(req.user?.role as GlobalRole);
+        if (!isGlobalAdmin) {
+          if (!req.tenantId) {
+            throw new AppError('Tenant ID is required', 400);
+          }
+          if (!req.tenantRole) {
+            throw new AppError('You are not a member of this tenant', 403);
+          }
+        }
       }
 
       const data = await this.dataSourceService.execute(id, userId, params, !!userId, authoritativeQueryTemplate, req.tenantId);

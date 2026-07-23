@@ -179,6 +179,40 @@ export const requirePermission = (requiredPermission: Permission) => {
   };
 };
 
+// Requires the caller to actually belong to the tenant they're claiming (via req.tenantId),
+// rather than trusting that a tenantId was merely supplied. req.tenantId itself is derived from
+// the client-controllable x-tenant-id header when no subdomain resolved it (see
+// authenticateToken above), so its mere presence proves nothing — authenticateToken already
+// looks up tenantMember and clears req.tenantRole for non-members, but deliberately does not
+// block by itself (see its comment); this middleware is what actually enforces it. Use this on
+// any route that reads/writes a specific tenant-scoped resource by id, immediately after protect.
+export const requireTenantMembership = (req: Request, res: Response, next: NextFunction): void => {
+  const reqAuth = req as AuthenticatedRequest;
+
+  if (!reqAuth.user) {
+    res.status(401).json({ success: false, error: 'Authentication required' });
+    return;
+  }
+
+  // Global/org-level admins can act across every tenant.
+  if ([GlobalRole.SUPER_ADMIN, GlobalRole.ORG_ADMIN, GlobalRole.ORG_OWNER].includes(reqAuth.user.role as GlobalRole)) {
+    next();
+    return;
+  }
+
+  if (!reqAuth.tenantId) {
+    res.status(400).json({ success: false, error: 'Tenant ID is required' });
+    return;
+  }
+
+  if (!reqAuth.tenantRole) {
+    res.status(403).json({ success: false, error: 'You are not a member of this tenant' });
+    return;
+  }
+
+  next();
+};
+
 // Deprecated: Use requirePermission where possible, but kept for backward compatibility
 // and updated to use the new constants where applicable.
 export const restrictTo = (...roles: string[]) => {
