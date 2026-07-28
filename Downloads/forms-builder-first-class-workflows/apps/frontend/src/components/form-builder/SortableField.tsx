@@ -145,8 +145,10 @@ export const SortableField = memo(function SortableField({
           </div>
         )}
 
-        {/* Field Content */}
-        <div className="">
+        {/* Field Content - right padding reserves space for the absolutely-positioned
+            drag/duplicate/delete toolbar above, so wide content (e.g. a horizontal radio
+            group) wraps instead of rendering underneath those icons. */}
+        <div className={!isPreviewMode ? 'pr-24' : ''}>
           <ErrorBoundary
             fallback={
               <div className="bg-yellow-50 border border-yellow-300 rounded p-3 text-sm">

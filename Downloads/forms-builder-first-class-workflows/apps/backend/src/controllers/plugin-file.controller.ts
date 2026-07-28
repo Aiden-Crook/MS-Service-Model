@@ -202,6 +202,20 @@ export class PluginFileController {
                  logger.warn(`Main script ${mainScriptPath} not found in package`);
             }
 
+            // Ownership check: a package upload is scoped exactly like a hand-authored
+            // plugin - only superadmin can produce an official (organizationId: null)
+            // plugin, everyone else's upload is scoped to their own org. If a plugin with
+            // this key already exists and belongs to a different org, refuse the upsert
+            // rather than silently overwriting another org's plugin.
+            const isSuperadmin = req.user.role === 'superadmin';
+            const callerOrgId = req.user.organizationId ?? null;
+            const existing = await prisma.plugin.findUnique({ where: { key: manifest.key } });
+            if (existing && !isSuperadmin && existing.organizationId !== callerOrgId) {
+                res.status(403).json({ success: false, error: 'A plugin with this key already exists and belongs to another organization' });
+                return;
+            }
+            const organizationId = existing ? existing.organizationId : (isSuperadmin ? null : callerOrgId);
+
             // Create or Update Plugin in DB
             const pluginData = {
                 name: manifest.name,
@@ -216,7 +230,8 @@ export class PluginFileController {
                 code: code,
                 compiledCode: compiledCode,
                 manifest: manifest,
-                isPublic: false
+                isPublic: false,
+                organizationId
             };
 
             const plugin = await prisma.plugin.upsert({

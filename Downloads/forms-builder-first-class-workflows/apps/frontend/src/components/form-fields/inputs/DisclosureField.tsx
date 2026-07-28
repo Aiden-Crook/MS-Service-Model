@@ -5,12 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { FieldComponentProps } from '../types';
 import { useFieldProps } from '../useFieldProps';
 import { cn } from '@/lib/utils';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 export const DisclosureField: React.FC<FieldComponentProps> = (props) => {
   const { field, label, helpText, commonProps } = useFieldProps(props);
@@ -28,13 +23,13 @@ export const DisclosureField: React.FC<FieldComponentProps> = (props) => {
     <div style={commonProps.style}>
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
          <CollapsibleTrigger asChild>
-           <Button variant="ghost" size="sm" className="w-full flex justify-between p-2 border rounded-md">
-              <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(label || '', sanitizeConfig) }} />
-              <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")} />
+           <Button variant="ghost" size="sm" className="w-full h-auto flex items-center justify-between gap-2 p-2 whitespace-normal text-left border rounded-md">
+              <span className="flex-1 min-w-0 break-words" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(label || '') }} />
+              <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform duration-200", isOpen && "rotate-180")} />
            </Button>
          </CollapsibleTrigger>
          <CollapsibleContent className="p-2 border border-t-0 rounded-b-md">
-            <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(helpText || "Content goes here", sanitizeConfig) }} />
+            <div dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(helpText || "Content goes here") }} />
          </CollapsibleContent>
       </Collapsible>
     </div>

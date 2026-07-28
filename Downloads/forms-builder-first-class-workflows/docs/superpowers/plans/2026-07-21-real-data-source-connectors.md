@@ -123,35 +123,42 @@ branch immediately before it:
 
 ```typescript
     if (type === 'file' && config.subType === 'json') {
+      let rows: any[] = [];
       try {
-        const rows = await this.fetchData(integrationId, undefined, {}, overrideConfig);
-        if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
-          return { entities: [] };
-        }
-
-        const fields = Object.keys(rows[0]).map(key => ({
-          name: key,
-          label: key,
-          type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
-        }));
-
-        return {
-          entities: [
-            {
-              name: 'main',
-              label: path.basename(config.url || 'JSON File'),
-              type: 'table',
-              fields
-            }
-          ]
-        };
+        rows = await this.fetchData(integrationId, userId, {}, overrideConfig);
       } catch (e) {
         logger.error('Failed to discover JSON schema', e);
+        throw new Error('Failed to read JSON file for schema discovery');
+      }
+
+      if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
         return { entities: [] };
       }
+
+      const fields = Object.keys(rows[0]).map(key => ({
+        name: key,
+        label: key,
+        type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
+      }));
+
+      return {
+        entities: [
+          {
+            name: 'main',
+            label: path.basename(config.url || 'JSON File'),
+            type: 'table',
+            fields
+          }
+        ]
+      };
     }
 
 ```
+
+(Note: this fetches inside its own try/catch — re-throwing a real error if the fetch/parse
+itself fails — then checks for an empty-but-reachable result *outside* the try, matching the
+existing `csv` branch's convention of distinguishing "file is empty" from "fetch failed" rather
+than swallowing both into `{ entities: [] }`.)
 
 - [ ] **Step 6: Run the full backend test suite**
 
@@ -280,35 +287,41 @@ In `discoverSchema`, immediately after the `json` branch added in Task 1:
 
 ```typescript
     if (type === 'file' && config.subType === 'xml') {
+      let rows: any[] = [];
       try {
-        const rows = await this.fetchData(integrationId, undefined, {}, overrideConfig);
-        if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
-          return { entities: [] };
-        }
-
-        const fields = Object.keys(rows[0]).map(key => ({
-          name: key,
-          label: key,
-          type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
-        }));
-
-        return {
-          entities: [
-            {
-              name: 'main',
-              label: path.basename(config.url || 'XML File'),
-              type: 'table',
-              fields
-            }
-          ]
-        };
+        rows = await this.fetchData(integrationId, userId, {}, overrideConfig);
       } catch (e) {
         logger.error('Failed to discover XML schema', e);
+        throw new Error('Failed to read XML file for schema discovery');
+      }
+
+      if (rows.length === 0 || typeof rows[0] !== 'object' || rows[0] === null) {
         return { entities: [] };
       }
+
+      const fields = Object.keys(rows[0]).map(key => ({
+        name: key,
+        label: key,
+        type: Array.isArray(rows[0][key]) ? 'array' : typeof rows[0][key]
+      }));
+
+      return {
+        entities: [
+          {
+            name: 'main',
+            label: path.basename(config.url || 'XML File'),
+            type: 'table',
+            fields
+          }
+        ]
+      };
     }
 
 ```
+
+(Same convention as the JSON branch: the fetch runs inside its own try/catch and re-throws a
+real error on failure; the empty-vs-populated check happens outside the try, matching the `csv`
+branch.)
 
 - [ ] **Step 4: Run the full backend test suite**
 
@@ -394,6 +407,123 @@ Expected: PASS (no existing tests cover this branch, so no regressions expected)
 git add apps/backend/src/services/integration.service.ts
 git commit -m "fix: make CSV test-connection actually fetch and validate the file"
 ```
+
+---
+
+### Amendment (post-Task-3 review): file-upload handling for JSON/XML/CSV-test
+
+Task 3's review caught a real gap that also applies retroactively to Tasks 1 and 2: the
+existing `csv` branch of `fetchData` (`apps/backend/src/services/integration.service.ts:408-474`,
+predates this plan) already handles a **file-upload** source (`config.sourceType === 'upload'`,
+or `config.url` starting with `/uploads/`) by reading from the document store or local
+filesystem instead of doing an HTTP fetch — because both `DataSourceDialog.tsx` and
+`IntegrationDialog.tsx` expose file upload as a first-class alternative to a public URL for
+`file`-type sources (csv/json/xml alike). Task 1's JSON branch, Task 2's XML branch, and Task
+3's new CSV test-connection check all did an unconditional `axios.get(config.url)`, which fails
+for an uploaded file's relative `/uploads/...` path.
+
+Fix: extract the existing upload-vs-URL logic from the `csv` `fetchData` branch into a shared
+private method, and use it in the JSON/XML `fetchData` branches and the CSV `testConnection`
+branch. (`discoverSchema`'s JSON/XML branches already delegate to `fetchData` internally, so
+fixing `fetchData` fixes them too — no separate change needed there.)
+
+**Files:**
+- Modify: `apps/backend/src/services/integration.service.ts` (add `resolveFileContent` private
+  method; update the JSON/XML `fetchData` branches from Tasks 1-2; update the CSV
+  `testConnection` branch from Task 3)
+
+Add this private method (a natural home is right after `buildApiAuthHeaders`, since both are
+small shared helpers used by multiple branches):
+
+```typescript
+  // Resolves file content for file-type sources (csv/json/xml), handling both a public URL
+  // fetch and an uploaded file (read from the document store, falling back to local disk) —
+  // mirrors the upload-detection the csv `fetchData` branch has always used.
+  private async resolveFileContent(config: any, kind: string): Promise<string> {
+    const isUpload = config.sourceType === 'upload' || (config.url && config.url.startsWith('/uploads/'));
+
+    if (!isUpload) {
+      if (!config.url) throw new AppError(`${kind} file URL is required`, 400);
+      try {
+        const response = await axios.get(config.url, { responseType: 'text' });
+        return typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
+      } catch (error: any) {
+        throw new AppError(`Failed to fetch ${kind} file: ${error.message}`, 502);
+      }
+    }
+
+    if (!config.url) throw new AppError(`${kind} file path is missing`, 400);
+
+    try {
+      const document = await this.documentService.getDocumentByUrl(config.url);
+      if (document && document.content) {
+        return document.content.toString('utf-8');
+      }
+    } catch (dbError) {
+      logger.warn(`Failed to load document from DB for URL ${config.url}, falling back to filesystem`, { error: dbError });
+    }
+
+    const filename = path.basename(config.url);
+    const filePath = path.join(process.cwd(), 'uploads', filename);
+    try {
+      const fs = require('fs').promises;
+      await fs.access(filePath);
+      return await fs.readFile(filePath, 'utf-8');
+    } catch (err: any) {
+      if (err.code === 'ENOENT') {
+        throw new AppError(`File not found at ${filePath}. Please upload the file again.`, 404);
+      }
+      throw new AppError(`Failed to read ${kind} file: ${err.message}`, 500);
+    }
+  }
+```
+
+Replace the JSON branch in `fetchData` (from Task 1) with:
+
+```typescript
+      if (type === 'file' && config.subType === 'json') {
+        const content = await this.resolveFileContent(config, 'JSON');
+        return normalizeRows(JSON.parse(content));
+      }
+
+```
+
+Replace the XML branch in `fetchData` (from Task 2) with:
+
+```typescript
+      if (type === 'file' && config.subType === 'xml') {
+        const content = await this.resolveFileContent(config, 'XML');
+        const parser = new XMLParser();
+        return normalizeRows(parser.parse(content));
+      }
+
+```
+
+Replace the CSV branch in `testConnection` (from Task 3) with:
+
+```typescript
+      } else if (activeType === 'csv') {
+        try {
+          const content = await this.resolveFileContent(config, 'CSV');
+          const firstLine = content.split('\n')[0]?.trim();
+          if (!firstLine) {
+            return { success: false, message: 'CSV file appears to be empty' };
+          }
+          return { success: true, message: `Connected successfully (found header: ${firstLine.slice(0, 80)})` };
+        } catch (error: any) {
+          return { success: false, message: error.message };
+        }
+```
+
+- [ ] Run `cd apps/backend && npx jest -v` — expect PASS, no regressions.
+- [ ] Manually re-verify: (1) JSON/XML/CSV via a public URL still works (repeat the Task 1/2/3
+      live checks); (2) at least one upload-sourced case — e.g. call `resolveFileContent`
+      directly with `{ sourceType: 'upload', url: '/uploads/<some-existing-file>' }` against a
+      file actually present in the running backend container's `uploads/` directory (or confirm
+      via code inspection that the DB-lookup path in `documentService.getDocumentByUrl` is
+      exercised correctly) — to confirm the upload path no longer 404s via a bad axios URL.
+- [ ] Commit: `git add apps/backend/src/services/integration.service.ts` then
+      `git commit -m "fix: handle file-upload sources in JSON/XML fetchData and CSV test-connection"`
 
 ---
 
@@ -1751,9 +1881,11 @@ git commit -m "feat: add real GraphQL schema discovery and query execution"
 
 - [ ] **Step 1: Install the drivers**
 
-Run: `cd apps/backend && npm install pg mysql2 mssql && npm install --save-dev @types/pg`
+Run: `cd apps/backend && npm install pg mysql2 mssql && npm install --save-dev @types/pg @types/mssql`
 
-(`mysql2` and `mssql` ship their own TypeScript types; only `pg` needs a separate `@types/pg`.)
+(`mysql2` ships its own TypeScript types. `pg` and `mssql` both need separate `@types/*`
+packages — confirmed empirically in Task 13 after `mssql@12.7.0` failed to compile with
+`TS7016: Could not find a declaration file for module 'mssql'`; corrected here after the fact.)
 
 - [ ] **Step 2: Write the shared types**
 
@@ -2478,11 +2610,11 @@ async function withConnection<T>(config: SqlConnectionConfig, fn: (pool: sql.Con
     },
     connectionTimeout: 10000,
   });
-  await pool.connect();
   try {
+    await pool.connect();
     return await fn(pool);
   } finally {
-    await pool.close();
+    await pool.close().catch(() => {});
   }
 }
 
@@ -2845,88 +2977,228 @@ git commit -m "feat: replace mocked SQL database connectors with real driver dis
 
 ---
 
-### Task 15: Query-mode security split (public path never trusts client SQL text)
+### Amendment (post-Task-14 review): authorize the legacy `/integrations/:id/fetch-data` route before letting it reach real SQL
+
+Task 14's review found that `POST /integrations/:id/fetch-data` (`apps/backend/src/routes/integration.routes.ts:9`, registered *before* `authenticateToken` — fully public, no ownership check) sends the client's raw `query` string only via `fetchData`'s 3rd parameter (`params`), the same convention the pre-existing `api` branch already reads via `params?.query` (`integration.service.ts:553`) as a deliberate public-override escape hatch. The new SQL branch (Task 14) only reads the trusted `config.query`, so today it correctly throws a 400 for this call path instead of executing anything — but simply adding the same `params?.query` fallback (to restore parity with the sibling branches) would let an **unauthenticated, unowned** request execute arbitrary client-supplied SQL against a real Postgres/MySQL/SQL Server database for any Integration ID in the system. This is a materially different — and much worse — risk than existed before Task 14 (when this endpoint only ever touched mocked or CSV data).
+
+Decision: authorize this endpoint the same way `/data-sources/:id/execute` already is, *then* it's safe to add the `params?.query` fallback for SQL types.
 
 **Files:**
-- Modify: `apps/backend/src/services/form.service.ts:1033-1081` (refactor `validateDataSourceAccess`, add `findDataSourceField` and `getDataSourceQueryTemplate`)
+- Modify: `apps/backend/src/services/form.service.ts` (widen `findDataSourceField`'s match condition)
+- Modify: `apps/backend/src/controllers/integration.controller.ts` (`fetchData`, add the auth gate)
+- Modify: `apps/frontend/src/hooks/useDataSource.ts` (send form context on the `csv`/`database` branch)
+- Modify: `apps/backend/src/services/integration.service.ts` (SQL branch, add the `params?.query` fallback)
+- Create: `apps/backend/src/services/__tests__/form.service.test.ts` additions (new test), `apps/backend/src/controllers/__tests__/integration.controller.test.ts` (new file, if one doesn't already exist — check first)
+
+**Step 1: Widen `FormService.findDataSourceField` to also match the legacy `connectionId` field shape**
+
+The legacy `DataSourceSettings.tsx` builder stores an Integration ID as `field.properties.dataSource.connectionId` (distinct from the newer `DataSourceBinding.tsx`, which stores `field.properties.dataSource.dataSourceId`). Find this block in `findDataSourceField` (added in Task 15's own `form.service.ts` refactor — if Task 15 hasn't run yet in your execution order, this same block currently lives inside `validateDataSourceAccess`'s `checkField` closure instead; adapt to whichever currently exists):
+
+```typescript
+      if (field.properties?.dataSource === dataSourceId || field.properties?.dataSource?.dataSourceId === dataSourceId) {
+        return field;
+      }
+```
+
+Replace with:
+
+```typescript
+      if (
+        field.properties?.dataSource === dataSourceId ||
+        field.properties?.dataSource?.dataSourceId === dataSourceId ||
+        field.properties?.dataSource?.connectionId === dataSourceId
+      ) {
+        return field;
+      }
+```
+
+(DataSource IDs and Integration IDs are both `cuid`s from disjoint tables, so there's no realistic collision risk in matching both ID spaces with the same lookup.)
+
+**Step 2: Add the auth gate to `IntegrationController.fetchData`**
+
+Replace the existing method:
+
+```typescript
+  async fetchData(req: AuthenticatedRequest, res: Response) {
+    try {
+      const userId = req.user?.userId;
+
+      const { id } = req.params;
+      const { query, filters, distinct, limit } = req.body; 
+
+      let data = await integrationService.fetchData(id, userId, { query });
+      
+      // Apply post-processing (filters, distinct, limit)
+      data = applyDataProcessing(data, { filters, distinct, limit });
+      
+      res.json(data);
+    } catch (error) {
+      logger.error('Error fetching data:', error);
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
+    }
+  }
+```
+
+with:
+
+```typescript
+  async fetchData(req: AuthenticatedRequest, res: Response) {
+    try {
+      const userId = req.user?.userId;
+      const { id } = req.params;
+      const { query, filters, distinct, limit, _formId, _versionId, _password } = req.body;
+
+      if (!userId) {
+        if (!_formId) {
+          res.status(401).json({ error: 'Unauthorized: Authentication or Form Context required' });
+          return;
+        }
+
+        const formService = new FormService();
+        const form = await formService.getPublicForm(_formId, _versionId, _password);
+        if (!form) {
+          res.status(403).json({ error: 'Access denied: Invalid form or credentials' });
+          return;
+        }
+
+        const isAuthorized = formService.validateDataSourceAccess(form, id);
+        if (!isAuthorized) {
+          res.status(403).json({ error: 'Access denied: Integration not authorized for this form' });
+          return;
+        }
+      }
+
+      let data = await integrationService.fetchData(id, userId, { query });
+
+      // Apply post-processing (filters, distinct, limit)
+      data = applyDataProcessing(data, { filters, distinct, limit });
+
+      res.json(data);
+    } catch (error) {
+      logger.error('Error fetching data:', error);
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
+    }
+  }
+```
+
+Add the `FormService` import at the top of the file if not already present (check first — `data-source.controller.ts` imports it as `import { FormService } from '../services/form.service';`).
+
+**Step 3: Send form context from the frontend's legacy `csv`/`database` branch**
+
+In `apps/frontend/src/hooks/useDataSource.ts`, find:
+
+```typescript
+        } else if (stableConfig.type === 'csv' || stableConfig.type === 'database') {
+          if (!stableConfig.connectionId) return { options: [], raw: [] };
+          
+          // Use integrationService directly but pass config for backend filtering
+          const params: any = {
+             query: processedConfig.query
+          };
+          
+          if (processedConfig.filters) params.filters = processedConfig.filters;
+          if (processedConfig.distinct) params.distinct = processedConfig.distinct;
+          if (processedConfig.limit) params.limit = processedConfig.limit;
+
+          const data = await integrationService.fetchData(stableConfig.connectionId, params, { skipAuthRedirect: true });
+```
+
+Replace with (adds the same `_formId`/`_versionId`/`_password` triple the `global` branch a few lines above already sends):
+
+```typescript
+        } else if (stableConfig.type === 'csv' || stableConfig.type === 'database') {
+          if (!stableConfig.connectionId) return { options: [], raw: [] };
+          
+          // Use integrationService directly but pass config for backend filtering
+          const params: any = {
+             query: processedConfig.query,
+             _formId: formId,
+             _versionId: versionId,
+             _password: password
+          };
+          
+          if (processedConfig.filters) params.filters = processedConfig.filters;
+          if (processedConfig.distinct) params.distinct = processedConfig.distinct;
+          if (processedConfig.limit) params.limit = processedConfig.limit;
+
+          const data = await integrationService.fetchData(stableConfig.connectionId, params, { skipAuthRedirect: true });
+```
+
+**Step 4: Add the `params?.query` fallback to the SQL branch in `fetchData`**
+
+Now that the endpoint is authorized, find the SQL branch in `apps/backend/src/services/integration.service.ts`:
+
+```typescript
+      if (['postgres', 'mysql', 'mssql'].includes(type)) {
+        const dialect = type as SqlDialect;
+        const sqlConfig = toSqlConnectionConfig(config);
+
+        if (config.query) {
+          return SQL_ADAPTERS[dialect].executeTemplateQuery(sqlConfig, config.query, config.variables || {});
+        }
+```
+
+Replace the `if (config.query)` line with:
+
+```typescript
+      if (['postgres', 'mysql', 'mssql'].includes(type)) {
+        const dialect = type as SqlDialect;
+        const sqlConfig = toSqlConnectionConfig(config);
+
+        const queryText = config.query || params?.query;
+        if (queryText) {
+          return SQL_ADAPTERS[dialect].executeTemplateQuery(sqlConfig, queryText, config.variables || {});
+        }
+```
+
+- [ ] **Step 5: Write tests**
+
+For `FormService`: add a test confirming `findDataSourceField`/`validateDataSourceAccess` also matches on `properties.dataSource.connectionId`.
+
+For `IntegrationController.fetchData`: add tests (mocking `integrationService`/`FormService`) confirming: (a) an unauthenticated request with no `_formId` gets 401; (b) an unauthenticated request with a `_formId` whose form doesn't reference this integration gets 403; (c) an unauthenticated request with a `_formId` whose form DOES reference this integration (via `connectionId`) succeeds; (d) an authenticated request (has `userId`) succeeds without needing `_formId` at all, matching today's admin/builder behavior.
+
+- [ ] **Step 6: Verify live**
+
+Run the full backend suite. Then, using the running dev stack, confirm via a real HTTP call (e.g. `curl -X POST http://localhost:3001/api/integrations/<id>/fetch-data` with no auth header and no `_formId` in the body) that it now returns 401 instead of silently executing, and that a request with a valid `_formId`/matching form still works.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add apps/backend/src/services/form.service.ts apps/backend/src/controllers/integration.controller.ts apps/frontend/src/hooks/useDataSource.ts apps/backend/src/services/integration.service.ts
+git commit -m "fix: authorize the legacy /integrations/:id/fetch-data route before allowing SQL query passthrough"
+```
+
+---
+
+### Task 15: Query-mode security split (public path never trusts client SQL text)
+
+**Already done (via an earlier amendment to Task 14):** `FormService.findDataSourceField`,
+`validateDataSourceAccess` (refactored to use it), and `getDataSourceQueryTemplate` already exist
+in `apps/backend/src/services/form.service.ts` — they were built early, during a Task 14 review
+fix, to close an equivalent SQL-injection-adjacent hole on the older
+`/integrations/:id/fetch-data` route. Their signatures and behavior match exactly what this task
+originally specified below (verify this against the live file before starting — don't recreate
+them). `apps/backend/src/services/__tests__/form.service.test.ts` also already has
+`describe('validateDataSourceAccess', ...)` and `describe('getDataSourceQueryTemplate', ...)`
+blocks covering them (using a `connectionId`-shaped fixture, not the `dataSourceId`-shaped one
+originally planned below — both shapes are matched by the live `findDataSourceField`, so this is
+fine; add the `dataSourceId`-shaped cases from the original Step 1 test below only if you want
+extra belt-and-suspenders coverage for that specific shape, it's not required).
+
+**Files:**
 - Modify: `apps/backend/src/controllers/data-source.controller.ts:110-155` (`execute`)
 - Modify: `apps/backend/src/services/data-source.service.ts` (`execute`, extending Task 4's version)
-- Modify: `apps/backend/src/services/__tests__/form.service.test.ts` (new tests)
 - Modify: `apps/backend/src/services/__tests__/data-source.service.test.ts` (new tests, extending Task 4's file)
 
 **Interfaces:**
 - Produces:
-  - `FormService.findDataSourceField(form: any, dataSourceId: string): any | null`
-  - `FormService.getDataSourceQueryTemplate(form: any, dataSourceId: string): string | null`
   - `DataSourceService.execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean, authoritativeQueryTemplate?: string): Promise<any[]>` — adds the 5th
     parameter to Task 4's signature.
-- Consumes: `FormService.validateDataSourceAccess` (existing, refactored to use the new
-  `findDataSourceField` internally — same external behavior).
+- Consumes (already exist, do not recreate):
+  - `FormService.validateDataSourceAccess(form: any, dataSourceId: string): boolean`
+  - `FormService.getDataSourceQueryTemplate(form: any, dataSourceId: string): string | null`
 
-- [ ] **Step 1: Write the failing tests**
-
-Add to `apps/backend/src/services/__tests__/form.service.test.ts` (inside the existing
-`describe('FormService', ...)` block, alongside `getWorkflowCount`/`createForm`):
-
-```typescript
-  describe('findDataSourceField / getDataSourceQueryTemplate', () => {
-    const formWithQueryModeField = {
-      schema: {
-        pages: [
-          {
-            sections: [
-              {
-                fields: [
-                  { id: 'f1', type: 'text' },
-                  {
-                    id: 'f2',
-                    type: 'select',
-                    properties: {
-                      dataSource: {
-                        dataSourceId: 'ds1',
-                        type: 'global',
-                        query: 'SELECT id, name FROM users WHERE status = {{status}}'
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    };
-
-    it('finds the field bound to a given data source id', () => {
-      const field = formService.findDataSourceField(formWithQueryModeField, 'ds1');
-      expect(field?.id).toBe('f2');
-    });
-
-    it('returns null when no field references the data source', () => {
-      const field = formService.findDataSourceField(formWithQueryModeField, 'ds-does-not-exist');
-      expect(field).toBeNull();
-    });
-
-    it('extracts the stored query template for a query-mode binding', () => {
-      const template = formService.getDataSourceQueryTemplate(formWithQueryModeField, 'ds1');
-      expect(template).toBe('SELECT id, name FROM users WHERE status = {{status}}');
-    });
-
-    it('returns null when the bound field has no query (e.g. table mode)', () => {
-      const tableModeForm = {
-        schema: {
-          pages: [{ sections: [{ fields: [{ id: 'f3', properties: { dataSource: { dataSourceId: 'ds2', type: 'global', table: 'users' } } }] }] }]
-        }
-      };
-      expect(formService.getDataSourceQueryTemplate(tableModeForm, 'ds2')).toBeNull();
-    });
-
-    it('validateDataSourceAccess still returns true/false based on the same lookup', () => {
-      expect(formService.validateDataSourceAccess(formWithQueryModeField, 'ds1')).toBe(true);
-      expect(formService.validateDataSourceAccess(formWithQueryModeField, 'ds-does-not-exist')).toBe(false);
-    });
-  });
-```
+- [ ] **Step 1: Write the failing test**
 
 Add to `apps/backend/src/services/__tests__/data-source.service.test.ts` (the file created in
 Task 4), a new test in the existing `describe('DataSourceService.execute', ...)` block:
@@ -2955,74 +3227,10 @@ Task 4), a new test in the existing `describe('DataSourceService.execute', ...)`
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd apps/backend && npx jest form.service -v && npx jest data-source.service -v`
-Expected: FAIL — `findDataSourceField`/`getDataSourceQueryTemplate` don't exist yet on
-`FormService`, and `DataSourceService.execute` doesn't accept a 5th parameter yet.
+Run: `cd apps/backend && npx jest data-source.service --verbose`
+Expected: FAIL — `DataSourceService.execute` doesn't accept a 5th parameter yet.
 
-- [ ] **Step 3: Refactor `FormService`**
-
-In `apps/backend/src/services/form.service.ts`, replace the entire existing
-`validateDataSourceAccess` method (lines 1033-1081) with:
-
-```typescript
-  findDataSourceField(form: any, dataSourceId: string): any | null {
-    if (!form.schema) return null;
-
-    const schema = typeof form.schema === 'string' ? JSON.parse(form.schema) : form.schema;
-
-    const checkField = (field: any): any | null => {
-      if (!field) return null;
-
-      if (field.properties?.dataSource === dataSourceId || field.properties?.dataSource?.dataSourceId === dataSourceId) {
-        return field;
-      }
-
-      if (field.dataSourceId === dataSourceId) {
-        return field;
-      }
-
-      if (field.type === 'section' || field.type === 'container' || field.columns) {
-        if (field.columns) {
-          for (const col of field.columns) {
-            if (col.fields) {
-              for (const childField of col.fields) {
-                const found = checkField(childField);
-                if (found) return found;
-              }
-            }
-          }
-        }
-      }
-
-      return null;
-    };
-
-    if (schema.pages) {
-      for (const page of schema.pages) {
-        if (page.sections) {
-          for (const section of page.sections) {
-            const found = checkField(section);
-            if (found) return found;
-          }
-        }
-      }
-    }
-
-    return null;
-  }
-
-  validateDataSourceAccess(form: any, dataSourceId: string): boolean {
-    return this.findDataSourceField(form, dataSourceId) !== null;
-  }
-
-  getDataSourceQueryTemplate(form: any, dataSourceId: string): string | null {
-    const field = this.findDataSourceField(form, dataSourceId);
-    const dataSourceConfig = typeof field?.properties?.dataSource === 'object' ? field.properties.dataSource : null;
-    return dataSourceConfig?.query || null;
-  }
-```
-
-- [ ] **Step 4: Update `DataSourceController.execute`**
+- [ ] **Step 3: Update `DataSourceController.execute`**
 
 Replace the `execute` method in `apps/backend/src/controllers/data-source.controller.ts`:
 
@@ -3083,7 +3291,7 @@ Replace the `execute` method in `apps/backend/src/controllers/data-source.contro
   };
 ```
 
-- [ ] **Step 5: Update `DataSourceService.execute`**
+- [ ] **Step 4: Update `DataSourceService.execute`**
 
 Replace the `execute` method (as written in Task 4) in `apps/backend/src/services/data-source.service.ts`:
 
@@ -3133,21 +3341,20 @@ Replace the `execute` method (as written in Task 4) in `apps/backend/src/service
   }
 ```
 
-- [ ] **Step 6: Run test to verify it passes**
+- [ ] **Step 5: Run test to verify it passes**
 
-Run: `cd apps/backend && npx jest form.service -v && npx jest data-source.service -v`
-Expected: PASS (all `FormService` tests including the 5 new ones; all `DataSourceService` tests
-including the 3 total in that file)
+Run: `cd apps/backend && npx jest data-source.service --verbose`
+Expected: PASS (all `DataSourceService` tests in that file, including the new one)
 
-- [ ] **Step 7: Run the full backend test suite**
+- [ ] **Step 6: Run the full backend test suite**
 
-Run: `cd apps/backend && npx jest -v`
-Expected: PASS
+Run: `cd apps/backend && npx jest --verbose`
+Expected: PASS (same pre-existing unrelated failures as every prior task — no new ones)
 
-- [ ] **Step 8: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add apps/backend/src/services/form.service.ts apps/backend/src/controllers/data-source.controller.ts apps/backend/src/services/data-source.service.ts apps/backend/src/services/__tests__/form.service.test.ts apps/backend/src/services/__tests__/data-source.service.test.ts
+git add apps/backend/src/controllers/data-source.controller.ts apps/backend/src/services/data-source.service.ts apps/backend/src/services/__tests__/data-source.service.test.ts
 git commit -m "fix: source database query-mode SQL text from the server-loaded form schema on the public path"
 ```
 

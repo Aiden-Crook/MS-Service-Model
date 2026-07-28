@@ -651,6 +651,53 @@ export class OrganizationController {
     }
   }
 
+  // Delete tenant - permanently removes the tenant and (via cascade) every form,
+  // submission, document, and workflow scoped to it, so it's gated the same way
+  // as deleting an organization: superadmin, or an admin/owner of the owning org.
+  async deleteTenant(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const { organizationId, tenantId } = req.params;
+      const user = req.user;
+
+      if (!user) {
+        return next(new AppError('Authentication required', 401));
+      }
+
+      const tenant = await prisma.tenant.findUnique({
+        where: { id: tenantId },
+        include: {
+          _count: {
+            select: { forms: true, members: true }
+          }
+        }
+      });
+
+      if (!tenant || tenant.organizationId !== organizationId) {
+        return next(new AppError('Tenant not found', 404));
+      }
+
+      if (user.role !== 'superadmin' && user.organizationId !== organizationId) {
+        return next(new AppError('You do not have permission to delete this tenant', 403));
+      }
+
+      await prisma.tenant.delete({
+        where: { id: tenantId },
+      });
+
+      logger.info('Tenant deleted', {
+        tenantId,
+        organizationId,
+        deletedBy: user.userId,
+        formCount: tenant._count.forms,
+        memberCount: tenant._count.members,
+      });
+
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  }
+
   // Get public tenant info by slug
   async getPublicTenant(req: Request, res: Response, next: NextFunction) {
     try {

@@ -17,18 +17,25 @@ export { PluginContext };
 export function PluginProvider({ children }: { children: ReactNode }) {
   const [plugins, setPlugins] = useState<Plugin[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const { user } = useAuth();
+  const { tenantId } = useAuth();
 
   const refreshPlugins = async () => {
-    if (!user?.organizationId) return;
-    
+    if (!tenantId) return;
+
     try {
       setIsLoading(true);
-      // In a real app, we might filter by "enabled" plugins only for the builder
-      const data = await pluginApi.getAll(user.organizationId);
-      // Filter only enabled plugins if we had that info in the list response easily
-      // For now, assume all returned are available/enabled or filter client side
-      setPlugins(data);
+      // A plugin usable in this tenant's builder/forms can come from either scope - the
+      // org's own plugins, or one installed from the Store (official, or shared by
+      // another org) - so both lists need fetching and merging, not just "mine".
+      const [mine, store] = await Promise.all([
+        pluginApi.getAll(tenantId),
+        pluginApi.getStore(tenantId),
+      ]);
+      const byId = new Map<string, Plugin>();
+      [...mine, ...store].forEach((p: Plugin) => byId.set(p.id, p));
+      // Only plugins actually installed AND enabled for this tenant belong in the builder.
+      const enabled = Array.from(byId.values()).filter(p => p.installations?.some(i => i.tenantId === tenantId && i.isEnabled));
+      setPlugins(enabled);
     } catch (error) {
       console.error('Failed to load plugins', error);
     } finally {
@@ -38,7 +45,7 @@ export function PluginProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     refreshPlugins();
-  }, [user?.organizationId]);
+  }, [tenantId]);
 
   const getPluginByType = (type: string) => {
     return plugins.filter(p => p.type === type);

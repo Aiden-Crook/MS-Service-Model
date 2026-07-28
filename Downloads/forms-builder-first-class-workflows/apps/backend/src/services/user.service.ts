@@ -1,9 +1,12 @@
 import { User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 import { prisma } from '../lib/prisma';
 import { UserWithoutPassword } from '../types/auth.types';
 import { logger } from '../utils/logger';
 import { AppError } from '../utils/AppError';
+import { validatePassword } from '../utils/password-policy';
+import { sessionRevocationService } from './session-revocation.service';
 
 export class UserService {
   async getUsers(currentUser: any, tenantId?: string, tenantRole?: string): Promise<UserWithoutPassword[]> {
@@ -111,7 +114,13 @@ export class UserService {
       // 4. Hash password (if provided, otherwise use a default or random one)
       // For now, let's require a password or generate a random one.
       // Usually, admin-created users might get a temporary password.
-      const password = data.password || Math.random().toString(36).slice(-10);
+      if (data.password) {
+        const passwordCheck = validatePassword(data.password);
+        if (!passwordCheck.valid) {
+          throw new AppError(passwordCheck.message || 'Invalid password', 400);
+        }
+      }
+      const password = data.password || crypto.randomBytes(16).toString('base64url');
       const hashedPassword = await bcrypt.hash(password, 12);
 
       // 5. Create user
@@ -128,7 +137,7 @@ export class UserService {
         }
       });
 
-      logger.info('Admin created new user', { userId: user.id, email: user.email, createdBy: currentUser.id });
+      logger.info('Admin created new user', { userId: user.id, email: user.email, createdBy: currentUser.userId });
 
       return {
         id: user.id,
@@ -180,7 +189,7 @@ export class UserService {
             throw new Error('Unauthorized');
         }
       } else {
-        if (currentUser.id !== userId) {
+        if (currentUser.userId !== userId) {
             throw new Error('Unauthorized');
         }
       }
@@ -225,9 +234,17 @@ export class UserService {
           if (data.role === 'superadmin') {
             throw new Error('Unauthorized: Cannot promote to superadmin');
           }
+
+          // Only an org_owner can grant admin/owner-tier roles - previously an org_admin
+          // could promote any user in their org (including themselves) straight to
+          // org_owner (all permissions, same as superadmin, just org-scoped) with no
+          // further check at all.
+          if ((data.role === 'org_admin' || data.role === 'org_owner') && currentUser.role !== 'org_owner') {
+            throw new Error('Unauthorized: Only an org owner can grant admin or owner role');
+          }
         } else {
           // Regular user? Should be caught by route middleware, but safety check
-          if (currentUser.id !== userId) {
+          if (currentUser.userId !== userId) {
              throw new Error('Unauthorized');
           }
         }
@@ -282,6 +299,13 @@ export class UserService {
         data: updateData,
         include: { organization: true }
       });
+
+      // Deactivating someone shouldn't leave their existing session usable until
+      // it naturally expires (up to 7 days) - isActive was previously only ever
+      // checked at login time, never on subsequent requests.
+      if (data.isActive === false && targetUser.isActive !== false) {
+        await sessionRevocationService.invalidateAllSessions(userId);
+      }
 
       // 5. Handle Tenant Memberships if provided
       // Expected format: data.tenantMemberships = [{ tenantId: "...", role: "..." }, ...]
@@ -354,6 +378,60 @@ export class UserService {
 
     } catch (error) {
       logger.error('Failed to update user', error);
+      throw error;
+    }
+  }
+
+  // Anonymizes rather than hard-deletes: the User row is referenced by forms,
+  // submissions, comments, audit logs, etc. across the app, several of which
+  // (audit logs, form revisions) have their own legitimate reasons to keep
+  // existing records intact. A hard delete would either violate those foreign
+  // keys or require cascading through all of them, silently destroying data
+  // (e.g. every form the user ever built) that other users may still depend
+  // on. Clearing the personal fields and deactivating the account satisfies
+  // "this person's data is gone" without that blast radius.
+  async deleteUser(userId: string, currentUser: any): Promise<{ message: string }> {
+    try {
+      const targetUser = await prisma.user.findUnique({ where: { id: userId } });
+      if (!targetUser) {
+        throw new AppError('User not found', 404);
+      }
+
+      if (currentUser.userId === userId) {
+        throw new AppError('You cannot delete your own account', 400);
+      }
+
+      if (currentUser.role !== 'superadmin') {
+        if (currentUser.role === 'org_admin' || currentUser.role === 'org_owner') {
+          if (targetUser.organizationId !== currentUser.organizationId) {
+            throw new AppError('Unauthorized: Cannot delete a user from another organization', 403);
+          }
+          if (targetUser.role === 'superadmin') {
+            throw new AppError('Unauthorized: Cannot delete a superadmin', 403);
+          }
+        } else {
+          throw new AppError('Unauthorized', 403);
+        }
+      }
+
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          email: `deleted-user-${userId}@deleted.invalid`,
+          name: 'Deleted User',
+          password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12),
+          isActive: false,
+        }
+      });
+
+      await sessionRevocationService.invalidateAllSessions(userId);
+
+      logger.info('User deleted (anonymized)', { userId, deletedBy: currentUser.userId });
+
+      return { message: 'User deleted' };
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      logger.error('Failed to delete user', error);
       throw error;
     }
   }

@@ -3,6 +3,7 @@ import { logger } from '../utils/logger';
 import { EmailService } from '../services/email.service';
 import { prisma } from '../lib/prisma';
 import { ImageService } from '../services/image.service';
+import { sanitizeCsvRecord } from '../utils/csv-sanitize';
 import {
   EmailJobData,
   ImageProcessingJobData,
@@ -118,7 +119,7 @@ export const processors = {
       if (format === 'csv') {
         const { Parser } = await import('json2csv');
         const parser = new Parser();
-        const csv = parser.parse(submissions);
+        const csv = parser.parse(sanitizeCsvRecord(submissions));
         filename = `form-${formId}-export-${Date.now()}.csv`;
         mimeType = 'text/csv';
         content = csv;

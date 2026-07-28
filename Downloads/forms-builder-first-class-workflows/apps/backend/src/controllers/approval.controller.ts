@@ -41,7 +41,7 @@ export class ApprovalController {
   async submitPublicApproval(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { token } = req.params;
-      const { status, comments } = req.body;
+      const { status, comments, data } = req.body;
 
       // Verify token again
       const approval = await approvalService.getApprovalByToken(token);
@@ -58,6 +58,7 @@ export class ApprovalController {
       const result = await approvalService.updateApprovalStatus(approval.id, {
         status,
         comments,
+        data,
         reviewedBy: approval.assignedTo || 'Anonymous Approver'
       });
 
@@ -70,16 +71,33 @@ export class ApprovalController {
   async updateStatus(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const { status, comments } = req.body;
+      const { status, comments, returnToStepId } = req.body;
       // In a real app, reviewedBy would come from the authenticated user (req.user)
       const reviewedBy = req.user?.userId || 'system';
+
+      if (status === 'RETURNED' && !returnToStepId) {
+        res.status(400).json({ error: 'returnToStepId is required when returning a submission' });
+        return;
+      }
 
       const result = await approvalService.updateApprovalStatus(id, {
         status,
         reviewedBy,
-        comments
+        comments,
+        returnToStepId
       });
       res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getReturnTargets(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const { submissionId } = req.params;
+      const { currentStepId } = req.query;
+      const targets = await approvalService.getReturnTargets(submissionId, currentStepId as string | undefined);
+      res.json(targets);
     } catch (error) {
       next(error);
     }

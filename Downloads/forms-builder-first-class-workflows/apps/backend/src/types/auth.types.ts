@@ -56,4 +56,7 @@ export interface JWTPayload {
   email: string;
   role: string;
   organizationId?: string;
+  // Standard JWT claims attached by jsonwebtoken at sign/verify time, not set by us directly.
+  iat?: number;
+  exp?: number;
 }

@@ -3,12 +3,7 @@ import { AddressField as BaseAddressField } from '@/components/form-builder/fiel
 import { FieldComponentProps } from '../types';
 import { useFieldProps } from '../useFieldProps';
 import { cn } from '@/lib/utils';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 export const AddressInput: React.FC<FieldComponentProps> = (props) => {
   const { field, value, onChange, isReadOnly, commonProps, validationErrors } = useFieldProps(props);

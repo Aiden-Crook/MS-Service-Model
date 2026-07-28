@@ -8,46 +8,6 @@ import { formsApi, UpdateFormRequest } from '@/lib/forms-service';
 import { useToast } from '@/components/ui/use-toast';
 import { generateId } from '@/lib/utils';
 
-// A page's Approval config is backed by a hidden, auto-managed FormWorkflow (trigger: page_complete)
-// containing a single page_approval_gate action. This keeps that workflow in sync whenever the
-// page's approval settings change, without exposing it in the general Workflow Builder.
-function syncPageApprovalWorkflow(workflows: FormWorkflow[], page: FormPage): { workflows: FormWorkflow[]; workflowId?: string } {
-  const isGateWorkflow = (w: FormWorkflow) =>
-    !!w.internal && w.trigger?.type === 'page_complete' && w.trigger?.config?.pageId === page.id;
-
-  const existing = workflows.find(isGateWorkflow);
-
-  if (!page.approval?.enabled) {
-    return { workflows: workflows.filter(w => !isGateWorkflow(w)), workflowId: undefined };
-  }
-
-  const approval = page.approval;
-  const gateWorkflow: FormWorkflow = {
-    id: existing?.id || generateId(),
-    name: `Page Approval: ${page.title || page.name}`,
-    trigger: { type: 'page_complete', config: { pageId: page.id } },
-    actions: [{
-      id: existing?.actions[0]?.id || generateId(),
-      type: 'page_approval_gate',
-      config: {
-        pageId: page.id,
-        approverEmail: approval.approverEmail || '',
-        stepName: approval.stepName || page.title,
-        notify: approval.enableNotification !== false,
-        waitMode: approval.waitMode || 'live'
-      }
-    }],
-    enabled: true,
-    internal: true
-  };
-
-  const nextWorkflows = existing
-    ? workflows.map(w => (w.id === existing.id ? gateWorkflow : w))
-    : [...workflows, gateWorkflow];
-
-  return { workflows: nextWorkflows, workflowId: gateWorkflow.id };
-}
-
 export interface FormBuilderState {
   formId?: string;
   slug?: string;
@@ -490,33 +450,19 @@ function coreReducer(state: FormBuilderState, action: FormBuilderAction): FormBu
       };
     }
 
-    case 'UPDATE_PAGE': {
-      let workflows = state.schema.workflows;
-
-      const pages = state.schema.pages.map(page => {
-        if (page.id !== action.payload.id) return page;
-
-        const merged: FormPage = { ...page, ...action.payload.updates, updatedAt: new Date().toISOString() };
-
-        if (action.payload.updates.approval !== undefined) {
-          const sync = syncPageApprovalWorkflow(workflows, merged);
-          workflows = sync.workflows;
-          merged.approval = merged.approval ? { ...merged.approval, workflowId: sync.workflowId } : merged.approval;
-        }
-
-        return merged;
-      });
-
+    case 'UPDATE_PAGE':
       return {
         ...state,
         schema: {
           ...state.schema,
-          pages,
-          workflows,
+          pages: state.schema.pages.map(page =>
+            page.id === action.payload.id
+              ? { ...page, ...action.payload.updates, updatedAt: new Date().toISOString() }
+              : page
+          ),
           updatedAt: new Date().toISOString()
         }
       };
-    }
 
     case 'DELETE_PAGE': {
       const pageToDelete = state.schema.pages.find(p => p.id === action.payload);
@@ -527,11 +473,6 @@ function coreReducer(state: FormBuilderState, action: FormBuilderAction): FormBu
         schema: {
           ...state.schema,
           pages: state.schema.pages.filter(page => page.id !== action.payload),
-          // Clean up the hidden page-approval gate workflow, if any, so it doesn't linger
-          // pointing at a page that no longer exists.
-          workflows: state.schema.workflows.filter(w =>
-            !(w.internal && w.trigger?.type === 'page_complete' && w.trigger?.config?.pageId === action.payload)
-          ),
           updatedAt: new Date().toISOString()
         },
         selectedElement: shouldClearSelection ? null : state.selectedElement
@@ -1480,7 +1421,8 @@ export function FormBuilderProvider({
     }
 
     // Generate label and name
-    const fieldLabel = `${type.charAt(0).toUpperCase() + type.slice(1)} Field`;
+    const typeTitleCase = type.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    const fieldLabel = `${typeTitleCase} Field`;
 
     // Get existing names to ensure uniqueness
     const existingNames = variableValidationService.getAllVariableNames(state.schema);

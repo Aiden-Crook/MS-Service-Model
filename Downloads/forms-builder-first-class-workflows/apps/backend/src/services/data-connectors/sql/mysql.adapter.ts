@@ -21,8 +21,9 @@ async function withConnection<T>(config: SqlConnectionConfig, fn: (connection: m
     database: config.database,
     user: config.username,
     password: config.password,
-    ssl: config.ssl ? {} : undefined,
+    ssl: config.ssl ? { rejectUnauthorized: config.sslRejectUnauthorized !== false } : undefined,
     connectTimeout: 10000,
+    ...config.extraParams,
   });
   try {
     return await fn(connection);

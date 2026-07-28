@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { UserService } from '../services/user.service';
 import { AuthenticatedRequest } from '../types/auth.types';
+import { AppError } from '../utils/AppError';
 
 const userService = new UserService();
 
@@ -55,6 +56,23 @@ export class UserController {
       res.json({ success: true, data: updatedUser });
     } catch (error: any) {
       res.status(400).json({ success: false, error: error.message || 'Failed to update user' });
+    }
+  }
+
+  async deleteUser(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const user = req.user;
+      if (!user) {
+        res.status(401).json({ success: false, error: 'Unauthorized' });
+        return;
+      }
+
+      const { id } = req.params;
+      const result = await userService.deleteUser(id, user);
+      res.json({ success: true, ...result });
+    } catch (error: any) {
+      const statusCode = error instanceof AppError ? error.statusCode : 400;
+      res.status(statusCode).json({ success: false, error: error.message || 'Failed to delete user' });
     }
   }
 

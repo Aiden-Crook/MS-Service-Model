@@ -17,6 +17,7 @@ import {
   Activity,
   Building2,
   Plug,
+  Store,
   Book,
   Server,
   FileEdit,
@@ -38,7 +39,7 @@ export function Sidebar() {
   const { t } = useI18n();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const isAdmin = user?.role === 'superadmin' || user?.role === 'org_admin' || tenantRole === 'admin';
+  const isAdmin = user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner' || tenantRole === 'admin';
 
   const isUserRoute = pathname?.startsWith('/user');
 
@@ -107,7 +108,13 @@ export function Sidebar() {
           title: t('plugins') || 'Plugins',
           href: '/admin/plugins',
           icon: Plug,
-          show: false // user?.role === 'superadmin' || user?.role === 'org_admin'
+          show: user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner'
+        },
+        {
+          title: t('plugin_store') || 'Plugin Store',
+          href: '/admin/plugins/store',
+          icon: Store,
+          show: user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner'
         },
         {
           title: 'Knowledge Base',
@@ -124,13 +131,13 @@ export function Sidebar() {
           title: t('settings') || 'Settings',
           href: '/admin/organization/settings',
           icon: Settings,
-          show: user?.role === 'superadmin' || user?.role === 'org_admin'
+          show: user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner'
         },
         {
           title: t('tenants') || 'Tenants',
           href: '/admin/organization/tenants',
           icon: Building2,
-          show: user?.role === 'superadmin' || user?.role === 'org_admin'
+          show: user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner'
         }
       ]
     },
@@ -158,7 +165,7 @@ export function Sidebar() {
           title: t('logs') || 'Logs',
           href: '/admin/audit-logs',
           icon: History,
-          show: user?.role === 'superadmin' || user?.role === 'org_admin'
+          show: user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner'
         },
       ]
     },

@@ -11,12 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Check, ChevronsUpDown, Loader2, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { substituteVariables } from '@/utils/form-utils';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 export const LookupField: React.FC<FieldComponentProps> = (props) => {
   const { field, value, onChange, commonProps, submission, placeholder } = useFieldProps(props);
@@ -139,7 +134,7 @@ export const LookupField: React.FC<FieldComponentProps> = (props) => {
                   <span>Loading...</span>
                 </div>
               ) : (
-                selectedOption ? <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedOption.label, sanitizeConfig) }} /> : (placeholder || "Select...")
+                selectedOption ? <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(selectedOption.label) }} /> : (placeholder || "Select...")
               )}
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
@@ -169,7 +164,7 @@ export const LookupField: React.FC<FieldComponentProps> = (props) => {
                           String(normalizedValue) === String(option.value) ? "opacity-100" : "opacity-0"
                         )}
                       />
-                      <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(option.label, sanitizeConfig) }} />
+                      <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(option.label) }} />
                     </CommandItem>
                   ))}
                 </CommandGroup>
@@ -228,9 +223,12 @@ export const LookupField: React.FC<FieldComponentProps> = (props) => {
   }
 
   // Default: Dropdown (SelectField)
+  // applyDataSourceMapping is false here because handleSelection above has already resolved
+  // this field's dataSource.mapping (storeWholeObject / additionalMappings) — SelectField
+  // should just pass the value through, not recompute the mapping itself.
   return (
-    <SelectField 
-      {...props} 
+    <SelectField
+      {...props}
       value={normalizedValue}
       field={{
         ...field,
@@ -241,6 +239,7 @@ export const LookupField: React.FC<FieldComponentProps> = (props) => {
         }
       }}
       onChange={handleSelection}
+      applyDataSourceMapping={false}
     />
   );
 };

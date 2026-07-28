@@ -7,12 +7,7 @@ import { useFieldProps } from '../useFieldProps';
 import { substituteVariables } from '@/utils/form-utils';
 import { cn } from '@/lib/utils';
 import { AlertCircle } from 'lucide-react';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 export const ChoiceField: React.FC<FieldComponentProps> = (props) => {
   const { field, value, onChange, onFocus, commonProps, submission, validationErrors } = useFieldProps(props);
@@ -26,16 +21,16 @@ export const ChoiceField: React.FC<FieldComponentProps> = (props) => {
 
   if (field.type === 'switch') {
     return (
-      <div className="flex items-center space-x-2" style={commonProps.style}>
+      <div className={cn("flex items-center space-x-2", commonProps.className)} style={commonProps.style}>
         <Switch
           id={commonProps.id}
           checked={!!value}
           onCheckedChange={(checked) => onChange?.(checked)}
           disabled={commonProps.disabled}
-          className={cn(commonProps.className, hasError && "border-destructive focus-visible:ring-destructive")}
+          className={cn(hasError && "border-destructive focus-visible:ring-destructive")}
         />
         <Label htmlFor={commonProps.id} className={cn(hasError && "text-destructive")}>
-            <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(field.label || '', sanitizeConfig) }} />
+            <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(field.label || '') }} />
           </Label>
         {hasError && <AlertCircle className="w-4 h-4 text-destructive" />}
       </div>
@@ -44,7 +39,7 @@ export const ChoiceField: React.FC<FieldComponentProps> = (props) => {
 
   if (field.type === 'radio') {
     return (
-      <div style={commonProps.style} className="space-y-2">
+      <div style={commonProps.style} className={cn("space-y-2", commonProps.className)}>
         <RadioGroup
           value={value}
           onValueChange={(val) => onChange?.(val)}
@@ -55,16 +50,20 @@ export const ChoiceField: React.FC<FieldComponentProps> = (props) => {
           )}
         >
           {options.map((option: any) => (
-            <div key={option.value} className="flex items-center space-x-2">
-              <RadioGroupItem 
-                value={option.value} 
-                id={`${field.id}-${option.value}`} 
+            <label
+              key={option.value}
+              htmlFor={`${field.id}-${option.value}`}
+              className="flex items-center space-x-2 hover:bg-muted/50 cursor-pointer transition-colors py-1 px-1 rounded"
+            >
+              <RadioGroupItem
+                value={option.value}
+                id={`${field.id}-${option.value}`}
                 className={cn(hasError && "border-destructive text-destructive")}
               />
-              <Label htmlFor={`${field.id}-${option.value}`} className={cn("font-normal", hasError && "text-destructive")}>
-                <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(substituteVariables(option.label, submission), sanitizeConfig) }} />
-              </Label>
-            </div>
+              <span className={cn("text-sm font-normal", hasError && "text-destructive")}>
+                <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(substituteVariables(option.label, submission)) }} />
+              </span>
+            </label>
           ))}
         </RadioGroup>
         {hasError && (
@@ -135,7 +134,7 @@ export const ChoiceField: React.FC<FieldComponentProps> = (props) => {
             />
             <span 
               className={cn("text-sm flex-1", hasError && "text-destructive")}
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(substituteVariables(option.label, submission), sanitizeConfig) }}
+              dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(substituteVariables(option.label, submission)) }}
             />
           </label>
         ))}

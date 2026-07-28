@@ -22,7 +22,10 @@ async function withConnection<T>(config: SqlConnectionConfig, fn: (pool: sql.Con
     password: config.password,
     options: {
       encrypt: !!config.ssl,
-      trustServerCertificate: !config.ssl,
+      trustServerCertificate: config.ssl ? config.sslRejectUnauthorized === false : true,
+      // mssql's own extra knobs (enableArithAbort, cryptoCredentialsDetails, etc.) live under
+      // `options`, so the advanced passthrough is merged in here rather than at the top level.
+      ...config.extraParams,
     },
     connectionTimeout: 10000,
   });

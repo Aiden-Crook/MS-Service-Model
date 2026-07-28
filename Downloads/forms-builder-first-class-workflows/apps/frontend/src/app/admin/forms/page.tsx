@@ -120,7 +120,7 @@ function AdminFormsContent() {
   // Redirect if not admin
   useEffect(() => {
     if (!isAuthLoading && isAuthenticated && user) {
-      const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || tenantRole === 'admin';
+      const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || user.role === 'org_owner' || tenantRole === 'admin';
       if (!isAdmin) {
         router.push('/admin/submissions');
       }

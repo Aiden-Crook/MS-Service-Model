@@ -55,7 +55,7 @@ export default function IntegrationsClient({ initialIntegrations = [] }: Integra
   // Redirect if not admin
   useEffect(() => {
     if (!authLoading && isAuthenticated && user) {
-      const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || tenantRole === 'admin';
+      const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || user.role === 'org_owner' || tenantRole === 'admin';
       if (!isAdmin) {
         router.push('/admin/submissions');
       }

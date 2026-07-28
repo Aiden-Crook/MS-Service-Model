@@ -203,7 +203,7 @@ export class RedisCache {
 
     try {
       const fullKeys = keys.map((key) => this.generateKey(namespace ? `${namespace}:${key}` : key));
-      const values = await this.client.mGet(fullKeys);
+      const values = await this.client.mget(fullKeys);
 
       return values.map((value: string | null) => (value ? JSON.parse(value) : null));
     } catch (error) {
@@ -293,7 +293,7 @@ export class RedisCache {
 
     try {
       const fullKey = this.generateKey(namespace ? `${namespace}:${key}` : key);
-      return await this.client.incrBy(fullKey, by);
+      return await this.client.incrby(fullKey, by);
     } catch (error) {
       logger.error('Redis increment error', error, { key });
       throw error;
@@ -307,7 +307,7 @@ export class RedisCache {
 
     try {
       const fullKey = this.generateKey(namespace ? `${namespace}:${key}` : key);
-      return await this.client.decrBy(fullKey, by);
+      return await this.client.decrby(fullKey, by);
     } catch (error) {
       logger.error('Redis decrement error', error, { key });
       throw error;

@@ -3,6 +3,23 @@ import { DocumentService } from '../services/document.service';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../types/auth.types';
 import multer from 'multer';
+import { verifyFileContent } from '../utils/file-validation';
+
+const ALLOWED_DOCUMENT_MIME_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/plain',
+  'text/csv',
+  'application/zip',
+  'application/json',
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp'
+];
 
 // Configure multer for memory storage
 const upload = multer({
@@ -11,23 +28,7 @@ const upload = multer({
     fileSize: 50 * 1024 * 1024, // 50MB limit for documents
   },
   fileFilter: (req, file, cb) => {
-    const allowedMimeTypes = [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-excel',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'text/plain',
-      'text/csv',
-      'application/zip',
-      'application/json',
-      'image/jpeg',
-      'image/png',
-      'image/gif',
-      'image/webp'
-    ];
-
-    if (allowedMimeTypes.includes(file.mimetype)) {
+    if (ALLOWED_DOCUMENT_MIME_TYPES.includes(file.mimetype)) {
       cb(null, true);
     } else {
       cb(new Error(`File type ${file.mimetype} not supported`));
@@ -121,6 +122,16 @@ export class DocumentController {
 
         const { buffer, originalname, mimetype } = req.file;
         const { submissionId, type } = req.body;
+
+        const validation = await verifyFileContent(buffer, mimetype, ALLOWED_DOCUMENT_MIME_TYPES);
+        if (!validation.valid) {
+          logger.warn(`Document upload rejected: ${validation.reason}`, { originalname, claimedMimeType: mimetype, userId });
+          res.status(400).json({
+            success: false,
+            error: 'File content does not match an allowed file type'
+          });
+          return;
+        }
 
         const document = await this.documentService.saveDocument(
           buffer,

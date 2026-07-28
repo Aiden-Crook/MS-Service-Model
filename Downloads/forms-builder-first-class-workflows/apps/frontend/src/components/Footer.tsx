@@ -26,9 +26,6 @@ export function Footer() {
               <a href="#services" className="block text-gray-300 hover:text-white transition-colors">
                 Services
               </a>
-              <a href="#gallery" className="block text-gray-300 hover:text-white transition-colors">
-                Gallery
-              </a>
               <a href="#contact" className="block text-gray-300 hover:text-white transition-colors">
                 Contact
               </a>

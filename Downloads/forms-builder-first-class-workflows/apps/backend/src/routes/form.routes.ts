@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { formController } from '../controllers/form.controller';
 import { BackupController } from '../controllers/backup.controller';
+import { CommentController } from '../controllers/comment.controller';
 import { ScheduleController } from '../controllers/schedule.controller';
 import { authenticateToken, optionalAuthenticateToken, requirePermission } from '../middleware/auth.middleware';
 import { auditMiddleware } from '../middleware/audit.middleware';
@@ -17,6 +18,10 @@ router.post('/:id/submit', formController.submitForm.bind(formController));
 // Draft routes (Optional authentication handled in controller)
 router.post('/:id/draft', formController.saveDraft.bind(formController));
 router.get('/:id/draft', formController.getDraft.bind(formController));
+
+// Revision routes: a submitter editing a submission an approver sent back (token-authenticated, no login)
+router.get('/:id/revision', formController.getRevision.bind(formController));
+router.post('/:id/revision', formController.submitRevision.bind(formController));
 
 // Page-level approval gating (Optional authentication handled in controller)
 router.post('/:id/pages/:pageId/complete', formController.completePageApproval.bind(formController));
@@ -44,8 +49,17 @@ router.post('/:id/salesforce/install', requirePermission(Permission.EDIT_FORMS),
 router.get('/:id/backups', requirePermission(Permission.EDIT_FORMS), BackupController.getBackups);
 router.post('/:id/backups', requirePermission(Permission.EDIT_FORMS), BackupController.createBackup);
 router.delete('/:id/backups/:backupId', requirePermission(Permission.EDIT_FORMS), BackupController.deleteBackup);
+router.post('/:id/backups/:backupId/restore', requirePermission(Permission.EDIT_FORMS), BackupController.restoreBackup);
 router.get('/:id/schedule', requirePermission(Permission.EDIT_FORMS), BackupController.getSchedule);
 router.post('/:id/schedule', requirePermission(Permission.EDIT_FORMS), BackupController.updateSchedule);
+
+// Comment routes: any real tenant member (any role) on the form's tenant can participate -
+// see verifyFormMemberAccess in comment.controller.ts for the actual per-form check.
+router.get('/:id/comments', requirePermission(Permission.VIEW_FORMS), CommentController.getComments);
+router.post('/:id/comments', requirePermission(Permission.VIEW_FORMS), CommentController.createComment);
+router.post('/:id/comments/:commentId/replies', requirePermission(Permission.VIEW_FORMS), CommentController.addReply);
+router.patch('/:id/comments/:commentId/resolve', requirePermission(Permission.VIEW_FORMS), CommentController.toggleResolve);
+router.delete('/:id/comments/:commentId', requirePermission(Permission.VIEW_FORMS), CommentController.deleteComment);
 
 // Form Execution Schedules
 router.get('/:id/schedules', requirePermission(Permission.VIEW_FORMS), ScheduleController.getFormSchedules);

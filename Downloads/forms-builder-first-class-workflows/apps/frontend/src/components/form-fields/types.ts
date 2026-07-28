@@ -14,4 +14,7 @@ export interface FieldComponentProps {
   validationErrors?: string[] | Record<string, string>;
   className?: string;
   style?: React.CSSProperties;
+  // Set to false when a parent field (e.g. LookupField) has already resolved
+  // dataSource.mapping itself and is delegating rendering only, to avoid double-applying it.
+  applyDataSourceMapping?: boolean;
 }

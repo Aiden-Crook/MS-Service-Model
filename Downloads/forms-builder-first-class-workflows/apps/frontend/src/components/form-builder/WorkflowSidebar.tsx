@@ -48,7 +48,8 @@ import {
   Smartphone,
   MessageSquareText,
   MousePointer2,
-  Search
+  Search,
+  Sparkles
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { WorkflowActionType } from '@/types/form-builder';
@@ -139,6 +140,12 @@ const STATIC_ACTION_CATEGORIES = [
       { type: 'generate_document', label: 'Generate Document', icon: <FileText className="h-4 w-4" /> },
       { type: 'generate_csv', label: 'Generate CSV', icon: <FileSpreadsheet className="h-4 w-4" /> },
       { type: 'google_sheets_append', label: 'Google Sheets', icon: <FileSpreadsheet className="h-4 w-4" /> },
+    ] as { type: WorkflowActionType; label: string; icon: React.ReactNode }[],
+  },
+  {
+    title: 'AI',
+    actions: [
+      { type: 'ai_generate', label: 'AI Generate (LLM)', icon: <Sparkles className="h-4 w-4" /> },
     ] as { type: WorkflowActionType; label: string; icon: React.ReactNode }[],
   },
   {

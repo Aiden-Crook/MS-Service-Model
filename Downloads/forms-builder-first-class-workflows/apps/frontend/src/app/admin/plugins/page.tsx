@@ -7,15 +7,17 @@ import { pluginApi, Plugin } from '@/lib/plugin-service';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Puzzle, Settings, Upload, Download } from 'lucide-react';
+import { Loader2, Puzzle, Settings, Upload, Download, Store, XCircle } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { Input } from '@/components/ui/input';
 
 export default function PluginsPage() {
   const [plugins, setPlugins] = useState<Plugin[]>([]);
+  const [installedPlugins, setInstalledPlugins] = useState<Plugin[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
-  const { user } = useAuth();
+  const [uninstallingId, setUninstallingId] = useState<string | null>(null);
+  const { tenantId, user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -26,8 +28,14 @@ export default function PluginsPage() {
   const loadPlugins = async () => {
     try {
       setIsLoading(true);
-      const data = await pluginApi.getAll(user?.organizationId);
-      setPlugins(data);
+      const [mine, installed] = await Promise.all([
+        pluginApi.getAll(tenantId || undefined),
+        tenantId ? pluginApi.getInstalled(tenantId) : Promise.resolve([]),
+      ]);
+      setPlugins(mine);
+      // Only plugins this org doesn't already own belong here - own-org plugins already
+      // show above with a Configure action, and can be tenant-enabled/disabled there.
+      setInstalledPlugins(installed.filter((p) => p.organizationId !== user?.organizationId));
     } catch (error) {
       console.error('Failed to load plugins', error);
       toast({
@@ -37,6 +45,24 @@ export default function PluginsPage() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleUninstall = async (plugin: Plugin) => {
+    if (!tenantId) return;
+    setUninstallingId(plugin.id);
+    try {
+      await pluginApi.install(plugin.id, tenantId, { isEnabled: false });
+      toast({ title: 'Uninstalled', description: `${plugin.name} has been disabled for this tenant.` });
+      loadPlugins();
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.response?.data?.error || 'Failed to uninstall plugin',
+        variant: 'destructive',
+      });
+    } finally {
+      setUninstallingId(null);
     }
   };
 
@@ -134,12 +160,16 @@ export default function PluginsPage() {
     <div className="container py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Plugins</h1>
+          <h1 className="text-3xl font-bold tracking-tight">My Organization's Plugins</h1>
           <p className="text-muted-foreground">
-            Manage and configure system extensions.
+            Plugins built for or by your organization. Private to your org unless shared to the Store.
           </p>
         </div>
         <div className="flex gap-2">
+            <Button variant="outline" onClick={() => router.push('/admin/plugins/store')}>
+                <Store className="mr-2 h-4 w-4" />
+                Plugin Store
+            </Button>
             <Button variant="outline" onClick={downloadSample}>
                 <Download className="mr-2 h-4 w-4" />
                 Sample
@@ -205,12 +235,71 @@ export default function PluginsPage() {
         {plugins.length === 0 && (
             <div className="col-span-full text-center py-12 bg-muted/20 rounded-lg border border-dashed">
                 <Puzzle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <h3 className="text-lg font-medium">No plugins found</h3>
-                <p className="text-muted-foreground mb-4">Get started by importing a plugin package.</p>
-                <Button onClick={() => document.getElementById('plugin-package-upload')?.click()}>Import Package</Button>
+                <h3 className="text-lg font-medium">No plugins yet</h3>
+                <p className="text-muted-foreground mb-4">Import a package to build your own, or browse the Store for ready-made plugins.</p>
+                <div className="flex gap-2 justify-center">
+                  <Button onClick={() => document.getElementById('plugin-package-upload')?.click()}>Import Package</Button>
+                  <Button variant="outline" onClick={() => router.push('/admin/plugins/store')}>Browse Store</Button>
+                </div>
             </div>
         )}
       </div>
+
+      {installedPlugins.length > 0 && (
+        <div className="space-y-4 pt-4">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight">Installed from Store</h2>
+            <p className="text-muted-foreground text-sm">
+              Enabled for this tenant. Uninstalling turns a plugin off here without deleting it from the Store.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {installedPlugins.map((plugin) => (
+              <Card key={plugin.id}>
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <CardTitle className="text-xl flex items-center gap-2">
+                      <Puzzle className="h-5 w-5" />
+                      {plugin.name}
+                    </CardTitle>
+                    <div className="flex flex-col gap-1 items-end">
+                      <Badge variant={plugin.isVerified ? "default" : "secondary"}>
+                        {plugin.type}
+                      </Badge>
+                      {plugin.organizationId === null && (
+                        <Badge variant="outline" className="text-xs">Official</Badge>
+                      )}
+                    </div>
+                  </div>
+                  <CardDescription>{plugin.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-sm text-muted-foreground">
+                    <p>Version: {plugin.version}</p>
+                    <p>Key: {plugin.key}</p>
+                  </div>
+                </CardContent>
+                <CardFooter>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full text-red-600 hover:text-red-700 hover:bg-red-50"
+                    onClick={() => handleUninstall(plugin)}
+                    disabled={uninstallingId === plugin.id}
+                  >
+                    {uninstallingId === plugin.id ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <XCircle className="mr-2 h-4 w-4" />
+                    )}
+                    Uninstall
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

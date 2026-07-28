@@ -32,3 +32,4 @@ export * from './NetworkingConfig';
 export * from './CommunicationConfig';
 export * from './UtilityConfig';
 export * from './CustomFinishPageConfig';
+export * from './AiGenerateConfig';

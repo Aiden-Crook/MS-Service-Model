@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
+import { Switch } from '@/components/ui/switch';
 import { Loader2, ArrowLeft, Save, Trash, FileJson, Info, Terminal, XCircle, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -66,10 +67,11 @@ export default function PluginEditorPage() {
   const isNew = id === 'new';
   const router = useRouter();
   const { toast } = useToast();
-  const { user } = useAuth();
-  
+  const { user, tenantId } = useAuth();
+
   const [isLoading, setIsLoading] = useState(!isNew);
   const [isSaving, setIsSaving] = useState(false);
+  const [isTogglingEnabled, setIsTogglingEnabled] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
   const [consoleOutput, setConsoleOutput] = useState<string | null>(null);
   const [schemaKey, setSchemaKey] = useState(0);
@@ -234,6 +236,44 @@ window.registerPlugin("my.plugin", {
     }
   };
 
+  const currentInstallation = formData.installations?.find((i) => i.tenantId === tenantId);
+  const isEnabledForTenant = currentInstallation?.isEnabled ?? false;
+
+  const handleToggleEnabled = async (checked: boolean) => {
+    if (!tenantId || isNew) return;
+    try {
+      setIsTogglingEnabled(true);
+      await pluginApi.install(id, tenantId, { isEnabled: checked });
+      setFormData((prev) => {
+        const installations = prev.installations ? [...prev.installations] : [];
+        const idx = installations.findIndex((i) => i.tenantId === tenantId);
+        if (idx >= 0) {
+          installations[idx] = { ...installations[idx], isEnabled: checked };
+        } else {
+          installations.push({
+            id: `local-${tenantId}`,
+            pluginId: id,
+            tenantId,
+            settings: {},
+            isEnabled: checked,
+          });
+        }
+        return { ...prev, installations };
+      });
+      toast({
+        title: checked ? 'Plugin enabled' : 'Plugin disabled',
+        description: checked
+          ? 'This plugin is now enabled for the current tenant.'
+          : 'This plugin has been disabled for the current tenant.',
+      });
+    } catch (error) {
+      console.error('Failed to toggle plugin', error);
+      toast({ title: 'Error', description: 'Failed to update plugin status for this tenant', variant: 'destructive' });
+    } finally {
+      setIsTogglingEnabled(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this plugin?')) return;
     
@@ -292,6 +332,21 @@ window.registerPlugin("my.plugin", {
         </TabsList>
 
         <TabsContent value="general" className="space-y-6 p-6 border rounded-lg bg-card">
+            {!isNew && (
+                <div className="flex items-center justify-between p-3 rounded-md border bg-muted/30">
+                    <div>
+                        <p className="text-sm font-medium">Enabled for current tenant</p>
+                        <p className="text-xs text-muted-foreground">
+                            Plugins must be enabled for a tenant before they appear in the workflow builder or on forms.
+                        </p>
+                    </div>
+                    <Switch
+                        checked={isEnabledForTenant}
+                        disabled={isTogglingEnabled || !tenantId}
+                        onCheckedChange={handleToggleEnabled}
+                    />
+                </div>
+            )}
             <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label>Name</Label>
@@ -334,6 +389,7 @@ window.registerPlugin("my.plugin", {
                             <SelectItem value="form-field">Form Field</SelectItem>
                             <SelectItem value="workflow-step">Workflow Step</SelectItem>
                             <SelectItem value="integration">Integration</SelectItem>
+                            <SelectItem value="custom">Custom</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>

@@ -10,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion } from 'framer-motion';
 import { tenantApi } from '@/lib/api';
+import { passwordSchema } from '@/lib/password-policy';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +28,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 const registerSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters" }),
   email: z.string().email({ message: "Invalid email address" }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters" }),
+  organizationName: z.string().optional(),
+  password: passwordSchema,
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
@@ -53,6 +55,7 @@ function RegisterPageContent() {
     defaultValues: {
       name: '',
       email: '',
+      organizationName: '',
       password: '',
       confirmPassword: '',
     },
@@ -83,7 +86,8 @@ function RegisterPageContent() {
       await registerUser({
         name: data.name,
         email: data.email,
-        password: data.password
+        password: data.password,
+        ...(slug ? {} : { organizationName: data.organizationName || undefined }),
       });
       router.push('/admin');
     } catch (err: any) {
@@ -161,6 +165,26 @@ function RegisterPageContent() {
                     </FormItem>
                   )}
                 />
+
+                {!slug && (
+                  <FormField
+                    control={form.control}
+                    name="organizationName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Workspace name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g. Acme Inc"
+                            {...field}
+                            className="bg-background/50"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 <FormField
                   control={form.control}

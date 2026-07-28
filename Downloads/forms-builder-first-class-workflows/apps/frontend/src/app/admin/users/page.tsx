@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getUsers, getUser, updateUser, createUser, getOrgTenants, getOrganizations, User, Tenant, Organization } from '@/lib/users-api';
+import { getUsers, getUser, updateUser, createUser, deleteUser, getOrgTenants, getOrganizations, User, Tenant, Organization } from '@/lib/users-api';
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,16 @@ import { Plus } from 'lucide-react';
 import { UserDialog } from '@/components/admin/users/user-dialog';
 import { UsersTable } from '@/components/admin/users/users-table';
 import { UserFormValues } from '@/components/admin/users/user-schema';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function UsersPage() {
   const { user: currentUser, impersonate } = useAuth();
@@ -21,6 +31,10 @@ export default function UsersPage() {
   const [availableTenants, setAvailableTenants] = useState<Tenant[]>([]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [saving, setSaving] = useState(false);
+  const [userToDeactivate, setUserToDeactivate] = useState<User | null>(null);
+  const [togglingActive, setTogglingActive] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [deletingUser, setDeletingUser] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -127,10 +141,11 @@ export default function UsersPage() {
       }
       setIsDialogOpen(false);
       fetchUsers();
-    } catch (error) {
+    } catch (error: any) {
+      const fallback = selectedUser ? 'Failed to update user' : 'Failed to create user';
       toast({
         title: 'Error',
-        description: selectedUser ? 'Failed to update user' : 'Failed to create user',
+        description: error?.message || fallback,
         variant: 'destructive',
       });
     } finally {
@@ -155,6 +170,73 @@ export default function UsersPage() {
     }
   };
 
+  const handleToggleActive = async (user: User) => {
+    if (user.isActive) {
+      // Deactivating locks the user out immediately - confirm first.
+      setUserToDeactivate(user);
+      return;
+    }
+
+    setTogglingActive(true);
+    try {
+      await updateUser(user.id, { isActive: true });
+      toast({ title: 'Success', description: `${user.name || user.email} has been reactivated` });
+      fetchUsers();
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error?.message || 'Failed to reactivate user',
+        variant: 'destructive',
+      });
+    } finally {
+      setTogglingActive(false);
+    }
+  };
+
+  const confirmDeactivate = async () => {
+    if (!userToDeactivate) return;
+
+    setTogglingActive(true);
+    try {
+      await updateUser(userToDeactivate.id, { isActive: false });
+      toast({ title: 'Success', description: `${userToDeactivate.name || userToDeactivate.email} has been deactivated` });
+      setUserToDeactivate(null);
+      fetchUsers();
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error?.message || 'Failed to deactivate user',
+        variant: 'destructive',
+      });
+    } finally {
+      setTogglingActive(false);
+    }
+  };
+
+  const handleDeleteUser = (user: User) => {
+    setUserToDelete(user);
+  };
+
+  const confirmDelete = async () => {
+    if (!userToDelete) return;
+
+    setDeletingUser(true);
+    try {
+      await deleteUser(userToDelete.id);
+      toast({ title: 'Success', description: `${userToDelete.name || userToDelete.email} has been deleted` });
+      setUserToDelete(null);
+      fetchUsers();
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error?.message || 'Failed to delete user',
+        variant: 'destructive',
+      });
+    } finally {
+      setDeletingUser(false);
+    }
+  };
+
   if (loading) return <div className="p-10">Loading...</div>;
 
   return (
@@ -166,15 +248,17 @@ export default function UsersPage() {
         </Button>
       </div>
       
-      <UsersTable 
-        users={users} 
-        currentUser={currentUser} 
-        onEdit={handleEdit} 
-        onImpersonate={handleImpersonate} 
+      <UsersTable
+        users={users}
+        currentUser={currentUser}
+        onEdit={handleEdit}
+        onImpersonate={handleImpersonate}
+        onToggleActive={handleToggleActive}
+        onDelete={handleDeleteUser}
       />
 
-      <UserDialog 
-        open={isDialogOpen} 
+      <UserDialog
+        open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         user={selectedUser}
         currentUser={currentUser}
@@ -183,6 +267,49 @@ export default function UsersPage() {
         onSave={handleSave}
         isLoading={saving}
       />
+
+      <AlertDialog open={!!userToDeactivate} onOpenChange={(isOpen) => !isOpen && setUserToDeactivate(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Deactivate user</AlertDialogTitle>
+            <AlertDialogDescription>
+              {userToDeactivate?.name || userToDeactivate?.email} will be signed out and unable to log back in until reactivated. Their forms and data are kept as-is.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={togglingActive}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeactivate}
+              disabled={togglingActive}
+              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            >
+              {togglingActive ? 'Deactivating...' : 'Deactivate'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!userToDelete} onOpenChange={(isOpen) => !isOpen && setUserToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete user</AlertDialogTitle>
+            <AlertDialogDescription>
+              {userToDelete?.name || userToDelete?.email}'s name, email and password will be permanently cleared and their account deactivated.
+              This cannot be undone. Forms, submissions and other records they created are kept (not deleted), just no longer linked to their personal details.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingUser}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={deletingUser}
+              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            >
+              {deletingUser ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { DataSourceController } from '../controllers/data-source.controller';
 import { protect, optionalAuthenticateToken, requireTenantMembership } from '../middleware/auth.middleware';
+import { auditMiddleware } from '../middleware/audit.middleware';
 
 const router = Router();
 const controller = new DataSourceController();
@@ -9,6 +10,7 @@ router.get('/:id/execute', optionalAuthenticateToken, controller.execute);
 
 router.use(protect);
 router.use(requireTenantMembership);
+router.use(auditMiddleware('DataSource'));
 
 router.post('/', controller.create);
 router.get('/', controller.getAll);

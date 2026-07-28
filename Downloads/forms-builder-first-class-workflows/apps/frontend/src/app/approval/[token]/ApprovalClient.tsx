@@ -21,6 +21,7 @@ export default function ApprovalClient({ params }: { params: { token: string } }
   const [processing, setProcessing] = useState(false);
   const [comment, setComment] = useState('');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [editedData, setEditedData] = useState<Record<string, any> | null>(null);
   const { toast } = useToast();
 
   const searchParams = useSearchParams();
@@ -54,7 +55,7 @@ export default function ApprovalClient({ params }: { params: { token: string } }
       const res = await fetch(`${BACKEND_URL}/api/approvals/public/${params.token}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status, comments: comment })
+        body: JSON.stringify({ status, comments: comment, data: editedData || undefined })
       });
 
       if (!res.ok) {
@@ -224,12 +225,16 @@ export default function ApprovalClient({ params }: { params: { token: string } }
                             <CardTitle className="text-base font-medium">Submission Content</CardTitle>
                         </CardHeader>
                         <CardContent className="p-6">
-                            {/* Use FormRenderer in read-only mode to show the actual form layout */}
+                            {/* Fields scoped to this reviewer (visiblePages/visibleFieldIds) are
+                                editable so the reviewer can set outcome/assessment fields as
+                                part of their decision; anything outside that scope stays as-is
+                                since the schema filtering above already excludes it. */}
                             {formSchema ? (
-                                <FormRenderer 
+                                <FormRenderer
                                     schema={formSchema}
                                     initialData={submissionData}
-                                    readOnly={true}
+                                    readOnly={false}
+                                    onChange={setEditedData}
                                 />
                             ) : (
                                 <div className="bg-gray-50 p-4 rounded-lg border text-sm space-y-2">

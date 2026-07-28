@@ -16,7 +16,7 @@ export default function OrgTenantsPage() {
     if (!isLoading && !isAuthenticated) {
       router.push('/login');
     }
-    if (!isLoading && user && user.role !== 'superadmin' && user.role !== 'org_admin') {
+    if (!isLoading && user && user.role !== 'superadmin' && user.role !== 'org_admin' && user.role !== 'org_owner') {
       router.push('/admin');
     }
   }, [isAuthenticated, isLoading, router, user]);

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { fieldRegistrySystem } from '@/lib/field-registry-system';
 import { getTranslatedField } from '@/utils/form-translation';
 import { useDebug } from '@/components/form-builder/DebugContext';
-import DOMPurify from 'dompurify';
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 interface PublicFormFieldRHFProps {
   field: FormFieldType;
@@ -17,11 +17,6 @@ interface PublicFormFieldRHFProps {
   schema?: FormSchema;
   submission?: Record<string, any>; // For variable substitution
 }
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
 
 export const PublicFormFieldRHF = React.memo(function PublicFormFieldRHF({
   field: propField,
@@ -82,7 +77,7 @@ export const PublicFormFieldRHF = React.memo(function PublicFormFieldRHF({
             : "mb-2 block",
           field.required && "after:content-['*'] after:ml-0.5 after:text-red-500"
         )}
-        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(substituteVariables(field.label || '', submission), sanitizeConfig) }}
+        dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(substituteVariables(field.label || '', submission)) }}
       />
     );
   };
@@ -92,7 +87,7 @@ export const PublicFormFieldRHF = React.memo(function PublicFormFieldRHF({
     return (
       <p 
         className="text-sm text-muted-foreground mb-2"
-        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(substituteVariables(field.helpText || field.description || '', submission), sanitizeConfig) }}
+        dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(substituteVariables(field.helpText || field.description || '', submission)) }}
       />
     );
   };
@@ -204,7 +199,7 @@ export const PublicFormFieldRHF = React.memo(function PublicFormFieldRHF({
       {showGeneralError && (
         <p 
           className="text-[0.8rem] font-medium text-destructive mt-2"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(displayErrorMessage || '', sanitizeConfig) }}
+          dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(displayErrorMessage || '') }}
         />
       )}
     </div>

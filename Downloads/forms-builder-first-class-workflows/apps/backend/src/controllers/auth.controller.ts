@@ -4,6 +4,8 @@ import { AuditService } from '../services/audit.service';
 import { RegisterInput, LoginInput, AuthenticatedRequest } from '../types/auth.types';
 import { GlobalRole } from '../types/rbac.types';
 import { logger } from '../utils/logger';
+import { validatePassword } from '../utils/password-policy';
+import { sessionRevocationService } from '../services/session-revocation.service';
 
 export class AuthController {
   private authService: AuthService;
@@ -25,10 +27,11 @@ export class AuthController {
         return;
       }
 
-      if (data.password.length < 6) {
+      const passwordCheck = validatePassword(data.password);
+      if (!passwordCheck.valid) {
         res.status(400).json({
           success: false,
-          error: 'Password must be at least 6 characters long'
+          error: passwordCheck.message
         });
         return;
       }
@@ -238,6 +241,18 @@ export class AuthController {
 
   logout = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const authHeader = req.headers.authorization;
+      const token = (authHeader && authHeader.split(' ')[1]) || req.cookies?.authToken;
+
+      if (token) {
+        try {
+          const decoded = this.authService.verifyToken(token);
+          await sessionRevocationService.invalidateAllSessions(decoded.userId);
+        } catch {
+          // Token already invalid/expired - nothing to revoke, still clear the cookie below.
+        }
+      }
+
       res.clearCookie('authToken');
       res.json({
         success: true,

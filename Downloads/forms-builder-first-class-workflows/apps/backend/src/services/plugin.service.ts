@@ -32,19 +32,36 @@ export class PluginService {
     }
   }
 
-  async getAllPlugins(tenantId?: string) {
-    return pluginRepository.findAll({ tenantId });
+  async getAllPlugins(params: { scope: 'store' | 'mine'; organizationId: string | null; tenantId?: string; type?: string }) {
+    return pluginRepository.findAll(params);
   }
 
-  async getPluginById(id: string) {
-    const plugin = await pluginRepository.findById(id);
+  async getPluginById(id: string, viewer?: { organizationId: string | null; isSuperadmin: boolean }) {
+    const plugin = await pluginRepository.findById(id, viewer);
     if (!plugin) {
       throw new AppError('Plugin not found', 404);
     }
     return plugin;
   }
 
-  async createPlugin(data: any) {
+  async getEnabledFormFieldPluginsForTenant(tenantId: string) {
+    return pluginRepository.findEnabledForTenantPublic(tenantId);
+  }
+
+  async getInstalledPluginsForTenant(tenantId: string) {
+    return pluginRepository.findInstalledForTenant(tenantId);
+  }
+
+  private assertShareable(effectiveType: string, effectiveIsPublic: boolean, organizationId: string | null) {
+    // Only a tenant-owned (organizationId set) plugin can be shared, and only if it isn't
+    // a form-field plugin - those are unsandboxed client-side script injection, so letting
+    // one org's form-field plugin run inside another org's forms isn't safe yet.
+    if (effectiveIsPublic && organizationId !== null && effectiveType === 'form-field') {
+      throw new AppError('Form-field plugins cannot be shared to the Store yet - only workflow-step plugins can be shared by their owning org', 400);
+    }
+  }
+
+  async createPlugin(data: any, creator: { organizationId: string | null; isSuperadmin: boolean }) {
     // Validate key uniqueness
     const existing = await pluginRepository.findByKey(data.key);
     if (existing) {
@@ -55,36 +72,62 @@ export class PluginService {
       data.compiledCode = this.compileCode(data.code);
     }
 
+    // Only superadmin can author an official (organizationId: null) plugin - anyone
+    // else's plugin is scoped to their own org regardless of what they send.
+    const organizationId = creator.isSuperadmin ? (data.organizationId ?? null) : creator.organizationId;
+    this.assertShareable(data.type, !!data.isPublic, organizationId);
+
     // Clean data
-    const { 
-        id, 
-        createdAt, 
-        updatedAt, 
-        installations, 
-        ...createData 
+    const {
+        id,
+        createdAt,
+        updatedAt,
+        installations,
+        organizationId: _ignoredOrgId,
+        ...createData
     } = data;
 
-    return pluginRepository.create(createData);
+    return pluginRepository.create({ ...createData, organizationId });
   }
 
-  async updatePlugin(id: string, data: any) {
+  async updatePlugin(id: string, data: any, updater: { organizationId: string | null; isSuperadmin: boolean }) {
+    const plugin = await pluginRepository.findById(id);
+    if (!plugin) {
+      throw new AppError('Plugin not found', 404);
+    }
+    if (!updater.isSuperadmin && plugin.organizationId !== updater.organizationId) {
+      throw new AppError('You do not have permission to modify this plugin', 403);
+    }
+
+    const effectiveType = data.type ?? plugin.type;
+    const effectiveIsPublic = data.isPublic ?? plugin.isPublic;
+    this.assertShareable(effectiveType, effectiveIsPublic, plugin.organizationId);
+
     if (data.code) {
       data.compiledCode = this.compileCode(data.code);
     }
 
-    // Clean data
-    const { 
-        id: _id, 
-        createdAt, 
-        updatedAt, 
-        installations, 
-        ...updateData 
+    // Clean data - ownership doesn't transfer via update
+    const {
+        id: _id,
+        createdAt,
+        updatedAt,
+        installations,
+        organizationId: _orgId,
+        ...updateData
     } = data;
 
     return pluginRepository.update(id, updateData);
   }
 
-  async deletePlugin(id: string) {
+  async deletePlugin(id: string, deleter: { organizationId: string | null; isSuperadmin: boolean }) {
+    const plugin = await pluginRepository.findById(id);
+    if (!plugin) {
+      throw new AppError('Plugin not found', 404);
+    }
+    if (!deleter.isSuperadmin && plugin.organizationId !== deleter.organizationId) {
+      throw new AppError('You do not have permission to delete this plugin', 403);
+    }
     return pluginRepository.delete(id);
   }
   

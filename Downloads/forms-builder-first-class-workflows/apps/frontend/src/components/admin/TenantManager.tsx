@@ -23,10 +23,20 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Plus, Building2 } from 'lucide-react';
+import { Plus, Building2, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 
 const tenantSchema = z.object({
@@ -44,6 +54,8 @@ export function TenantManager() {
   const [open, setOpen] = useState(false);
   const [tenants, setTenants] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [tenantToDelete, setTenantToDelete] = useState<any>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const form = useForm<TenantFormValues>({
     resolver: zodResolver(tenantSchema),
@@ -106,6 +118,29 @@ export function TenantManager() {
     }
   };
 
+  const handleDeleteTenant = async () => {
+    if (!organization?.id || !tenantToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await api.delete(`/organizations/${organization.id}/tenants/${tenantToDelete.id}`);
+      toast({
+        title: t('success'),
+        description: t('tenant_deleted_success'),
+      });
+      setTenantToDelete(null);
+      fetchTenants();
+    } catch (error: any) {
+      toast({
+        title: t('error'),
+        description: error.response?.data?.error || t('tenant_delete_failed'),
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   // Auto-generate slug from name
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const name = e.target.value;
@@ -120,7 +155,7 @@ export function TenantManager() {
     }
   };
 
-  if (!user || (user.role !== 'superadmin' && user.role !== 'org_admin')) {
+  if (!user || (user.role !== 'superadmin' && user.role !== 'org_admin' && user.role !== 'org_owner')) {
     return null;
   }
 
@@ -207,12 +242,41 @@ export function TenantManager() {
                 <p className="text-xs text-gray-500">{tenant.slug}</p>
               </div>
               <div className="flex items-center gap-2">
-                {/* Additional actions could go here */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  onClick={() => setTenantToDelete(tenant)}
+                  title={t('delete_tenant')}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           ))
         )}
       </div>
+
+      <AlertDialog open={!!tenantToDelete} onOpenChange={(isOpen) => !isOpen && setTenantToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('delete_tenant')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('delete_tenant_warning', { name: tenantToDelete?.name })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteTenant}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            >
+              {isDeleting ? t('deleting') : t('delete_tenant')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

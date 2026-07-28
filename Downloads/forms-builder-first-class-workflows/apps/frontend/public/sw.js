@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quokka-forms-v1';
+const CACHE_NAME = 'quokka-forms-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/manifest.json',
@@ -59,7 +59,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For static assets, try cache first
+  // Build assets (JS/CSS chunks) and page navigations change frequently during
+  // development and across deploys - always prefer the network so fixes reach
+  // the browser immediately, only falling back to cache if offline.
+  const isBuildAssetOrPage = url.pathname.startsWith('/_next/') || request.mode === 'navigate';
+  if (isBuildAssetOrPage) {
+    event.respondWith(
+      fetch(request).then((networkResponse) => {
+        if (request.method === 'GET' && networkResponse.status === 200) {
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, networkResponse.clone()));
+        }
+        return networkResponse;
+      }).catch(async () => {
+        const cachedResponse = await caches.match(request);
+        return cachedResponse || Response.error();
+      })
+    );
+    return;
+  }
+
+  // For truly static assets (images, fonts, manifest), cache first is safe.
   event.respondWith(
     caches.match(request).then((response) => {
       return response || fetch(request).then((networkResponse) => {

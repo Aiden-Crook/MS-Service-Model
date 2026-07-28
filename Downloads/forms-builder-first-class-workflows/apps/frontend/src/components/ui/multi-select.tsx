@@ -5,12 +5,7 @@ import { X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Command, CommandGroup, CommandItem } from "cmdk"
 import { cn } from "@/lib/utils"
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 type Option = {
   label: string
@@ -79,7 +74,7 @@ export function MultiSelect({
             const option = options.find((o) => o.value === value)
             return (
               <Badge key={value} variant="secondary">
-                <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(option?.label || value, sanitizeConfig) }} />
+                <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(option?.label || value) }} />
                 <button
                   className={cn(
                     "ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
@@ -127,7 +122,7 @@ export function MultiSelect({
                   }}
                   className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-accent aria-selected:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 >
-                  <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(option.label, sanitizeConfig) }} />
+                  <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(option.label) }} />
                 </CommandItem>
               ))}
             </CommandGroup>

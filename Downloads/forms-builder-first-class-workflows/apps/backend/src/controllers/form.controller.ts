@@ -61,7 +61,8 @@ export class FormController {
         isPublished: form.isPublished,
         accessType: form.accessType,
         allowedAuthTypes: form.allowedAuthTypes,
-        settings: form.settings // Include settings as requested
+        settings: form.settings, // Include settings as requested
+        tenantId: form.tenantId // Needed so the public page can look up this tenant's enabled plugins
       });
     } catch (error) {
       if (error instanceof AppError) {
@@ -746,6 +747,51 @@ export class FormController {
     }
   }
 
+  async getRevision(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const { id } = req.params;
+      const token = req.query.token as string;
+
+      if (!token) {
+        res.status(400).json({ error: 'token is required' });
+        return;
+      }
+
+      const submission = await formService.getRevisionByToken(token);
+      if (!submission || submission.formId !== id) {
+        res.status(404).json({ error: 'Invalid or expired revision link' });
+        return;
+      }
+
+      const returningApproval = await prisma.approval.findFirst({
+        where: { submissionId: submission.id, status: 'RETURNED' },
+        orderBy: { reviewedAt: 'desc' }
+      });
+
+      res.json({ ...submission, returnComment: returningApproval?.comments || null });
+    } catch (error) {
+      logger.error('Get revision error:', error);
+      res.status(500).json({ error: 'Failed to get revision' });
+    }
+  }
+
+  async submitRevision(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const { token, data } = req.body;
+
+      if (!token || !data) {
+        res.status(400).json({ error: 'token and data are required' });
+        return;
+      }
+
+      const updated = await formService.submitRevision(token, data);
+      res.json(updated);
+    } catch (error: any) {
+      logger.error('Submit revision error:', error);
+      res.status(error?.message?.includes('Invalid or expired') ? 404 : 500).json({ error: error?.message || 'Failed to submit revision' });
+    }
+  }
+
   async completePageApproval(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const { id, pageId } = req.params;
@@ -758,15 +804,10 @@ export class FormController {
       }
 
       const schema = typeof form.schema === 'string' ? JSON.parse(form.schema) : form.schema;
-      const page = (schema.pages || []).find((p: any) => p.id === pageId);
+      const pageExists = (schema.pages || []).some((p: any) => p.id === pageId);
 
-      if (!page) {
+      if (!pageExists) {
         res.status(404).json({ error: 'Page not found' });
-        return;
-      }
-
-      if (!page.approval?.enabled) {
-        res.json({ requiresApproval: false });
         return;
       }
 
@@ -792,9 +833,9 @@ export class FormController {
       }
 
       const draft = await formService.saveDraft(id, data, userId, draftId, formVersionId, guestEmail);
-      const result = await workflowService.runPageApproval(form, page, draft);
+      const result = await workflowService.runPageApproval(form, pageId, draft);
 
-      res.json({ ...result, submissionId: draft.id, waitMode: page.approval.waitMode || 'live' });
+      res.json({ ...result, submissionId: draft.id });
     } catch (error) {
       logger.error('Complete page approval error:', error);
       res.status(500).json({ error: 'Failed to process page approval' });

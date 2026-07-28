@@ -35,18 +35,8 @@ export interface FormPage {
   navigation?: PageNavigation;
   conditions?: FormCondition[];
   hidden?: boolean;
-  approval?: PageApprovalConfig;
   createdAt?: string;
   updatedAt?: string;
-}
-
-export interface PageApprovalConfig {
-  enabled: boolean;
-  workflowId?: string; // Auto-managed hidden workflow that gates this page (internal, do not edit directly)
-  approverEmail?: string; // Static email or {{variable}} template
-  stepName?: string;
-  enableNotification?: boolean; // Whether to email the approver
-  waitMode?: 'live' | 'async'; // 'live': submitter waits on-page and polls; 'async': submitter is emailed a resume link
 }
 
 export interface FormSection {
@@ -260,6 +250,7 @@ export type DataType = 'string' | 'number' | 'boolean' | 'date' | 'array' | 'obj
 export interface FieldProperties {
   labelPosition?: 'top' | 'left' | 'right' | 'bottom';
   hideLabel?: boolean;
+  hideInput?: boolean;
   placeholder?: string;
   dataType?: string;
   textRows?: number;
@@ -568,7 +559,6 @@ export interface FormWorkflow {
   trigger: WorkflowTrigger;
   actions: WorkflowAction[];
   enabled: boolean;
-  internal?: boolean; // Auto-managed by the builder (e.g. page approval gates) — hidden from the Workflow Builder list
 }
 
 export interface WorkflowTrigger {
@@ -584,7 +574,7 @@ export type WorkflowTriggerType =
   | 'on_condition'
   | 'field_change'
   | 'page_load'
-  | 'page_complete'; // Internal: fires when a gated page is completed. config: { pageId: string }
+  | 'page_complete'; // Fires when the submitter finishes a specific page. config: { pageId: string }
 
 export interface WorkflowAction {
   id: string;
@@ -644,12 +634,12 @@ export type WorkflowActionType =
   | 'send_teams'
   | 'generate_csv'
   | 'google_sheets_append'
+  | 'ai_generate'
   | 'ftp_upload'
   | 'pdf_generate'
   | 'goto'
   | 'update_style'
   | 'custom_finish_page'
-  | 'page_approval_gate' // Internal: used only by auto-managed page-approval workflows
   // Logic & Data
   | 'filter'
   | 'limit'

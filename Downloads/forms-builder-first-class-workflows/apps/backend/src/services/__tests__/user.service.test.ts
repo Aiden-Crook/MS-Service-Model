@@ -35,7 +35,7 @@ describe('UserService', () => {
       const userData = {
         email: 'newuser@example.com',
         name: 'New User',
-        password: 'password123',
+        password: 'correctHorse99',
         role: 'user',
       };
 

@@ -4,14 +4,9 @@ import React, { useMemo } from 'react';
 import { FieldComponentProps } from '../types';
 import { useFieldProps } from '../useFieldProps';
 import { cn } from '@/lib/utils';
-import { CheckCircle2, Circle, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { checkConditions } from '@/lib/condition-utils';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 export const SummaryField: React.FC<FieldComponentProps> = (props) => {
   const { field, schema, submission, isPreview, commonProps } = useFieldProps(props);
@@ -86,109 +81,102 @@ export const SummaryField: React.FC<FieldComponentProps> = (props) => {
   }, [schema, submission]);
 
   const visibleSummaryData = useMemo(() => {
-    return summaryData.filter(item => item.isVisible);
+    // A field whose condition currently hides it is never relevant here, regardless of
+    // required/answered status. Beyond that, only surface signal worth reviewing: an
+    // answer that was actually given, or a required question still missing one - an
+    // optional question nobody answered isn't worth a row.
+    return summaryData.filter(item => item.isVisible && (item.status === 'answered' || item.required));
   }, [summaryData]);
+
+  // Jumps the visitor to the actual field on the form - each field's public wrapper
+  // carries a matching id (see PublicFormField), so this needs no prop-drilling or
+  // shared state, just a direct DOM lookup at click time.
+  const scrollToField = (fieldId: string) => {
+    const el = document.getElementById(`form-field-${fieldId}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const focusable = el.querySelector<HTMLElement>('input, select, textarea, button, [tabindex]');
+    // Slight delay so focus doesn't fight the smooth-scroll's own scroll position.
+    setTimeout(() => focusable?.focus(), 400);
+  };
+
+  const renderValue = (item: (typeof summaryData)[number]) => {
+    if (item.status !== 'answered') {
+      return <span className="italic text-orange-600">No answer provided</span>;
+    }
+    if (typeof item.value === 'string' || typeof item.value === 'number') {
+      return <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(String(item.value)) }} />;
+    }
+    if (Array.isArray(item.value)) {
+      return <span>{item.value.length} item{item.value.length === 1 ? '' : 's'} selected</span>;
+    }
+    return <span>Value provided</span>;
+  };
 
   if (isPreview) {
     return (
-      <div className={cn("space-y-4", commonProps.className)}>
-        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2 mb-2">
+      <div className={cn("space-y-3", commonProps.className)}>
+        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2">
           <CheckCircle2 className="h-5 w-5 text-blue-600" />
           <span className="text-sm font-medium text-blue-900">Form Summary Preview</span>
         </div>
-        
-        <div className="grid gap-3 opacity-70">
-          {visibleSummaryData.slice(0, 5).map((item) => (
-            <div 
-              key={item.id} 
-              className="flex items-start p-3 rounded-lg border border-gray-200 bg-white"
-            >
-              <div className="mt-0.5 mr-3">
-                <Circle className="h-5 w-5 text-gray-300" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-baseline mb-1">
-                  <span 
-                    className="text-sm font-medium text-gray-900 truncate"
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.label || '', sanitizeConfig) }}
-                  />
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded text-gray-500 bg-gray-100">
-                    Outstanding
-                  </span>
-                </div>
-                <div className="text-sm text-gray-400 italic">
-                  Preview Mode
-                </div>
-              </div>
+
+        <div className="rounded-lg border border-gray-200 divide-y divide-gray-100 overflow-hidden opacity-70">
+          {summaryData.slice(0, 5).map((item) => (
+            <div key={item.id} className="grid grid-cols-2 gap-4 px-4 py-3 bg-white">
+              <span
+                className="text-sm font-medium text-gray-700 truncate"
+                dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(item.label || '') }}
+              />
+              <span className="text-sm text-gray-400 italic">Preview Mode</span>
             </div>
           ))}
-          {visibleSummaryData.length > 5 && (
-            <div className="text-center text-xs text-gray-400 py-1">
-              + {visibleSummaryData.length - 5} more fields...
+          {summaryData.length > 5 && (
+            <div className="text-center text-xs text-gray-400 py-2 bg-white">
+              + {summaryData.length - 5} more fields...
             </div>
           )}
-          {visibleSummaryData.length === 0 && (
-            <div className="text-center py-4 text-gray-400 italic border border-dashed rounded-lg">
+          {summaryData.length === 0 && (
+            <div className="text-center py-4 text-gray-400 italic bg-white">
               Add fields to see them summarized here.
             </div>
           )}
         </div>
+        <p className="text-xs text-gray-400">
+          At submission time, only answered questions (and required questions still missing an answer) are shown.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className={cn("space-y-4", commonProps.className)}>
-      <div className="grid gap-3">
+    <div className={cn(commonProps.className)}>
+      <div className="rounded-lg border border-gray-200 divide-y divide-gray-100 overflow-hidden">
         {visibleSummaryData.map((item) => (
-          <div 
-            key={item.id} 
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => scrollToField(item.id)}
             className={cn(
-              "flex items-start p-3 rounded-lg border transition-colors",
-              item.status === 'answered' ? "bg-green-50/50 border-green-100" : "bg-orange-50/50 border-orange-100"
+              "w-full grid grid-cols-2 gap-4 px-4 py-3 text-left transition-colors hover:bg-blue-50/60 focus:outline-none focus:bg-blue-50/60",
+              item.status !== 'answered' && "bg-orange-50/50 hover:bg-orange-100/60 focus:bg-orange-100/60"
             )}
+            title="Click to go to this question"
           >
-            <div className="mt-0.5 mr-3">
-              {item.status === 'answered' ? (
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
-              ) : (
-                item.required ? (
-                  <AlertCircle className="h-5 w-5 text-orange-600" />
-                ) : (
-                  <Circle className="h-5 w-5 text-gray-300" />
-                )
+            <div className="flex items-start gap-2 text-sm font-medium text-gray-700">
+              {item.status !== 'answered' && (
+                <AlertCircle className="h-4 w-4 text-orange-500 mt-0.5 shrink-0" />
               )}
+              <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(item.label || '') }} />
+              {item.required && <span className="text-red-500">*</span>}
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex justify-between items-baseline mb-1">
-                <span 
-                  className="text-sm font-medium text-gray-900 truncate"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.label || '', sanitizeConfig) }}
-                />
-                {item.required && <span className="text-red-500 ml-1">*</span>}
-                <span className={cn(
-                  "text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded",
-                  item.status === 'answered' ? "text-green-700 bg-green-100" : "text-orange-700 bg-orange-100"
-                )}>
-                  {item.status === 'answered' ? 'Answered' : 'Outstanding'}
-                </span>
-              </div>
-              <div className="text-sm text-gray-600 truncate">
-                {item.status === 'answered' ? (
-                  typeof item.value === 'string' || typeof item.value === 'number' 
-                    ? <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(String(item.value), sanitizeConfig) }} />
-                    : Array.isArray(item.value) 
-                      ? `${item.value.length} items selected`
-                      : 'Value provided'
-                ) : (
-                  <span className="italic text-gray-400">No answer provided</span>
-                )}
-              </div>
+            <div className="text-sm text-gray-900">
+              {renderValue(item)}
             </div>
-          </div>
+          </button>
         ))}
       </div>
-      
+
       {visibleSummaryData.length === 0 && (
         <div className="text-center py-8 text-gray-500 italic border rounded-lg">
           No fields found to summarize.

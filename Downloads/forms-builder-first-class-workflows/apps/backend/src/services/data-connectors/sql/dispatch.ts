@@ -31,6 +31,17 @@ export const SQL_ADAPTERS: Record<SqlDialect, SqlAdapter> = {
   },
 };
 
+// Extra connection params arrive from the UI as an array of {key, value} pairs (stable row
+// identity while editing); the drivers themselves want a plain object.
+function keyValueArrayToObject(pairs: any): Record<string, string> | undefined {
+  if (!Array.isArray(pairs) || pairs.length === 0) return undefined;
+  const result: Record<string, string> = {};
+  for (const pair of pairs) {
+    if (pair?.key) result[pair.key] = pair.value;
+  }
+  return result;
+}
+
 export function toSqlConnectionConfig(config: any): SqlConnectionConfig {
   return {
     host: config.host,
@@ -39,6 +50,8 @@ export function toSqlConnectionConfig(config: any): SqlConnectionConfig {
     username: config.username,
     password: config.password,
     ssl: !!config.ssl,
+    sslRejectUnauthorized: config.sslRejectUnauthorized !== false,
     schema: config.schema,
+    extraParams: keyValueArrayToObject(config.extraParams),
   };
 }

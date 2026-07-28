@@ -98,7 +98,7 @@ function FormBuilderContent({ mode }: FormBuilderContentProps) {
   const [showPublish, setShowPublish] = useState(false);
   const [publishComment, setPublishComment] = useState('');
   const [isPublishing, setIsPublishing] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<{ type: 'test' | 'back' } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{ type: 'back' } | null>(null);
   const importProcessedRef = useRef(false);
 
   // Add safety checks for context hooks
@@ -150,10 +150,7 @@ function FormBuilderContent({ mode }: FormBuilderContentProps) {
   const executeConfirmAction = () => {
     if (!confirmAction) return;
 
-    if (confirmAction.type === 'test') {
-      const formIdToUse = state.formId || state.schema.id;
-      window.open(`/forms/${formIdToUse}?mode=test`, '_blank');
-    } else if (confirmAction.type === 'back') {
+    if (confirmAction.type === 'back') {
       router.push(mode === 'admin' ? '/admin/forms' : '/user/dashboard'); // Adjusted back link
     }
     setConfirmAction(null);
@@ -511,20 +508,42 @@ function FormBuilderContent({ mode }: FormBuilderContentProps) {
     }
   };
 
-  const handleTest = () => {
+  const handleTest = async () => {
     const formIdToUse = state.formId || state.schema.id;
-    if (formIdToUse && formIdToUse !== '' && formIdToUse !== 'new') {
-      if (state.isDirty) {
-        setConfirmAction({ type: 'test' });
-        return;
-      }
-      window.open(`/forms/${formIdToUse}?mode=test`, '_blank');
-    } else {
+    if (!formIdToUse || formIdToUse === '' || formIdToUse === 'new') {
       toast({
         title: t('cannot_test') || "Cannot Test",
         description: t('save_before_test') || "Please save the form first.",
         variant: "destructive"
       });
+      return;
+    }
+
+    if (!state.isDirty) {
+      window.open(`/forms/${formIdToUse}?mode=test`, '_blank');
+      return;
+    }
+
+    // Open the tab synchronously (within the click gesture) so browsers don't treat it as a
+    // blocked popup once we `await` the save below, then point it at the preview once saved.
+    const previewWindow = window.open('about:blank', '_blank');
+
+    try {
+      await saveSchema();
+    } catch (error) {
+      previewWindow?.close();
+      toast({
+        title: t('error') || "Error",
+        description: t('form_save_failed') || "Failed to save form before preview.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (previewWindow) {
+      previewWindow.location.href = `/forms/${formIdToUse}?mode=test`;
+    } else {
+      window.open(`/forms/${formIdToUse}?mode=test`, '_blank');
     }
   };
 

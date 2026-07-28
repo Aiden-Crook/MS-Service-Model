@@ -24,7 +24,9 @@ export interface SqlConnectionConfig {
   username: string;
   password: string;
   ssl?: boolean;
+  sslRejectUnauthorized?: boolean;
   schema?: string;
+  extraParams?: Record<string, string>;
 }
 
 export interface QueryFilter {

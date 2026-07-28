@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { AppError } from '../utils/AppError';
+import { redisCache } from '../lib/redis-cache';
 
 export class BackupService {
   /**
@@ -90,6 +91,56 @@ export class BackupService {
     return prisma.formBackup.delete({
       where: { id: backupId },
     });
+  }
+
+  /**
+   * Restore a form's content from a previously captured backup snapshot.
+   * Only overwrites the fields that were actually captured in the snapshot
+   * (title/description/schema/draftSchema/settings/publish & access config) -
+   * id, ownership, tenant, folder, and relations are left untouched.
+   */
+  static async restoreBackup(formId: string, backupId: string) {
+    const backup = await prisma.formBackup.findUnique({
+      where: { id: backupId },
+    });
+
+    if (!backup || backup.formId !== formId) {
+      throw new AppError('Backup not found', 404);
+    }
+
+    const snapshot = JSON.parse(backup.data as string);
+    const snapshotForm = snapshot.form;
+
+    if (!snapshotForm) {
+      throw new AppError('Backup data is corrupted or invalid', 400);
+    }
+
+    const restored = await prisma.form.update({
+      where: { id: formId },
+      data: {
+        title: snapshotForm.title,
+        description: snapshotForm.description,
+        schema: snapshotForm.schema,
+        draftSchema: snapshotForm.draftSchema,
+        settings: snapshotForm.settings,
+        isPublished: snapshotForm.isPublished,
+        accessType: snapshotForm.accessType,
+        allowedAuthTypes: snapshotForm.allowedAuthTypes,
+        enableApprovals: snapshotForm.enableApprovals,
+        workflowCount: snapshotForm.workflowCount,
+      },
+    });
+
+    // form.repository.ts caches reads under 'form' namespace keyed by id/slug and only
+    // invalidates on writes made through the repository - this write goes straight through
+    // prisma, so without this the restored row is correct in the DB but every subsequent
+    // read serves the stale pre-restore version straight out of Redis until the TTL expires.
+    await redisCache.delete(formId, 'form');
+    if (restored.slug) {
+      await redisCache.delete(restored.slug, 'form');
+    }
+
+    return restored;
   }
 
   /**

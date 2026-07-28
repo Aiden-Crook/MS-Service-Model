@@ -62,7 +62,15 @@ export class FormsApiService {
   // Get a specific form schema (legacy support)
   async getForm(id: string): Promise<FormSchema> {
     const response = await api.get<FormDetails>(`/forms/${id}`);
-    return response.data.schema;
+    const schema = response.data.schema;
+    // Older/externally-created forms may have a real `title` on the form record
+    // but no `name` inside the schema blob itself, which is what the builder's
+    // header actually reads - back-fill it so the builder doesn't show "Untitled Form"
+    // for a form that very much has a title.
+    if (!schema.name && response.data.title) {
+      return { ...schema, name: response.data.title };
+    }
+    return schema;
   }
 
   // Get full form details
@@ -137,6 +145,18 @@ export class FormsApiService {
     }
   }
 
+  // Load a submission an approver sent back for revision, via its single-use token
+  async getRevision(id: string, token: string): Promise<any> {
+    const response = await api.get(`/forms/${id}/revision`, { params: { token } });
+    return response.data;
+  }
+
+  // Resubmit a revised submission; re-enters the approval chain at the step that returned it
+  async submitRevision(id: string, token: string, data: Record<string, any>): Promise<any> {
+    const response = await api.post(`/forms/${id}/revision`, { token, data });
+    return response.data;
+  }
+
   // Get form submissions
   async getFormSubmissions(id: string, limit = 50, offset = 0): Promise<any[]> {
     const response = await api.get<any[]>(`/forms/${id}/submissions`, {
@@ -168,31 +188,6 @@ export class FormsApiService {
     return response.data;
   }
 
-  // Backups
-  async getBackups(id: string): Promise<any[]> {
-    const response = await api.get(`/forms/${id}/backups`);
-    return response.data;
-  }
-
-  async createBackup(id: string): Promise<any> {
-    const response = await api.post(`/forms/${id}/backups`);
-    return response.data;
-  }
-
-  async deleteBackup(id: string, backupId: string): Promise<void> {
-    await api.delete(`/forms/${id}/backups/${backupId}`);
-  }
-
-  // Schedule
-  async getBackupSchedule(id: string): Promise<any> {
-    const response = await api.get(`/forms/${id}/schedule`);
-    return response.data;
-  }
-
-  async updateBackupSchedule(id: string, schedule: any): Promise<any> {
-    const response = await api.post(`/forms/${id}/schedule`, schedule);
-    return response.data;
-  }
 }
 
 export const formsApi = new FormsApiService();

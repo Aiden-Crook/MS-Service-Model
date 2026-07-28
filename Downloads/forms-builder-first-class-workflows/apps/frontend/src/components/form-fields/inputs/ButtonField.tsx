@@ -4,12 +4,7 @@ import { useFieldProps } from '../useFieldProps';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { MousePointerClick } from 'lucide-react';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 export const ButtonField: React.FC<FieldComponentProps> = (props) => {
   const { field, isPreview, commonProps } = useFieldProps(props);
@@ -33,7 +28,7 @@ export const ButtonField: React.FC<FieldComponentProps> = (props) => {
           <div className="flex items-center justify-center p-4 border border-dashed border-gray-300 rounded bg-gray-50">
              <Button disabled variant="outline" className="pointer-events-none">
                  <MousePointerClick className="mr-2 h-4 w-4" />
-                 <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(field.label || 'Button', sanitizeConfig) }} />
+                 <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(field.label || 'Button') }} />
              </Button>
           </div>
       );
@@ -51,7 +46,7 @@ export const ButtonField: React.FC<FieldComponentProps> = (props) => {
         onClick={handleClick}
         className={cn(field.customCss)}
       >
-        <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(field.label || '', sanitizeConfig) }} />
+        <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(field.label || '') }} />
       </Button>
     </div>
   );

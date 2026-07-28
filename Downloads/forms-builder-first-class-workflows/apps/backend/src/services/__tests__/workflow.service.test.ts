@@ -2,6 +2,7 @@
 import { workflowService } from '../workflow.service';
 import { prisma } from '../../lib/prisma';
 import { jobQueue } from '../../lib/job-queue';
+import { workflowQueue } from '../../lib/queue';
 import { docGenKernel } from '../../lib/docgen/DocGenKernel';
 import { formRepository } from '../../repositories/form.repository';
 import { logger } from '../../utils/logger';
@@ -24,6 +25,15 @@ jest.mock('../../lib/prisma', () => ({
 
 jest.mock('../../lib/job-queue', () => ({
   jobQueue: {
+    add: jest.fn()
+  }
+}));
+
+// workflow.service.ts actually dispatches async execution via workflowQueue
+// (from lib/queue), not the jobQueue import above - that one isn't used by
+// the real implementation at all anymore.
+jest.mock('../../lib/queue', () => ({
+  workflowQueue: {
     add: jest.fn()
   }
 }));
@@ -143,7 +153,7 @@ describe('WorkflowService', () => {
 
       expect(result.executed).toBe(true); // Should still proceed to async queue
       expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Failed to process sync workflows'));
-      expect(jobQueue.add).toHaveBeenCalled(); // Should still queue async workflows
+      expect(workflowQueue.add).toHaveBeenCalled(); // Should still queue async workflows
     });
   });
 });

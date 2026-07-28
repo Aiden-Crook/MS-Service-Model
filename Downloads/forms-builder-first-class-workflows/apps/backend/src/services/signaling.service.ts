@@ -16,6 +16,10 @@ export class SignalingService {
     return SignalingService.instance;
   }
 
+  public isHealthy(): boolean {
+    return this.wss !== null;
+  }
+
   public initialize(server: Server) {
     if (this.wss) {
       logger.info('WebSocket server already initialized');

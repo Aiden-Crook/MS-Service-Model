@@ -16,7 +16,6 @@ export function Navigation() {
     { name: t('home'), href: '#home' },
     { name: t('about'), href: '#about' },
     { name: t('services'), href: '#services' },
-    { name: t('gallery'), href: '#gallery' },
     { name: t('contact'), href: '#contact' },
   ];
 
@@ -99,13 +98,21 @@ export function Navigation() {
                     <span>{t('logout')}</span>
                   </button>
                 ) : (
-                  <Link
-                    href="/login"
-                    className="flex items-center space-x-1 text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-                  >
-                    <LogIn className="h-4 w-4" />
-                    <span>{t('login')}</span>
-                  </Link>
+                  <>
+                    <Link
+                      href="/login"
+                      className="flex items-center space-x-1 text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+                    >
+                      <LogIn className="h-4 w-4" />
+                      <span>{t('login')}</span>
+                    </Link>
+                    <Link
+                      href="/register"
+                      className="bg-primary-600 text-white hover:bg-primary-700 px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+                    >
+                      {t('get_started')}
+                    </Link>
+                  </>
                 )}
               </div>
             </div>
@@ -168,14 +175,23 @@ export function Navigation() {
                   <span>{t('logout')}</span>
                 </button>
               ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center space-x-2 text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200"
-                >
-                  <LogIn className="h-5 w-5" />
-                  <span>{t('login')}</span>
-                </Link>
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center space-x-2 text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200"
+                  >
+                    <LogIn className="h-5 w-5" />
+                    <span>{t('login')}</span>
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setIsOpen(false)}
+                    className="block px-3 py-2 rounded-md text-base font-medium bg-primary-600 text-white text-center mt-2"
+                  >
+                    {t('get_started')}
+                  </Link>
+                </>
               )}
             </div>
           </div>

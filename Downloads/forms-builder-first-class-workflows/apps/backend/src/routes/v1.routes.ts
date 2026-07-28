@@ -19,6 +19,8 @@ import dataSourceRoutes from './data-source.routes';
 import documentRoutes from './document.routes';
 import docGenRoutes from './docgen.routes';
 import featureRoutes from './feature.routes';
+import contactRoutes from './contact.routes';
+import formStylePresetRoutes from './form-style-preset.routes';
 
 
 const v1Router = Router();
@@ -44,6 +46,8 @@ v1Router.use('/data-sources', dataSourceRoutes);
 v1Router.use('/documents', documentRoutes);
 v1Router.use('/docgen', docGenRoutes);
 v1Router.use('/features', featureRoutes);
+v1Router.use('/contact', contactRoutes);
+v1Router.use('/form-style-presets', formStylePresetRoutes);
 
 
 export { v1Router };

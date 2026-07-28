@@ -40,7 +40,8 @@ import {
   NetworkingConfig,
   CommunicationConfig,
   UtilityConfig,
-  CustomFinishPageConfig
+  CustomFinishPageConfig,
+  AiGenerateConfig
 } from './workflow-config';
 import { usePluginsOptional } from '@/lib/plugin-context';
 
@@ -163,6 +164,8 @@ export function WorkflowPropertiesPanel({
          )}
 
         {(action.type === 'api_call' || action.type === 'webhook') && <ApiCallConfig {...commonProps} />}
+
+        {action.type === 'ai_generate' && <AiGenerateConfig {...commonProps} />}
 
         {action.type === 'delay' && <DelayConfig {...commonProps} />}
 

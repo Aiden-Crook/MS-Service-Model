@@ -546,6 +546,14 @@ export function WorkflowBuilder() {
            type: 'any',
            source: 'workflow'
         });
+      } else if (action.type === 'ai_generate' && action.config.targetVariable) {
+        vars.push({
+           id: `var-${action.id}`,
+           name: action.config.targetVariable,
+           label: `AI Output: ${action.config.targetVariable}`,
+           type: 'string',
+           source: 'workflow'
+        });
       } else if (action.type === 'approval_request') {
         // Add approval variables
         vars.push({
@@ -802,10 +810,42 @@ export function WorkflowBuilder() {
                           <SelectItem value="on_approve">On Approval</SelectItem>
                           <SelectItem value="on_reject">On Rejection</SelectItem>
                           <SelectItem value="page_load">Page Load</SelectItem>
+                          <SelectItem value="page_complete">Page Complete</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
-                    
+
+                    {activeWorkflow.trigger.type === 'page_complete' && (
+                       <div className="space-y-2">
+                         <Label>Page</Label>
+                         <Select
+                            value={activeWorkflow.trigger.config?.pageId}
+                            onValueChange={(val) => handleUpdateWorkflow({
+                               ...activeWorkflow,
+                               trigger: {
+                                 ...activeWorkflow.trigger,
+                                 config: { ...activeWorkflow.trigger.config, pageId: val }
+                               }
+                            })}
+                         >
+                           <SelectTrigger>
+                             <SelectValue placeholder="Select a page" />
+                           </SelectTrigger>
+                           <SelectContent>
+                             {state.schema.pages.map(page => (
+                               <SelectItem key={page.id} value={page.id}>
+                                 {page.title || page.name}
+                               </SelectItem>
+                             ))}
+                           </SelectContent>
+                         </Select>
+                         <p className="text-xs text-gray-500">
+                           Runs when the submitter tries to move past this page. Add a &quot;Wait for Approval&quot; action
+                           to pause them here until an approver decides.
+                         </p>
+                       </div>
+                    )}
+
                     {activeWorkflow.trigger.type === 'field_change' && (
                        <div className="space-y-2">
                          <Label>Watch Field</Label>
@@ -925,7 +965,7 @@ export function WorkflowBuilder() {
         </div>
 
         <div className="grid gap-4">
-          {state.schema.workflows?.filter(workflow => !workflow.internal).map(workflow => (
+          {state.schema.workflows?.map(workflow => (
             <Card 
               key={workflow.id} 
               className="hover:border-blue-500 cursor-pointer transition-colors"
@@ -939,7 +979,12 @@ export function WorkflowBuilder() {
                   <div>
                     <h3 className="font-semibold text-gray-900">{workflow.name}</h3>
                     <p className="text-sm text-gray-500">
-                      Trigger: {workflow.trigger.type.replace(/_/g, ' ')} • {workflow.actions.length} actions
+                      Trigger: {workflow.trigger.type.replace(/_/g, ' ')}
+                      {workflow.trigger.type === 'page_complete' && (() => {
+                        const page = state.schema.pages.find(p => p.id === workflow.trigger.config?.pageId);
+                        return page ? ` (${page.title || page.name})` : ' (page not found)';
+                      })()}
+                      {' '}• {workflow.actions.length} actions
                     </p>
                   </div>
                 </div>
@@ -962,7 +1007,7 @@ export function WorkflowBuilder() {
             </Card>
           ))}
 
-          {(!state.schema.workflows || state.schema.workflows.filter(w => !w.internal).length === 0) && (
+          {(!state.schema.workflows || state.schema.workflows.length === 0) && (
             <div className="text-center py-12 border-2 border-dashed rounded-lg">
               <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                 <GitFork className="h-8 w-8 text-gray-400" />

@@ -515,11 +515,19 @@ export class FormService {
 
     // Update form with revision schema AND settings
     // We pass a comment indicating rollback
-    return await this.updateForm(formId, userId, {
+    const comment = `Rolled back to revision from ${revision.createdAt.toISOString()}`;
+    await this.updateForm(formId, userId, {
       schema: revision.schema,
       settings: settings,
-      comment: `Rolled back to revision from ${revision.createdAt.toISOString()}`
+      comment
     });
+
+    // formRepository.update() above only ever writes to draftSchema (by design - it's the
+    // same path every builder save goes through). A "restore" needs to actually take effect
+    // on the live form immediately, not silently sit in the draft until someone remembers to
+    // hit Publish separately - so promote it the same way a normal publish does, which also
+    // records this rollback as its own new revision for audit history.
+    return await formRepository.publish(formId, userId, comment);
   }
 
   async deleteForm(id: string, userId: string): Promise<boolean> {
@@ -706,6 +714,63 @@ export class FormService {
       logger.error(`Failed to get draft by token:`, error);
       return null;
     }
+  }
+
+  /** Called once a submission has been flipped to NEEDS_REVISION. Generates a single-use
+   * link back into the (already-submitted) form data and emails it if we have an address
+   * on file; the link is returned either way so the admin approvals UI can show/copy it. */
+  async returnSubmissionForRevision(submissionId: string, guestEmail?: string | null): Promise<string> {
+    const magicLinkToken = crypto.randomBytes(32).toString('hex');
+    const tokenExpires = new Date();
+    tokenExpires.setDate(tokenExpires.getDate() + 30);
+
+    await formRepository.setRevisionToken(submissionId, magicLinkToken, tokenExpires);
+
+    const submission = await formRepository.findSubmissionById(submissionId);
+    const form = submission ? await formRepository.findById(submission.formId) : null;
+    const link = `${process.env.FRONTEND_URL || 'http://192.168.68.100:3000'}/forms/${submission?.formId}?reviseToken=${magicLinkToken}`;
+
+    if (guestEmail) {
+      try {
+        const { emailService } = require('./email.service');
+        await emailService.sendMagicLink(guestEmail, form?.title || 'Untitled Form', link);
+      } catch (error) {
+        logger.error(`Failed to email revision link for submission ${submissionId}:`, error);
+      }
+    }
+
+    return link;
+  }
+
+  async getRevisionByToken(token: string): Promise<FormSubmissionEntity | null> {
+    try {
+      return await formRepository.findRevisionByToken(token);
+    } catch (error) {
+      logger.error('Failed to get revision by token:', error);
+      return null;
+    }
+  }
+
+  async submitRevision(token: string, data: any): Promise<FormSubmissionEntity> {
+    const submission = await formRepository.findRevisionByToken(token);
+    if (!submission) {
+      throw new Error('Invalid or expired revision link');
+    }
+
+    const updated = await formRepository.applyRevision(submission.id, data);
+
+    // Find the step that sent this submission back, and re-fire it with the revised data.
+    const returningApproval = await prisma.approval.findFirst({
+      where: { submissionId: submission.id, status: 'RETURNED' },
+      orderBy: { reviewedAt: 'desc' }
+    });
+
+    if (returningApproval) {
+      await workflowService.rewindWorkflow(submission.id, returningApproval.stepId)
+        .catch(err => logger.error(`Failed to rewind workflow after resubmission for ${submission.id}:`, err));
+    }
+
+    return updated;
   }
 
   async submitForm(
@@ -1100,6 +1165,17 @@ export class FormService {
     const field = this.findDataSourceField(form, dataSourceId);
     const dataSourceConfig = typeof field?.properties?.dataSource === 'object' ? field.properties.dataSource : null;
     return dataSourceConfig?.query || null;
+  }
+
+  // Same trust boundary as getDataSourceQueryTemplate: for an unauthenticated caller, which
+  // table/entity a table-mode binding reads must come from this server-loaded, published form
+  // schema — never from the client's own request — so a tampered request can't smuggle in a
+  // different table. Returns null if the matched field has no stored table binding (e.g. query
+  // mode, or no field references this data source at all).
+  getDataSourceObjectName(form: any, dataSourceId: string): string | null {
+    const field = this.findDataSourceField(form, dataSourceId);
+    const dataSourceConfig = typeof field?.properties?.dataSource === 'object' ? field.properties.dataSource : null;
+    return dataSourceConfig?.objectName || dataSourceConfig?.tableName || null;
   }
 
 }

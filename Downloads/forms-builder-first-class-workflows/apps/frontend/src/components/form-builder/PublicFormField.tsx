@@ -10,8 +10,9 @@ import { FormSchema } from '@/types/form-builder';
 import { getTranslatedField } from '@/utils/form-translation';
 import { usePluginsOptional } from '@/lib/plugin-context';
 import { PluginFieldRenderer } from './PluginFieldRenderer';
+import { Plugin } from '@/lib/plugin-service';
 
-import DOMPurify from 'dompurify';
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 interface PublicFormFieldProps {
   field: FormFieldType;
@@ -23,16 +24,15 @@ interface PublicFormFieldProps {
   language?: string;
   schema?: FormSchema;
   onFieldChange?: (fieldId: string, value: any) => void;
+  // A public, unauthenticated visitor has no tenant-authenticated session, so the
+  // auth-gated plugin context below is always empty for them - the parent page fetches
+  // this form's own tenant's enabled plugins via the public endpoint and passes them here.
+  publicPlugins?: Plugin[];
 }
 
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
-
-export function PublicFormField({ field: propField, value, onChange, submission, validationErrors = [], readOnly = false, language, schema, onFieldChange }: PublicFormFieldProps) {
+export function PublicFormField({ field: propField, value, onChange, submission, validationErrors = [], readOnly = false, language, schema, onFieldChange, publicPlugins }: PublicFormFieldProps) {
   const pluginContext = usePluginsOptional();
-  const plugins = pluginContext?.plugins || [];
+  const plugins = publicPlugins && publicPlugins.length > 0 ? publicPlugins : (pluginContext?.plugins || []);
 
   // Apply translation if language and schema are provided
   const translatedField = (language && schema) 
@@ -100,7 +100,7 @@ export function PublicFormField({ field: propField, value, onChange, submission,
             : "mb-2 block",
           field.required && "after:content-['*'] after:ml-0.5 after:text-red-500"
         )}
-        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(labelText, sanitizeConfig) }}
+        dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(labelText) }}
       />
     );
   };
@@ -111,12 +111,31 @@ export function PublicFormField({ field: propField, value, onChange, submission,
     return (
       <p 
         className="text-sm text-muted-foreground mb-2"
-        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(descText, sanitizeConfig) }}
+        dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(descText) }}
       />
     );
   };
 
   const renderInput = () => {
+    // "Hide input" is a generic property (Basic Settings, any field type) - a native
+    // field has no built-in "value only, no control" mode of its own, so the wrapper
+    // renders one uniformly here instead. Plugins keep deciding for themselves (e.g. the
+    // QR Code plugin still wants to show an image, not plain text), so this only takes
+    // over for fields with a real registry component.
+    if (FieldComponent && field.properties?.hideInput) {
+      const resolvedValue = value !== undefined && value !== null && value !== '' ? value : field.defaultValue;
+      const displayValue = substituteVariables(String(resolvedValue ?? ''), submission);
+      return (
+        <div className="text-sm text-foreground py-2 min-h-[2.5rem] flex items-center" style={containerStyles}>
+          {displayValue ? (
+            <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(displayValue) }} />
+          ) : (
+            <span className="text-muted-foreground italic">No default value set</span>
+          )}
+        </div>
+      );
+    }
+
     if (!FieldComponent) {
        // Check if it's a plugin
        const plugin = plugins.find(p => p.key === field.type);
@@ -161,14 +180,15 @@ export function PublicFormField({ field: propField, value, onChange, submission,
   // Special handling for non-input fields (Layout fields)
   if (['spacer', 'divider', 'disclosure'].includes(field.type)) {
     return (
-      <div className={field.customCss} style={containerStyles}>
+      <div id={`form-field-${field.id}`} className={field.customCss} style={containerStyles}>
         {renderInput()}
       </div>
     );
   }
 
   return (
-    <div className={field.customCss} style={containerStyles}>
+    // Stable id so the Summary field can scroll/focus a visitor straight to this field.
+    <div id={`form-field-${field.id}`} className={field.customCss} style={containerStyles}>
       {labelPosition === 'left' ? (
         <div className="flex flex-col md:flex-row md:items-start">
           {renderLabel()}
@@ -190,7 +210,7 @@ export function PublicFormField({ field: propField, value, onChange, submission,
             <p 
               key={index} 
               className="text-xs text-destructive"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(substituteVariables(error, submission), sanitizeConfig) }}
+              dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(substituteVariables(error, submission)) }}
             />
           ))}
         </div>

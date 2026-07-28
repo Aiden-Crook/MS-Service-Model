@@ -7,10 +7,11 @@ import { useEffect, useState, useRef, useMemo } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle, AlertCircle, Loader2, PenTool, RotateCcw, X, Info, AlertTriangle, Sparkles, Lock, Save } from 'lucide-react';
 import { FormSchema, FormField as FormFieldType, FormWorkflow, WorkflowAction, FormColumn, LayoutBlock } from '@/types/form-builder';
-import { substituteVariables, evaluateExpression, groupColumnsByRow, getColumnStyle } from '@/utils/form-utils';
+import { substituteVariables, evaluateExpression, groupColumnsByRow, getColumnStyle, findPageGateWorkflows } from '@/utils/form-utils';
 import { checkConditions, findFieldNameById } from '@/lib/condition-utils';
 import { PublicFormField } from '@/components/form-builder/PublicFormField';
 import { PluginRenderer } from '@/components/PluginRenderer';
+import { pluginApi, Plugin } from '@/lib/plugin-service';
 import { DebugProvider } from '@/components/form-builder/DebugContext';
 import { FormLayout } from '@/components/form-builder/FormLayout';
 import { API_BASE_URL, BACKEND_URL } from '@/lib/api';
@@ -20,7 +21,7 @@ import { Permission } from '@/types/rbac.types';
 import { FormAccessProvider } from '@/contexts/FormAccessContext';
 import { formsApi } from '@/lib/forms-api';
 import { offlineService } from '@/lib/offline-service';
-import DOMPurify from 'dompurify';
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 const GOOGLE_FONTS = [
   'Inter', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 
@@ -101,17 +102,13 @@ interface PublicFormData {
   isPublished: boolean;
   accessType: 'guest' | 'member' | 'authenticated';
   allowedAuthTypes?: string[];
+  tenantId?: string;
 }
 
 
 interface FormSubmission {
   [key: string]: any;
 }
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
 
 export default function PublicFormPage() {
   const params = useParams();
@@ -129,6 +126,7 @@ export default function PublicFormPage() {
   const showDebugHelper = isTestMode && isAuthenticated && hasPermission(Permission.EDIT_FORMS);
 
   const [form, setForm] = useState<PublicFormData | null>(null);
+  const [publicPlugins, setPublicPlugins] = useState<Plugin[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -163,6 +161,8 @@ export default function PublicFormPage() {
   const [showGuestEmailDialog, setShowGuestEmailDialog] = useState(false);
   const [guestEmailInput, setGuestEmailInput] = useState('');
   const [guestToken, setGuestToken] = useState<string | null>(null);
+  const [reviseToken, setReviseToken] = useState<string | null>(null);
+  const [reviseComment, setReviseComment] = useState<string | null>(null);
   const [repeatingSectionCounts, setRepeatingSectionCounts] = useState<Record<string, number>>({});
   const [validationErrors, setValidationErrors] = useState<Record<string, string[]>>({});
   const [pageApprovalStatus, setPageApprovalStatus] = useState<{
@@ -183,6 +183,41 @@ export default function PublicFormPage() {
       setGuestToken(token);
     }
   }, [formId, params, searchParams]);
+
+  // A public visitor isn't authenticated, so the auth-gated plugin context is always
+  // empty for them - fetch this form's own tenant's enabled form-field plugins directly
+  // once the tenantId is known, so plugin fields actually render on public forms.
+  useEffect(() => {
+    if (!form?.tenantId) return;
+    pluginApi.getPublicForTenant(form.tenantId)
+      .then(setPublicPlugins)
+      .catch((err) => console.error('Failed to load public plugins', err));
+  }, [form?.tenantId]);
+
+  // A reviewer sent this submission back for revision — load the submitter's own data
+  // (not a blank form) and show why, so the resubmit re-enters the chain at the right step.
+  useEffect(() => {
+    const token = searchParams.get('reviseToken');
+    if (!token || !formId) return;
+
+    setReviseToken(token);
+
+    formsApi.getRevision(formId, token)
+      .then((existing) => {
+        if (existing?.data) {
+          setSubmission(existing.data);
+        }
+        if (existing?.returnComment) setReviseComment(existing.returnComment);
+      })
+      .catch((error) => {
+        console.error('[PublicFormPage] Failed to load revision:', error);
+        addToast({
+          title: 'Link expired',
+          description: 'This revision link is no longer valid. Please contact whoever sent it to you.',
+          type: 'error'
+        });
+      });
+  }, [formId, searchParams]);
 
   const visiblePages = useMemo(() => {
     if (!form) return [];
@@ -379,7 +414,7 @@ export default function PublicFormPage() {
   // submitter was left waiting on and jump there instead of resetting to page 0.
   const resumeGatedPage = async (submissionId: string) => {
     if (!form) return;
-    const gatedPages = form.schema.pages.filter(p => p.approval?.enabled);
+    const gatedPages = form.schema.pages.filter(p => findPageGateWorkflows(form.schema.workflows, p.id).length > 0);
     if (gatedPages.length === 0) return;
 
     for (const page of gatedPages) {
@@ -859,7 +894,7 @@ export default function PublicFormPage() {
                     currentValue === lastAutoValue || 
                     currentValue === defaultValue
                 ) {
-                    const sanitizedSubstituted = DOMPurify.sanitize(substituted, sanitizeConfig);
+                    const sanitizedSubstituted = sanitizeFormHtml(substituted);
                     if (currentValue !== sanitizedSubstituted) {
                         updates[field.name] = sanitizedSubstituted;
                         autoFilledDefaultsRef.current[field.name] = sanitizedSubstituted;
@@ -1266,21 +1301,83 @@ export default function PublicFormPage() {
         }
     }
 
-    // 3. Generate mock data
+    // 3. Generate mock data, tailored per field type so the value is actually
+    // valid for that field (a bare string doesn't make sense as a radio/number
+    // value, and some types - file, signature, etc - can't be mocked at all).
+    const NOT_MOCKABLE = ['file', 'signature', 'lookup', 'datagrid', 'location', 'hidden', 'label', 'static', 'button', 'divider', 'spacer', 'section', 'summary', 'disclosure', 'datasource', 'calculation', 'password'];
     const mock: Record<string, any> = {};
+    const skipped: string[] = [];
+
     allFields.forEach(f => {
-      if (f.type === 'text' && f.dataType === 'number') mock[f.name] = 123;
-      else if (f.type === 'text') mock[f.name] = `Test ${f.label}`;
-      else if (f.type === 'checkbox') mock[f.name] = true;
-      else if (f.type === 'date') mock[f.name] = new Date().toISOString().split('T')[0];
-      else if (f.type === 'select' || f.type === 'multiselect') mock[f.name] = f.properties.options?.[0]?.value || 'option1';
-      else if (['email'].includes(f.type)) mock[f.name] = 'test@example.com';
-      else if (['phone'].includes(f.type)) mock[f.name] = '555-0123';
-      else mock[f.name] = 'test-value';
+      if (NOT_MOCKABLE.includes(f.type)) {
+        if (f.required) skipped.push(f.label || f.name);
+        return;
+      }
+
+      const opts = f.properties?.options;
+      const min = f.properties?.min;
+      const max = f.properties?.max;
+
+      switch (f.type) {
+        case 'text':
+          mock[f.name] = f.dataType === 'number' ? 123 : `Test ${f.label}`;
+          break;
+        case 'textarea':
+          mock[f.name] = `This is sample test data for ${f.label}.`;
+          break;
+        case 'rich_text':
+          mock[f.name] = `<p>Sample ${f.label} content for testing.</p>`;
+          break;
+        case 'number':
+          mock[f.name] = min !== undefined && max !== undefined ? Math.round((min + max) / 2) : (min !== undefined ? min + 10 : 100);
+          break;
+        case 'email':
+          mock[f.name] = 'test@example.com';
+          break;
+        case 'phone':
+          mock[f.name] = '555-0123';
+          break;
+        case 'url':
+          mock[f.name] = 'https://example.com';
+          break;
+        case 'date':
+          mock[f.name] = new Date().toISOString().split('T')[0];
+          break;
+        case 'radio':
+        case 'select':
+          mock[f.name] = opts?.[0]?.value ?? 'option1';
+          break;
+        case 'multiselect':
+        case 'checkbox':
+          // Checkbox is a multi-select option group here, not a single boolean.
+          mock[f.name] = opts?.[0] ? [opts[0].value] : [];
+          break;
+        case 'switch':
+          mock[f.name] = true;
+          break;
+        case 'rating':
+          mock[f.name] = max ? Math.ceil(max / 2) : 3;
+          break;
+        case 'slider':
+        case 'range':
+          mock[f.name] = Math.round(((min ?? 0) + (max ?? 100)) / 2);
+          break;
+        case 'address':
+          mock[f.name] = { street: '123 Main St', city: 'Springfield', state: 'IL', zip: '62704', country: 'US' };
+          break;
+        default:
+          mock[f.name] = `Test ${f.label}`;
+      }
     });
-    
+
     setSubmission(prev => ({ ...prev, ...mock }));
-    addToast({ title: 'Generated', description: 'Form prefilled with generated test data', type: 'info' });
+    addToast({
+      title: 'Generated',
+      description: skipped.length > 0
+        ? `Form prefilled with test data. Still need manual input: ${skipped.join(', ')}.`
+        : 'Form prefilled with generated test data',
+      type: skipped.length > 0 ? 'warning' : 'info'
+    });
   };
 
   const loadForm = async () => {
@@ -1536,8 +1633,9 @@ export default function PublicFormPage() {
     // If multi-page and not on last page, go to next page
     if (form.schema.settings.layout === 'stepper' && currentPageIndex < visiblePages.length - 1) {
       const currentPage = visiblePages[currentPageIndex];
+      const isGated = findPageGateWorkflows(form.schema.workflows, currentPage.id).length > 0;
 
-      if (currentPage.approval?.enabled) {
+      if (isGated) {
         const canAdvance = await requestPageApproval(currentPage);
         if (!canAdvance) return;
       }
@@ -1621,13 +1719,15 @@ export default function PublicFormPage() {
       const mode = searchParams.get('mode');
       const isTestMode = mode === 'test';
       
-      const result = await formsApi.submitForm(formId, {
-        ...processedSubmission,
-        assignmentId: assignmentId || undefined,
-        submittedAt: new Date().toISOString(),
-        formVersionId: versionId || undefined,
-        isTestMode
-      });
+      const result = reviseToken
+        ? await formsApi.submitRevision(formId, reviseToken, processedSubmission)
+        : await formsApi.submitForm(formId, {
+            ...processedSubmission,
+            assignmentId: assignmentId || undefined,
+            submittedAt: new Date().toISOString(),
+            formVersionId: versionId || undefined,
+            isTestMode
+          });
 
       // console.log('Submission Result:', result);
 
@@ -2105,7 +2205,7 @@ export default function PublicFormPage() {
 
                             return (
                               <div key={field.id} className="flex flex-col sm:flex-row sm:justify-between py-2 border-b border-border last:border-0">
-                                <span className="text-sm sm:text-base font-medium text-foreground mb-1 sm:mb-0 sm:w-1/3" dangerouslySetInnerHTML={{ __html: substituteVariables(field.label, submission) }} />
+                                <span className="text-sm sm:text-base font-medium text-foreground mb-1 sm:mb-0 sm:w-1/3" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(substituteVariables(field.label, submission)) }} />
                                 <div className="text-sm sm:text-base text-foreground sm:w-2/3 sm:text-right break-words">
                                   {formatValue(field, submission[field.name])}
                                 </div>
@@ -2160,7 +2260,7 @@ export default function PublicFormPage() {
             
             <div 
               className="text-lg text-muted-foreground mb-8 prose dark:prose-invert mx-auto" 
-              dangerouslySetInnerHTML={{ __html: customFinishPage.content || '' }} 
+              dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(customFinishPage.content || '') }}
             />
 
             {customFinishPage.buttonText && (
@@ -2188,7 +2288,7 @@ export default function PublicFormPage() {
       return (
         <div 
           className="h-full w-full bg-background" 
-          dangerouslySetInnerHTML={{ __html: customContent }} 
+          dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(customContent) }}
         />
       );
     }
@@ -2209,7 +2309,7 @@ export default function PublicFormPage() {
           </h1>
           
           {hasHtml ? (
-             <div className="text-lg text-muted-foreground mb-8 prose dark:prose-invert mx-auto" dangerouslySetInnerHTML={{ __html: finalSuccessMessage }} />
+             <div className="text-lg text-muted-foreground mb-8 prose dark:prose-invert mx-auto" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(finalSuccessMessage) }} />
           ) : (
              <p className="text-lg text-muted-foreground mb-8">{finalSuccessMessage}</p>
           )}
@@ -2326,6 +2426,13 @@ export default function PublicFormPage() {
       <style>{dynamicStyles}</style>
       {/* Form Header */}
 
+      {reviseToken && (
+        <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+          <p className="font-semibold">This submission was sent back for changes</p>
+          {reviseComment && <p className="text-sm mt-1">"{reviseComment}"</p>}
+          <p className="text-sm mt-1 text-amber-700">Update the fields below and resubmit.</p>
+        </div>
+      )}
 
       {/* Form Content */}
       <form 
@@ -2579,6 +2686,8 @@ export default function PublicFormPage() {
                                                           }}
                                                           submission={rowScopedSubmission}
                                                           validationErrors={validationErrors[`${field.id}_${rowIndex}`]}
+                                                          publicPlugins={publicPlugins}
+                                                          schema={form?.schema}
                                                         />
                                                       </div>
                                                   ))}
@@ -2685,6 +2794,8 @@ export default function PublicFormPage() {
                                                 }}
                                                 submission={submission}
                                                 validationErrors={validationErrors[field.id]}
+                                                publicPlugins={publicPlugins}
+                                                schema={form?.schema}
                                               />
                                             </div>
                                         ))}
@@ -2803,19 +2914,19 @@ export default function PublicFormPage() {
       case 'header':
         return (
           <div className="w-full bg-card shadow-sm border-b border-border" style={{ textAlign: block.config?.alignment || 'left' }}>
-             <div className="px-8 py-4 text-foreground" dangerouslySetInnerHTML={{ __html: block.content || '' }} />
+             <div className="px-8 py-4 text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(block.content || '') }} />
           </div>
         );
       case 'footer':
         return (
           <div className="w-full bg-card border-t border-border mt-auto" style={{ textAlign: block.config?.alignment || 'left' }}>
-            <div className="px-8 py-4 text-foreground" dangerouslySetInnerHTML={{ __html: block.content || '' }} />
+            <div className="px-8 py-4 text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(block.content || '') }} />
           </div>
         );
       case 'form':
         return renderFormContent();
       case 'html':
-         return <div className="w-full" dangerouslySetInnerHTML={{ __html: block.content || '' }} />;
+         return <div className="w-full" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(block.content || '') }} />;
       case 'image':
          return (
            <div className={`w-full flex justify-${block.config?.alignment === 'center' ? 'center' : block.config?.alignment === 'right' ? 'end' : 'start'} p-4`}>
@@ -2858,7 +2969,7 @@ export default function PublicFormPage() {
     }
   };
 
-  const isDark = form.schema.settings.theme === 'dark';
+  const isDark = form.schema.settings?.theme === 'dark';
   // Default colors based on theme (Zinc palette)
   const defaultTextColor = isDark ? '#ffffff' : '#09090b';
   const defaultBgColor = isDark ? '#09090b' : '#ffffff';
@@ -3021,7 +3132,7 @@ export default function PublicFormPage() {
           >
              <div 
                className="px-8 py-4 text-foreground"
-               dangerouslySetInnerHTML={{ __html: form.schema.settings?.header?.content || '' }}
+               dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(form.schema.settings?.header?.content || '') }}
              />
           </div>
         )}
@@ -3038,7 +3149,7 @@ export default function PublicFormPage() {
           >
             <div 
               className="px-8 py-4 text-foreground"
-              dangerouslySetInnerHTML={{ __html: form.schema.settings?.footer?.content || '' }}
+              dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(form.schema.settings?.footer?.content || '') }}
             />
           </div>
         )}

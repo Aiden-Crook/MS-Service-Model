@@ -30,6 +30,8 @@ model Organization {
   enabledFeatures  OrganizationFeature[]
   tenants          Tenant[]
   users            User[]
+  plugins          Plugin[]
+  formStylePresets FormStylePreset[]
 
   @@map("organizations")
 }
@@ -63,9 +65,9 @@ model Tenant {
   pluginInstallations PluginInstallation[]
   members             TenantMember[]
 
-  ssoConfig           TenantSSOConfig?
-  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  workflows           Workflow[]
+  ssoConfig    TenantSSOConfig?
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workflows    Workflow[]
 
   @@index([organizationId])
   @@map("tenants")
@@ -105,30 +107,32 @@ model TenantMember {
 }
 
 model User {
-  id                String            @id @default(cuid())
-  email             String            @unique
-  name              String?
-  password          String
-  role              String            @default("user")
-  department        String?
-  language          String            @default("en-US")
-  timezone          String            @default("UTC")
-  isActive          Boolean           @default(true)
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  organizationId    String?
-  auditLogs         AuditLog[]
-  documents         Document[]
-  featureUsageLogs  FeatureUsageLog[]
-  folders           Folder[]
-  formRevisions     FormRevision[]
-  submissions       FormSubmission[]
-  forms             Form[]
-  fragments         Fragment[]
-  integrations      Integration[]
-  tenantMemberships TenantMember[]
-  organization      Organization?     @relation(fields: [organizationId], references: [id])
-  workflows         Workflow[]
+  id                 String             @id @default(cuid())
+  email              String             @unique
+  name               String?
+  password           String
+  role               String             @default("user")
+  department         String?
+  language           String             @default("en-US")
+  timezone           String             @default("UTC")
+  isActive           Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  organizationId     String?
+  auditLogs          AuditLog[]
+  documents          Document[]
+  featureUsageLogs   FeatureUsageLog[]
+  folders            Folder[]
+  formComments       FormComment[]
+  formCommentReplies FormCommentReply[]
+  formRevisions      FormRevision[]
+  submissions        FormSubmission[]
+  forms              Form[]
+  fragments          Fragment[]
+  integrations       Integration[]
+  tenantMemberships  TenantMember[]
+  organization       Organization?      @relation(fields: [organizationId], references: [id])
+  workflows          Workflow[]
 
   @@index([organizationId])
   @@map("users")
@@ -156,20 +160,20 @@ model Content {
 }
 
 model Image {
-  id              String           @id @default(cuid())
-  filename        String
-  originalName    String
-  url             String
-  alt             String?
-  width           Int?
-  height          Int?
-  size            Int
-  mimeType        String
-  uploadedAt      DateTime         @default(now())
-  tenantId        String?
-  contentImages   ContentImage[]
+  id            String         @id @default(cuid())
+  filename      String
+  originalName  String
+  url           String
+  alt           String?
+  width         Int?
+  height        Int?
+  size          Int
+  mimeType      String
+  uploadedAt    DateTime       @default(now())
+  tenantId      String?
+  contentImages ContentImage[]
 
-  tenant          Tenant?          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId])
   @@map("images")
@@ -256,6 +260,7 @@ model Form {
   backupSchedule   BackupSchedule?
   assignments      FormAssignment[]
   backups          FormBackup[]
+  comments         FormComment[]
   revisions        FormRevision[]
   schedules        FormSchedule[]
   submissions      FormSubmission[]
@@ -333,6 +338,37 @@ model FormRevision {
   form      Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
 
   @@map("form_revisions")
+}
+
+model FormComment {
+  id         String             @id @default(cuid())
+  formId     String
+  userId     String
+  content    String
+  position   Json?
+  elementId  String?
+  isResolved Boolean            @default(false)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  form       Form               @relation(fields: [formId], references: [id], onDelete: Cascade)
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replies    FormCommentReply[]
+
+  @@index([formId])
+  @@map("form_comments")
+}
+
+model FormCommentReply {
+  id        String      @id @default(cuid())
+  commentId String
+  userId    String
+  content   String
+  createdAt DateTime    @default(now())
+  comment   FormComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([commentId])
+  @@map("form_comment_replies")
 }
 
 model FormSubmission {
@@ -520,26 +556,55 @@ model AuditLog {
 }
 
 model Plugin {
-  id            String               @id @default(cuid())
-  name          String
-  key           String               @unique
-  description   String?
-  version       String               @default("1.0.0")
-  author        String?
-  type          String
-  category      String               @default("custom")
-  configSchema  Json?
-  scriptUrl     String?
-  code          String?
-  compiledCode  String?
-  manifest      Json?
-  isPublic      Boolean              @default(false)
-  isVerified    Boolean              @default(false)
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @updatedAt
-  installations PluginInstallation[]
+  id             String               @id @default(cuid())
+  name           String
+  key            String               @unique
+  description    String?
+  version        String               @default("1.0.0")
+  author         String?
+  type           String
+  category       String               @default("custom")
+  configSchema   Json?
+  scriptUrl      String?
+  code           String?
+  compiledCode   String?
+  manifest       Json?
+  // For a tenant-owned plugin (organizationId set), isPublic means the owning org has
+  // opted to share it into the Store for other orgs to install - installing runs the
+  // plugin's code, not just reads data, so this is a bigger blast radius than the
+  // otherwise-analogous Fragment.isPublic. Only ever true for non-form-field plugins;
+  // form-field plugins stay private to their own org until real sandboxing exists.
+  isPublic       Boolean              @default(false)
+  isVerified     Boolean              @default(false)
+  // null = official/store plugin, authored only by superadmin. Non-null = a specific
+  // org's private plugin, visible/editable only by that org (or superadmin).
+  organizationId String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  installations  PluginInstallation[]
+  organization   Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@index([organizationId])
   @@map("plugins")
+}
+
+model FormStylePreset {
+  id             String        @id @default(cuid())
+  name           String
+  description    String?
+  // Same shape as FormSchema.settings.style (fontFamily, primaryColor, textColor,
+  // backgroundColor, inputBackground, borderColor, borderRadius, boxShadow, width, etc.)
+  // - applied by copying it wholesale onto the target form's schema.settings.style.
+  style          Json
+  // null = official/built-in preset (e.g. brand themes), available to every org.
+  // Non-null = a specific org's own saved preset, visible/editable only by that org (or superadmin).
+  organizationId String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("form_style_presets")
 }
 
 model PluginInstallation {
@@ -604,6 +669,3 @@ model FeatureUsageLog {
   @@index([createdAt])
   @@map("feature_usage_logs")
 }
-
-
-

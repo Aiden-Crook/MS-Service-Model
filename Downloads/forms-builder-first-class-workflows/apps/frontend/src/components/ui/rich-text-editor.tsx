@@ -3,8 +3,6 @@
 import React from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import Underline from '@tiptap/extension-underline';
-import Link from '@tiptap/extension-link';
 import { cn } from '@/lib/utils';
 import { Bold, Italic, Strikethrough, Underline as UnderlineIcon, List, ListOrdered, Link as LinkIcon, Undo, Redo } from 'lucide-react';
 
@@ -28,11 +26,14 @@ export function RichTextEditor({
   minHeight = '150px'
 }: RichTextEditorProps) {
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
-      StarterKit,
-      Underline,
-      Link.configure({
-        openOnClick: false,
+      // StarterKit v3 already bundles Link and Underline - adding them again as
+      // separate extensions throws a duplicate-extension-name error at editor
+      // init (caught by the field's ErrorBoundary as an opaque "cannot render"
+      // fallback). Configure them through StarterKit's own options instead.
+      StarterKit.configure({
+        link: { openOnClick: false },
       }),
     ],
     content: value,
@@ -64,7 +65,7 @@ export function RichTextEditor({
     <button
       onClick={(e) => { e.preventDefault(); onClick(); }}
       className={cn(
-        "p-1.5 rounded-md transition-colors hover:bg-muted",
+        "p-2.5 rounded-md transition-colors hover:bg-muted",
         active ? "bg-muted text-foreground" : "text-muted-foreground"
       )}
       title={title}

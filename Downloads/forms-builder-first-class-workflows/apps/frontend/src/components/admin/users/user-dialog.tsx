@@ -231,7 +231,7 @@ export function UserDialog({
                             <Select 
                                 onValueChange={field.onChange} 
                                 defaultValue={field.value}
-                                disabled={currentUser?.role !== 'superadmin' && currentUser?.role !== 'org_admin'}
+                                disabled={currentUser?.role !== 'superadmin' && currentUser?.role !== 'org_admin' && currentUser?.role !== 'org_owner'}
                             >
                                 <FormControl>
                                     <SelectTrigger>
@@ -240,7 +240,8 @@ export function UserDialog({
                                 </FormControl>
                                 <SelectContent>
                                     <SelectItem value="user">User</SelectItem>
-                                    <SelectItem value="org_admin">Org Owner</SelectItem>
+                                    <SelectItem value="org_admin">Org Admin</SelectItem>
+                                    <SelectItem value="org_owner">Org Owner</SelectItem>
                                     {currentUser?.role === 'superadmin' && (
                                         <SelectItem value="superadmin">Superadmin</SelectItem>
                                     )}

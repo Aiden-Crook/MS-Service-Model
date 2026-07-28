@@ -3,6 +3,28 @@ import { ImageService } from '../services/image.service';
 import { logger } from '../utils/logger';
 import multer from 'multer';
 import { AuthenticatedRequest } from '../types/auth.types';
+import { verifyFileContent } from '../utils/file-validation';
+
+// Allow images and common document types. Explicit raster formats only - no
+// "image/*" wildcard, which would also match image/svg+xml. SVG is script-capable
+// XML that browsers execute on direct navigation even with a correct Content-Type,
+// so it must never be treated as a plain image upload regardless of what any
+// downstream image-processing library happens to support in a given environment.
+const ALLOWED_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/plain',
+  'text/csv',
+  'application/zip',
+  'application/json'
+];
 
 // Configure multer for memory storage
 const upload = multer({
@@ -11,20 +33,7 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024, // 10MB limit
   },
   fileFilter: (req, file, cb) => {
-    // Allow images and common document types
-    const allowedMimeTypes = [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-excel',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'text/plain',
-      'text/csv',
-      'application/zip',
-      'application/json'
-    ];
-    
-    if (file.mimetype.startsWith('image/') || allowedMimeTypes.includes(file.mimetype)) {
+    if (ALLOWED_IMAGE_MIME_TYPES.includes(file.mimetype)) {
       cb(null, true);
     } else {
       cb(new Error('File type not supported'));
@@ -41,10 +50,6 @@ export class ImageController {
 
   getAllImages = async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
     try {
-      if (!req.user) {
-        res.status(401).json({ success: false, error: 'Unauthorized' });
-        return;
-      }
       const images = await this.imageService.getAllImages();
       res.json({
         success: true,
@@ -58,10 +63,6 @@ export class ImageController {
 
   getImageById = async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
     try {
-      if (!req.user) {
-        res.status(401).json({ success: false, error: 'Unauthorized' });
-        return;
-      }
       const { id } = req.params;
       const image = await this.imageService.getImageById(id);
 
@@ -86,11 +87,6 @@ export class ImageController {
     upload.single('image'),
     async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
       try {
-        if (!req.user) {
-          res.status(401).json({ success: false, error: 'Unauthorized' });
-          return;
-        }
-
         if (!req.file) {
           res.status(400).json({
             success: false,
@@ -105,6 +101,16 @@ export class ImageController {
 
         const { buffer, originalname, mimetype } = req.file;
         const { submissionId, type } = req.body;
+
+        const validation = await verifyFileContent(buffer, mimetype, ALLOWED_IMAGE_MIME_TYPES);
+        if (!validation.valid) {
+          logger.warn(`Image upload rejected: ${validation.reason}`, { originalname, claimedMimeType: mimetype, userId });
+          res.status(400).json({
+            success: false,
+            error: 'File content does not match an allowed file type'
+          });
+          return;
+        }
 
         const { image } = await this.imageService.processAndSaveImage(
           buffer, 
@@ -146,10 +152,6 @@ export class ImageController {
 
   getImagesByContentId = async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
     try {
-      if (!req.user) {
-        res.status(401).json({ success: false, error: 'Unauthorized' });
-        return;
-      }
       const { contentId } = req.params;
       const images = await this.imageService.getImagesByContentId(contentId);
 

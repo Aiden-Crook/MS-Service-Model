@@ -4,6 +4,7 @@ import { FormService } from '../services/form.service';
 import { AppError } from '../utils/AppError';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../types/auth.types';
+import { isGlobalTenantAdmin } from '../middleware/auth.middleware';
 import { GlobalRole } from '../types/rbac.types';
 
 export class DataSourceController {
@@ -125,21 +126,42 @@ export class DataSourceController {
       const params = req.query as any;
 
       let authoritativeQueryTemplate: string | undefined;
+      let authoritativeObjectName: string | undefined;
+      const formId = params._formId;
 
-      // Access Control Logic
-      if (!userId) {
-        // Public access requires valid form context
-        const formId = params._formId;
+      // Access Control Logic. The discriminator is whether this is a genuine form-fill request
+      // (identified by _formId being present) — NOT whether the caller happens to have a
+      // session. A logged-in user filling someone else's public form is just as untrusted, for
+      // this data source's purposes, as an anonymous filler: they must go through the same
+      // form-schema-reference check and never get to supply their own query/config overrides.
+      // Only a call with no form context at all (the admin/builder canvas testing its own data
+      // source directly) is treated as a trusted, tenant-scoped admin action.
+      if (formId) {
         const versionId = params._versionId;
         const password = params._password;
 
-        if (!formId) {
-          throw new AppError('Unauthorized: Authentication or Form Context required', 401);
-        }
-
         // Validate Form Access
         const formService = new FormService();
-        const form = await formService.getPublicForm(formId, versionId, password);
+        let form = await formService.getPublicForm(formId, versionId, password);
+
+        // Preview/"Test" mode: the form-builder's Test view loads an unpublished draft via the
+        // authenticated /forms/:id endpoint (FormController.getForm), which allows the owning
+        // user to see it before publishing. Data-source-bound fields rendered on that same page
+        // hit this route too, so mirror that endpoint's ownership/tenant check here rather than
+        // rejecting every unpublished-draft preview via the publish-only getPublicForm check
+        // above. Only applies when no specific versionId was requested, matching getForm's own
+        // "current draft" behavior.
+        if (!form && !versionId) {
+          const draftForm = await formService.getForm(formId);
+          const userRole = req.user?.role;
+          const ownsForm = !!draftForm && !!userId &&
+            (userRole === GlobalRole.SUPER_ADMIN || draftForm.userId === userId) &&
+            (userRole === GlobalRole.SUPER_ADMIN || !req.tenantId || !draftForm.tenantId || draftForm.tenantId === req.tenantId);
+
+          if (ownsForm) {
+            form = { ...draftForm, schema: (draftForm as any).draftSchema || draftForm.schema } as any;
+          }
+        }
 
         if (!form) {
           throw new AppError('Access denied: Invalid form or credentials', 403);
@@ -156,14 +178,24 @@ export class DataSourceController {
         // smuggle in different SQL. Non-database types and table-mode bindings are unaffected
         // (this resolves to null for them).
         authoritativeQueryTemplate = formService.getDataSourceQueryTemplate(form, id) || undefined;
+
+        // Table-mode bindings identify which table to read via objectName/tableName, which
+        // execute() strips from an unauthenticated request's params (PUBLIC_EXECUTE_ALLOWED_KEYS)
+        // for the same reason query text is never trusted from the client above — so resolve it
+        // from the same server-loaded, published form schema instead.
+        authoritativeObjectName = formService.getDataSourceObjectName(form, id) || undefined;
       } else {
-        // Authenticated caller: this route uses optionalAuthenticateToken (not protect +
-        // requireTenantMembership, since it must also serve anonymous public form-fills above),
-        // so tenant membership isn't verified by route middleware here — check it explicitly.
-        // req.tenantId itself is derived from the client-controllable x-tenant-id header when no
-        // subdomain resolved it, so its mere presence proves nothing without this check.
-        const isGlobalAdmin = [GlobalRole.SUPER_ADMIN, GlobalRole.ORG_ADMIN, GlobalRole.ORG_OWNER].includes(req.user?.role as GlobalRole);
-        if (!isGlobalAdmin) {
+        if (!userId) {
+          throw new AppError('Unauthorized: Authentication or Form Context required', 401);
+        }
+
+        // Admin/builder canvas call testing the raw data source directly: this route uses
+        // optionalAuthenticateToken (not protect + requireTenantMembership, since it must also
+        // serve form-fill requests above), so tenant membership isn't verified by route
+        // middleware here — check it explicitly. req.tenantId itself is derived from the
+        // client-controllable x-tenant-id header when no subdomain resolved it, so its mere
+        // presence proves nothing without this check.
+        if (!isGlobalTenantAdmin(req.user?.role)) {
           if (!req.tenantId) {
             throw new AppError('Tenant ID is required', 400);
           }
@@ -173,7 +205,12 @@ export class DataSourceController {
         }
       }
 
-      const data = await this.dataSourceService.execute(id, userId, params, !!userId, authoritativeQueryTemplate, req.tenantId);
+      // isAuthenticated here means "trusted admin/builder call" (full param/config override
+      // trust) — not merely "has a valid session." A form-fill request (formId present) always
+      // gets the restricted, allowlisted trust level, whether or not its caller happens to be
+      // logged in.
+      const isTrustedAdminCall = !formId;
+      const data = await this.dataSourceService.execute(id, userId, params, isTrustedAdminCall, authoritativeQueryTemplate, req.tenantId, authoritativeObjectName);
       res.json(data);
     } catch (error: any) {
       logger.error('Error executing data source:', error);

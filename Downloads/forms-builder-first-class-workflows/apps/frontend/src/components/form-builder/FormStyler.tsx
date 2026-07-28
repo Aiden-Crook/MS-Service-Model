@@ -28,8 +28,9 @@ import { CSS } from '@dnd-kit/utilities';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { useI18n } from '@/lib/i18n-context';
 import { useFeatures } from '@/hooks/useFeatures';
-import DOMPurify from 'dompurify';
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 import { useToast } from '@/components/ui/use-toast';
+import { formStylePresetApi, FormStylePreset } from '@/lib/form-style-preset-service';
 
 // --- Constants ---
 const GOOGLE_FONTS = [
@@ -278,6 +279,14 @@ export function FormStyler() {
   }, [selectedBlockId, isConnected, updateMyPresence]);
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
   const [mobileSize, setMobileSize] = useState('375px');
+  const [stylePresets, setStylePresets] = useState<FormStylePreset[]>([]);
+  const [savingPreset, setSavingPreset] = useState(false);
+
+  useEffect(() => {
+    formStylePresetApi.list().then(setStylePresets).catch(() => {
+      // Non-critical - the preset picker just shows empty if this fails.
+    });
+  }, []);
   
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -343,7 +352,73 @@ export function FormStyler() {
     logUsage('custom-theming', 'update_style', { key, value });
     updateSettings(['style', key], value);
   };
-  
+
+  // A preset's `style` field holds { style, header?, footer? } - not just the flat
+  // visual style object - so an "advanced" theme can also carry a branded header/footer.
+  const applyStylePreset = (preset: FormStylePreset) => {
+    if (!isEnabled('custom-theming')) {
+      toast({
+        title: 'Premium Feature',
+        description: 'Custom theming is only available on higher plans.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    logUsage('custom-theming', 'apply_style_preset', { presetId: preset.id, presetName: preset.name });
+
+    const presetConfig = preset.style || {};
+    const presetStyle = presetConfig.style || presetConfig; // tolerate old flat-shape presets
+    const presetHeader = presetConfig.header;
+    const presetFooter = presetConfig.footer;
+
+    // Header/footer only actually render via the layoutBlocks array (see FormLayout),
+    // so rebuild it: drop any existing header/footer blocks, then re-insert fresh ones
+    // (header first, footer last) if this preset defines them.
+    let newBlocks = layoutBlocks.filter(b => b.type !== 'header' && b.type !== 'footer');
+    if (presetHeader?.enabled) {
+      newBlocks = [
+        { id: generateId(), type: 'header', content: presetHeader.content, config: { alignment: presetHeader.alignment || 'center' } },
+        ...newBlocks,
+      ];
+    }
+    if (presetFooter?.enabled) {
+      newBlocks = [
+        ...newBlocks,
+        { id: generateId(), type: 'footer', content: presetFooter.content, config: { alignment: presetFooter.alignment || 'center' } },
+      ];
+    }
+
+    const newSettings = {
+      ...settings,
+      style: presetStyle,
+      header: presetHeader ? { ...settings.header, ...presetHeader } : { ...settings.header, enabled: false },
+      footer: presetFooter ? { ...settings.footer, ...presetFooter } : { ...settings.footer, enabled: false },
+      layoutBlocks: newBlocks,
+    };
+
+    // Single dispatch so this is one history/undo step and applies atomically.
+    dispatch({ type: 'UPDATE_SCHEMA', payload: { settings: newSettings } });
+    toast({ title: 'Theme applied', description: `"${preset.name}" has been applied to this form.` });
+  };
+
+  const saveCurrentAsPreset = async () => {
+    const name = window.prompt('Name this style preset:');
+    if (!name) return;
+    setSavingPreset(true);
+    try {
+      const created = await formStylePresetApi.create({
+        name,
+        style: { style, header: settings.header, footer: settings.footer },
+      });
+      setStylePresets(prev => [...prev, created]);
+      toast({ title: 'Preset saved', description: `"${name}" is now available to apply to any form.` });
+    } catch (error) {
+      toast({ title: 'Failed to save preset', variant: 'destructive' });
+    } finally {
+      setSavingPreset(false);
+    }
+  };
+
   const updateBlock = (id: string, updates: Partial<LayoutBlock>) => {
     const newBlocks = layoutBlocks.map(b => b.id === id ? { ...b, ...updates } : b);
     
@@ -651,10 +726,7 @@ export function FormStyler() {
         return (
           <div 
             className={`p-4 min-h-[60px] text-${block.config?.alignment || 'left'}`}
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(block.content || `<span class="text-gray-400 italic">Empty ${block.type}...</span>`, {
-              ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-              ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-            }) }}
+            dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(block.content || `<span class="text-gray-400 italic">Empty ${block.type}...</span>`) }}
           />
         );
       case 'code':
@@ -743,10 +815,7 @@ export function FormStyler() {
                      {(block.config?.columns || []).map((col: any, columnIndex: number) => (
                          <div 
                             key={columnIndex} 
-                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(col.content || '<p>Empty column</p>', {
-                              ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-                              ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-                            }) }}
+                            dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(col.content || '<p>Empty column</p>') }}
                          />
                      ))}
                  </div>
@@ -830,6 +899,39 @@ export function FormStyler() {
     if (selectedBlockId === 'page') {
       return (
         <div className="space-y-6 animate-in slide-in-from-left-4 duration-200">
+          <div>
+            <h3 className="font-medium mb-4 flex items-center justify-between text-gray-900">
+              <span className="flex items-center"><Palette className="w-4 h-4 mr-2 text-blue-500"/> Theme Presets</span>
+            </h3>
+            <div className={cn("space-y-3", !isEnabled('custom-theming') && "opacity-50 pointer-events-none")}>
+              <div className="space-y-2">
+                <Label>Apply a saved theme</Label>
+                <Select value="" onValueChange={(val) => {
+                  const preset = stylePresets.find(p => p.id === val);
+                  if (preset) applyStylePreset(preset);
+                }}>
+                  <SelectTrigger><SelectValue placeholder={stylePresets.length ? "Choose a theme..." : "No themes saved yet"} /></SelectTrigger>
+                  <SelectContent>
+                    {stylePresets.map(preset => (
+                      <SelectItem key={preset.id} value={preset.id}>
+                        {preset.name}{preset.organizationId === null ? ' (Official)' : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={savingPreset}
+                onClick={saveCurrentAsPreset}
+              >
+                <Plus className="w-3.5 h-3.5 mr-1.5" /> Save current style as new theme
+              </Button>
+            </div>
+          </div>
+
           <div>
             <h3 className="font-medium mb-4 flex items-center justify-between text-gray-900">
               <span className="flex items-center"><Layout className="w-4 h-4 mr-2 text-blue-500"/> Page Layout</span>

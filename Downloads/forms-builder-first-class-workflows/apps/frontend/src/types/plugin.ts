@@ -12,6 +12,7 @@ export interface Plugin {
   manifest: any;
   isPublic: boolean;
   isVerified: boolean;
+  organizationId: string | null;
   installations?: PluginInstallation[];
 }
 

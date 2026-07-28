@@ -86,3 +86,9 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   
   [GlobalRole.USER]: [], // Base user has no inherent permissions without a tenant role
 };
+
+// The tenant-role picker UI (and SSO auto-provisioning) uses 'member' for what this table
+// calls 'editor' — the middle tier between Viewer and Admin. Alias it here so any
+// TenantMember with role 'member' gets real permissions instead of silently falling back
+// to [] via `ROLE_PERMISSIONS[tenantMember.role] || []`.
+ROLE_PERMISSIONS['member'] = ROLE_PERMISSIONS[TenantRole.EDITOR];

@@ -1,13 +1,39 @@
 import { prisma } from '../lib/prisma';
-import { workflowQueue, connection } from '../lib/queue';
-import { jobQueue } from '../lib/job-queue';
+import { workflowQueue, emailQueue, imageQueue, dataExportQueue, connection } from '../lib/queue';
 import bcrypt from 'bcryptjs';
 import { AppError } from '../utils/AppError';
 import { CloudflareService } from './cloudflare.service';
 import { logger } from '../utils/logger';
 import { getMetrics, clearMetrics } from '../middleware/metrics.middleware';
 
+// Maps the queue names historically used with the old in-memory job-queue stub
+// to the real BullMQ Queue instances, so callers keyed off those names keep working.
+const QUEUES_BY_NAME: Record<string, typeof workflowQueue> = {
+  'emails': emailQueue,
+  'image-processing': imageQueue,
+  'workflow-execution': workflowQueue,
+  'data-export': dataExportQueue,
+};
+
 export class SystemService {
+  // Was previously backed by an in-memory JobQueue stub that nothing ever added jobs to
+  // (real job dispatch has always gone through the BullMQ queues in lib/queue.ts), so every
+  // queue stat/health check silently reported empty/healthy regardless of the real queues'
+  // actual backlog or failure counts. This reads the real BullMQ state instead.
+  private static async getRealQueueStats(queueName: string) {
+    const queue = QUEUES_BY_NAME[queueName];
+    if (!queue) return undefined;
+
+    const counts = await queue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed');
+    return {
+      waiting: counts.waiting || 0,
+      active: counts.active || 0,
+      completed: counts.completed || 0,
+      failed: counts.failed || 0,
+      delayed: counts.delayed || 0,
+    };
+  }
+
   static async isInitialized() {
     try {
       const userCount = await prisma.user.count();
@@ -330,10 +356,10 @@ export class SystemService {
       prisma.image.findMany({ take: 10 })
     ]);
 
-    const emailQueueStats = await jobQueue.getStats('emails');
-    const imageQueueStats = await jobQueue.getStats('image-processing');
-    const workflowQueueStats = await jobQueue.getStats('workflow-execution');
-    const exportQueueStats = await jobQueue.getStats('data-export');
+    const emailQueueStats = await this.getRealQueueStats('emails');
+    const imageQueueStats = await this.getRealQueueStats('image-processing');
+    const workflowQueueStats = await this.getRealQueueStats('workflow-execution');
+    const exportQueueStats = await this.getRealQueueStats('data-export');
 
     const metrics = getMetrics();
 
@@ -496,10 +522,10 @@ export class SystemService {
   private static async checkQueues() {
     try {
       const stats = await Promise.all([
-        jobQueue.getStats('emails'),
-        jobQueue.getStats('image-processing'),
-        jobQueue.getStats('workflow-execution'),
-        jobQueue.getStats('data-export')
+        this.getRealQueueStats('emails'),
+        this.getRealQueueStats('image-processing'),
+        this.getRealQueueStats('workflow-execution'),
+        this.getRealQueueStats('data-export')
       ]);
 
       const totalWaiting = stats.reduce((sum, s) => sum + (s?.waiting || 0), 0);
@@ -564,7 +590,7 @@ export class SystemService {
   }
 
   private static async getQueuePerformance(queueName: string) {
-    const stats = await jobQueue.getStats(queueName);
+    const stats = await this.getRealQueueStats(queueName);
     if (!stats) return null;
 
     return {

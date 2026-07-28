@@ -236,7 +236,7 @@ function LoginPageContent() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated && user && !(window as any).__authInitializing) {
-      const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || tenantRole === 'admin';
+      const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || user.role === 'org_owner' || tenantRole === 'admin';
       const targetPath = isAdmin ? '/admin' : '/user';
       router.push(redirectParam || targetPath);
     }
@@ -323,7 +323,7 @@ function LoginPageContent() {
       >
         <Card className="border-none shadow-xl bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm">
           <CardHeader className="space-y-1 flex flex-col items-center pb-6">
-            <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-4 overflow-hidden shadow-sm transition-all duration-300 hover:shadow-md">
+            <div className="w-20 h-20 flex items-center justify-center mb-2">
               {isLoadingTenant ? (
                 <Loader2 className="h-8 w-8 animate-spin text-primary" style={tenant?.primaryColor ? { color: tenant.primaryColor } : undefined} />
               ) : tenant?.logo ? (
@@ -332,6 +332,11 @@ function LoginPageContent() {
                 <img src="/images/logo.png" alt="BD-S Forms" className="h-10 w-auto" />
               )}
             </div>
+            {!tenant?.logo && (
+              <p className="text-xs font-medium text-muted-foreground tracking-wide mb-2">
+                Born Digital Solutions
+              </p>
+            )}
             <CardTitle className="text-2xl font-bold tracking-tight text-center">
               {isSSO ? 'Sign in with SSO' : (tenant?.companyName ? `Welcome to ${tenant.companyName}` : 'Welcome back')}
             </CardTitle>

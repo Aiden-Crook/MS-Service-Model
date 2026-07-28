@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { approvalController } from '../controllers/approval.controller';
 import { authenticateToken, requirePermission } from '../middleware/auth.middleware';
+import { auditMiddleware } from '../middleware/audit.middleware';
 import { Permission } from '../types/rbac.types';
 
 const router = Router();
+router.use(auditMiddleware('Approval'));
 
 // Public routes (triggered by form workflows)
 router.post('/start', approvalController.startApproval.bind(approvalController));
@@ -29,5 +31,6 @@ router.use(authenticateToken);
 
 router.get('/my', approvalController.getMyApprovals.bind(approvalController));
 router.put('/:id/status', approvalController.updateStatus.bind(approvalController));
+router.get('/submissions/:submissionId/return-targets', approvalController.getReturnTargets.bind(approvalController));
 
 export default router;

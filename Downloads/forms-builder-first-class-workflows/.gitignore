@@ -57,3 +57,7 @@ backups/
 
 # Local git worktrees
 .worktrees/
+
+# Ad-hoc debug logs (can contain user IDs/roles from request traces)
+debug-logs.txt
+apps/backend/debug-logs.txt

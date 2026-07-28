@@ -4,6 +4,7 @@ import { FormRepository } from '../repositories/form.repository';
 import { CreateApprovalDTO, UpdateApprovalStatusDTO, CreateAssignmentDTO } from '../types/approval.types';
 import * as crypto from 'crypto';
 import { workflowService } from './workflow.service';
+import { formService } from './form.service';
 import { prisma } from '../lib/prisma';
 import { logger } from '../utils/logger';
 
@@ -59,19 +60,44 @@ export class ApprovalService {
   async updateApprovalStatus(id: string, data: UpdateApprovalStatusDTO) {
     const approval = await approvalRepository.updateStatus(id, data);
 
+    // Merge any field edits the reviewer made on their scoped page(s) (e.g. an
+    // "Outcome" field) into the submission before the workflow resumes, so
+    // downstream condition nodes see the reviewer's actual decision.
+    if (data.data && Object.keys(data.data).length > 0) {
+      await formRepository.updateSubmissionData(approval.submissionId, data.data);
+    }
+
     // If rejected, mark submission as rejected
     if (data.status === 'REJECTED') {
       await formRepository.updateSubmissionStatus(approval.submissionId, 'REJECTED');
     }
-    
+
     // If approved, mark submission as approved
     if (data.status === 'APPROVED') {
       await formRepository.updateSubmissionStatus(approval.submissionId, 'APPROVED');
     }
 
+    if (data.status === 'RETURNED') {
+      if (data.returnToStepId === 'submitter') {
+        // Pause here. The submission stays parked until the original submitter revises
+        // and resubmits, at which point resubmission re-triggers this same step.
+        await formRepository.updateSubmissionStatus(approval.submissionId, 'NEEDS_REVISION');
+        await workflowService.markExecutionAwaitingRevision(approval.submissionId, data.comments);
+        const submission = await formRepository.findSubmissionById(approval.submissionId);
+        await formService.returnSubmissionForRevision(approval.submissionId, submission?.guestEmail);
+      } else if (data.returnToStepId) {
+        logger.info(`[ApprovalService] Rewinding submission ${approval.submissionId} back to step ${data.returnToStepId}`);
+        await workflowService.rewindWorkflow(approval.submissionId, data.returnToStepId, data.comments)
+          .catch(err => logger.error('Failed to rewind workflow:', err));
+      }
+      // 'RETURNED' has its own control flow above; skip the normal APPROVED/REJECTED resume path.
+      await this.triggerApprovalWorkflows(approval, data.status);
+      return approval;
+    }
+
     // Resume waiting workflows
     // We look for ANY waiting execution for this submission.
-    // Logic: The workflow is paused at a "wait_for_approval" step (or similar), 
+    // Logic: The workflow is paused at a "wait_for_approval" step (or similar),
     // while the approval was created at an earlier "approval_request" step.
     // So we cannot match currentStepId === approval.stepId.
     const execution = await prisma.workflowExecution.findFirst({
@@ -92,6 +118,41 @@ export class ApprovalService {
     await this.triggerApprovalWorkflows(approval, data.status);
 
     return approval;
+  }
+
+  async getReturnTargets(submissionId: string, currentStepId?: string) {
+    const allowedReturnTargets = currentStepId
+      ? await this.findAllowedReturnTargets(submissionId, currentStepId)
+      : undefined;
+    return await approvalRepository.findReturnTargets(submissionId, allowedReturnTargets);
+  }
+
+  private async findAllowedReturnTargets(submissionId: string, stepId: string): Promise<string[] | undefined> {
+    const submission = await formRepository.findSubmissionById(submissionId);
+    if (!submission) return undefined;
+
+    const form = await formRepository.findById(submission.formId);
+    const schema = form?.schema as any;
+    if (!schema?.workflows) return undefined;
+
+    const findAction = (actions: any[]): any => {
+      for (const action of actions || []) {
+        if (action.id === stepId) return action;
+        const inChildren = findAction(action.children || []);
+        if (inChildren) return inChildren;
+        const inElse = findAction(action.elseChildren || []);
+        if (inElse) return inElse;
+      }
+      return undefined;
+    };
+
+    for (const workflow of schema.workflows) {
+      const action = findAction(workflow.actions || []);
+      if (action?.config?.allowedReturnTargets) {
+        return action.config.allowedReturnTargets;
+      }
+    }
+    return undefined;
   }
 
   private async triggerApprovalWorkflows(approval: any, status: string) {

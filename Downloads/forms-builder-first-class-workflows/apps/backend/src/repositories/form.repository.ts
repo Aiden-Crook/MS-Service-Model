@@ -754,6 +754,26 @@ export class FormRepository {
     }
   }
 
+  async updateSubmissionData(id: string, dataPatch: Record<string, any>): Promise<FormSubmissionEntity | null> {
+    try {
+      const existing = await prisma.formSubmission.findUnique({ where: { id } });
+      if (!existing) return null;
+      const existingData = typeof existing.data === 'string' ? JSON.parse(existing.data) : existing.data;
+      const mergedData = { ...(existingData || {}), ...dataPatch };
+
+      const submission = await prisma.formSubmission.update({
+        where: { id },
+        data: { data: mergedData },
+      });
+      return {
+        ...submission,
+        data: typeof submission.data === 'string' ? JSON.parse(submission.data) : submission.data,
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
   async countSubmissions(formId: string): Promise<number> {
     return await prisma.formSubmission.count({
       where: { formId },
@@ -870,6 +890,45 @@ export class FormRepository {
       });
       return { ...created, data: typeof created.data === 'string' ? JSON.parse(created.data) : created.data };
     }
+  }
+
+  /** Analogous to findDraftByToken, but for a submission an approver sent back for
+   * revision (status NEEDS_REVISION) rather than one still being filled out (DRAFT). */
+  async findRevisionByToken(token: string): Promise<FormSubmissionEntity | null> {
+    const submission = await prisma.formSubmission.findUnique({ where: { magicLinkToken: token } });
+
+    if (submission && submission.status === 'NEEDS_REVISION') {
+      if (submission.tokenExpires && submission.tokenExpires < new Date()) {
+        return null;
+      }
+      return {
+        ...submission,
+        data: typeof submission.data === 'string' ? JSON.parse(submission.data) : submission.data
+      };
+    }
+    return null;
+  }
+
+  async setRevisionToken(submissionId: string, magicLinkToken: string, tokenExpires: Date): Promise<void> {
+    await prisma.formSubmission.update({
+      where: { id: submissionId },
+      data: { magicLinkToken, tokenExpires }
+    });
+  }
+
+  /** Applies the submitter's edits and clears the single-use revision token. Status is
+   * set back to PENDING_APPROVAL by the caller once the workflow rewind is dispatched. */
+  async applyRevision(submissionId: string, data: any): Promise<FormSubmissionEntity> {
+    const updated = await prisma.formSubmission.update({
+      where: { id: submissionId },
+      data: {
+        data,
+        status: 'PENDING_APPROVAL',
+        magicLinkToken: null,
+        tokenExpires: null
+      }
+    });
+    return { ...updated, data: typeof updated.data === 'string' ? JSON.parse(updated.data) : updated.data };
   }
 }
 

@@ -7,16 +7,11 @@ import { useDataSource } from '@/hooks/useDataSource';
 import { substituteVariables } from '@/utils/form-utils';
 import { cn } from '@/lib/utils';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 export const SelectField: React.FC<FieldComponentProps> = (props) => {
   const { field, value, onChange, commonProps, placeholder, submission, validationErrors } = useFieldProps(props);
-  const { options: rawOptions, loading } = useDataSource(
+  const { options: rawOptions, data, loading } = useDataSource(
     field.properties?.dataSource,
     field.properties?.options || [],
     submission // Pass form data for variable substitution
@@ -26,6 +21,86 @@ export const SelectField: React.FC<FieldComponentProps> = (props) => {
     ...opt,
     label: substituteVariables(opt.label, submission)
   })), [rawOptions, submission]);
+
+  // When rendered directly as a select/multiselect (not delegated to by LookupField, which
+  // already resolves its own dataSource.mapping before calling onChange), apply any configured
+  // additional-field mapping / whole-object storage so selecting a data-source-bound option
+  // actually propagates mapped columns into the submission.
+  const applyMapping = props.applyDataSourceMapping !== false;
+  const dataSource = field.properties?.dataSource;
+  const valueKey = dataSource?.mapping?.value || dataSource?.valueKey || 'id';
+
+  // dataSource.mapping can make handleSelection store either the raw whole record, or a
+  // { value, answers } shape (see below) — unwrap either back to a primitive for display,
+  // mirroring the same normalization LookupField applies before it renders this component.
+  const normalizedValue = React.useMemo(() => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      if ('value' in value && 'answers' in value) {
+        const innerValue = value.value;
+        return (innerValue && typeof innerValue === 'object' && !Array.isArray(innerValue))
+          ? innerValue[valueKey]
+          : innerValue;
+      }
+      return value[valueKey];
+    }
+    if (Array.isArray(value)) {
+      return value.map((v: any) => {
+        if (v && typeof v === 'object' && 'value' in v && 'answers' in v) {
+          const innerV = v.value;
+          return (innerV && typeof innerV === 'object' && !Array.isArray(innerV)) ? innerV[valueKey] : innerV;
+        }
+        return (v && typeof v === 'object') ? v[valueKey] : v;
+      });
+    }
+    return value;
+  }, [value, valueKey]);
+
+  const handleSelection = (selectedValue: any) => {
+    if (!applyMapping || !dataSource?.mapping) {
+      onChange?.(selectedValue);
+      return;
+    }
+
+    const storeWholeObject = dataSource.mapping?.storeWholeObject;
+    const additionalMappings = dataSource.mapping?.additionalMappings;
+
+    let newValue = selectedValue;
+
+    if (storeWholeObject) {
+      if (Array.isArray(selectedValue)) {
+        newValue = selectedValue.map((val: any) => {
+          const record = data.find((item: any) => String(item[valueKey]) === String(val));
+          return record || val;
+        });
+      } else {
+        const selectedRecord = data.find((item: any) => String(item[valueKey]) === String(selectedValue));
+        newValue = selectedRecord || selectedValue;
+      }
+    }
+
+    const selectedRecord = !Array.isArray(selectedValue)
+      ? data.find((item: any) => String(item[valueKey]) === String(selectedValue))
+      : undefined;
+
+    if (additionalMappings && additionalMappings.length > 0 && selectedRecord) {
+      const answers = additionalMappings
+        .filter((m: any) => m.source)
+        .map((m: any) => selectedRecord[m.source]);
+
+      onChange?.(answers.length > 0 ? { value: newValue, answers } : newValue);
+
+      additionalMappings.forEach((mapping: any) => {
+        if (mapping.source && mapping.target && props.onFieldChange) {
+          const mappedValue = selectedRecord[mapping.source];
+          if (mappedValue !== undefined) {
+            props.onFieldChange(mapping.target, mappedValue);
+          }
+        }
+      });
+    } else {
+      onChange?.(newValue);
+    }
+  };
 
   const validationStatus = useMemo(() => {
     if (value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)) return null;
@@ -38,11 +113,11 @@ export const SelectField: React.FC<FieldComponentProps> = (props) => {
       <div className="relative w-full" style={commonProps.style}>
         <MultiSelect
           options={options}
-          selected={Array.isArray(value) ? value : []}
+          selected={Array.isArray(normalizedValue) ? normalizedValue : []}
           onChange={(selected) => {
             const max = field.validation?.maxSelection || field.properties?.maxSelection;
             if (max && selected.length > max) return;
-            onChange?.(selected);
+            handleSelection(selected);
           }}
           placeholder={loading ? "Loading..." : (placeholder || "Select items...")}
           className={cn(
@@ -67,8 +142,8 @@ export const SelectField: React.FC<FieldComponentProps> = (props) => {
   return (
     <div className="relative w-full" style={commonProps.style}>
       <Select
-        value={value || ''}
-        onValueChange={(val) => onChange?.(val)}
+        value={normalizedValue || ''}
+        onValueChange={handleSelection}
         disabled={commonProps.disabled || loading}
       >
         <SelectTrigger 
@@ -85,7 +160,7 @@ export const SelectField: React.FC<FieldComponentProps> = (props) => {
         <SelectContent>
           {options.map((opt: any) => (
             <SelectItem key={opt.value} value={opt.value}>
-              <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(opt.label, sanitizeConfig) }} />
+              <span dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(opt.label) }} />
             </SelectItem>
           ))}
         </SelectContent>

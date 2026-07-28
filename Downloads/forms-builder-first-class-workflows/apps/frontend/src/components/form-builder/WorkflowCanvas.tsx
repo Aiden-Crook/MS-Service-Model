@@ -494,7 +494,7 @@ function WorkflowCanvasContent({ actions, onActionSelect, onAddAction, onMoveAct
   // 3. Apply Dynamic Data (Presence, Selection)
   useEffect(() => {
     const triggerLockedBy = users?.find(u => u.selection === 'trigger' && u.id !== myId && myId !== null);
-    
+
     const finalNodes = layoutedNodes.map(node => {
       if (node.id === 'start') {
         return {
@@ -513,7 +513,7 @@ function WorkflowCanvasContent({ actions, onActionSelect, onAddAction, onMoveAct
             cursor: triggerLockedBy ? 'not-allowed' : 'pointer',
             boxShadow: triggerLockedBy ? `0 0 0 2px ${triggerLockedBy.color}40` : 'none'
           },
-          draggable: !triggerLockedBy
+          draggable: false
         };
       }
 
@@ -562,7 +562,7 @@ function WorkflowCanvasContent({ actions, onActionSelect, onAddAction, onMoveAct
       if (node.id === 'start') {
           const triggerLockedBy = users?.find(u => u.selection === 'trigger' && u.id !== myId && myId !== null);
           if (!triggerLockedBy) {
-             onActionSelect('trigger'); 
+             onActionSelect('trigger');
           }
       } else if (node.id !== 'end') {
           const lockedBy = users?.find(u => u.selection === node.id && u.id !== myId && myId !== null);

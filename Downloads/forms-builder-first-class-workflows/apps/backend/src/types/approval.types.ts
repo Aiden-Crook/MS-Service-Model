@@ -9,9 +9,24 @@ export interface CreateApprovalDTO {
 }
 
 export interface UpdateApprovalStatusDTO {
-  status: 'APPROVED' | 'REJECTED' | 'SKIPPED';
+  status: 'APPROVED' | 'REJECTED' | 'SKIPPED' | 'RETURNED';
   reviewedBy: string;
   comments?: string;
+  // Only meaningful when status is 'RETURNED': either the stepId (an approval_request
+  // action id) to send this submission back to, or the literal string 'submitter' to
+  // send it back to the original submitter for revision.
+  returnToStepId?: string;
+  // Field edits the reviewer made on their scoped page(s) before deciding (e.g. an
+  // "Outcome" field driving downstream workflow branching). Merged into the
+  // submission's data before any waiting workflow execution resumes.
+  data?: Record<string, any>;
+}
+
+export interface ReturnTargetOption {
+  stepId: string;
+  stepName: string;
+  assignedTo?: string | null;
+  approvedAt: Date | null;
 }
 
 export interface ApprovalEntity {

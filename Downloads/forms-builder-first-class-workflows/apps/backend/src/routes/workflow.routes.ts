@@ -2,9 +2,11 @@ import { Router } from 'express';
 import { workflowController } from '../controllers/workflow.controller';
 import { WorkflowDefinitionController } from '../controllers/workflow-definition.controller';
 import { authenticateToken, requirePermission } from '../middleware/auth.middleware';
+import { auditMiddleware } from '../middleware/audit.middleware';
 import { Permission } from '../types/rbac.types';
 
 const router = Router();
+router.use(auditMiddleware('Workflow'));
 const definitionController = new WorkflowDefinitionController();
 
 // Workflow Definitions (CRUD)

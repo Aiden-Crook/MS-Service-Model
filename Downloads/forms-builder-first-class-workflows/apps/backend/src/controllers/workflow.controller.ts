@@ -45,17 +45,22 @@ export class WorkflowController {
             }
         });
 
-        // Find related execution
-        // We need to find the WAITING execution for this submission and step
-        const execution = await prisma.workflowExecution.findFirst({
-            where: {
-                submissionId: approval.submissionId,
-                status: 'WAITING',
-                currentStepId: approval.stepId
-            }
-        });
+        // The Approval record was stamped with the id of the execution that created it
+        // (see handleApprovalRequest) — we rely on that directly rather than matching
+        // currentStepId, since the actual pause happens at a separate, later node
+        // (wait_for_approval), whose action id is never the same as this approval's stepId.
+        const metadata = approval.metadata
+            ? (typeof approval.metadata === 'string' ? JSON.parse(approval.metadata) : approval.metadata)
+            : null;
 
-        if (execution) {
+        const execution = metadata?.executionId
+            ? await prisma.workflowExecution.findUnique({
+                where: { id: metadata.executionId },
+                include: { submission: true }
+              })
+            : null;
+
+        if (execution && execution.status === 'WAITING') {
             // Resume Workflow
             // Run in background so we don't block response?
             // Better to await so we can return error if it fails immediately.
@@ -65,19 +70,20 @@ export class WorkflowController {
         // Page-level approval gates configured for async wait don't have the submitter actively
         // polling, so email them directly with the outcome instead.
         try {
-            const metadata = approval.metadata
-                ? (typeof approval.metadata === 'string' ? JSON.parse(approval.metadata) : approval.metadata)
-                : null;
+            if (execution?.submission) {
+                const { isPageApproval, waitMode } = await workflowService.getWaitModeForPausedAction(
+                    execution.workflowId,
+                    execution.currentStepId,
+                    execution.submission
+                );
 
-            if (metadata?.type === 'page_approval' && metadata?.waitMode === 'async') {
-                const submission = approval.submission;
-                if (submission?.guestEmail && submission.magicLinkToken) {
-                    const form = await formRepository.findById(submission.formId);
+                if (isPageApproval && waitMode === 'async' && execution.submission.guestEmail && execution.submission.magicLinkToken) {
+                    const form = await formRepository.findById(execution.submission.formId);
                     const formTitle = form?.title || 'Untitled Form';
 
                     if (status === 'APPROVED') {
-                        const resumeLink = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/forms/${submission.formId}?token=${submission.magicLinkToken}`;
-                        await emailService.sendMagicLink(submission.guestEmail, formTitle, resumeLink);
+                        const resumeLink = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/forms/${execution.submission.formId}?token=${execution.submission.magicLinkToken}`;
+                        await emailService.sendMagicLink(execution.submission.guestEmail, formTitle, resumeLink);
                     } else {
                         const html = `
                           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -85,7 +91,7 @@ export class WorkflowController {
                             <p>Your progress on <strong>${formTitle}</strong> was reviewed and not approved${comment ? `: "${comment}"` : '.'}</p>
                           </div>
                         `;
-                        await emailService.sendEmail(submission.guestEmail, `Update on your submission: ${formTitle}`, html);
+                        await emailService.sendEmail(execution.submission.guestEmail, `Update on your submission: ${formTitle}`, html);
                     }
                 }
             }
@@ -137,11 +143,16 @@ export class WorkflowController {
         return;
       }
 
-      // Create a dummy submission object for logging
+      // Create a dummy submission object for logging. isTest must be set: action handlers
+      // (e.g. Salesforce - see "force sandbox environment" below) key off submission.isTest
+      // to avoid running real actions against real production external systems using this
+      // fabricated test data. Without it, the "Test Workflow" button silently executes for
+      // real - e.g. against a live Salesforce org - instead of the sandbox it's meant to use.
       const submission = {
         id: 'test-execution-' + Date.now(),
         data: typeof data === 'string' ? data : JSON.stringify(data),
-        formId: 'test-form'
+        formId: 'test-form',
+        isTest: true
       } as any;
 
       const logs: any[] = [];

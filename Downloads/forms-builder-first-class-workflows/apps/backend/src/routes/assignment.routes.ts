@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { approvalController } from '../controllers/approval.controller';
 import { authenticateToken } from '../middleware/auth.middleware';
+import { auditMiddleware } from '../middleware/audit.middleware';
 
 const router = Router();
+router.use(auditMiddleware('Assignment'));
 
 // Protected routes - Must be defined before parameterized routes to avoid collision
 router.get('/my', authenticateToken, approvalController.getMyAssignments.bind(approvalController));

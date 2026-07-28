@@ -180,10 +180,14 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
         description: result.message || (result.success ? 'Connection succeeded' : 'Unable to connect'),
         variant: result.success ? 'default' : 'destructive',
       });
-    } catch (error) {
+    } catch (error: any) {
+      // The backend returns a 4xx status with a specific, actionable message (e.g. bad host,
+      // missing fields, auth failure) when a connection test fails, which makes axios reject
+      // rather than resolve. Surface that message instead of a generic one so this catch block
+      // isn't strictly worse than the "success but reported as failure" branch above.
       toast({
         title: 'Error',
-        description: 'Failed to test connection',
+        description: error.response?.data?.message || 'Failed to test connection',
         variant: 'destructive',
       });
     } finally {
@@ -416,12 +420,31 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
                         />
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          checked={config?.ssl || false} 
-                          onCheckedChange={(checked) => updateConfig('ssl', checked)} 
+                        <Checkbox
+                          checked={config?.ssl || false}
+                          onCheckedChange={(checked) => updateConfig('ssl', checked)}
                         />
                         <Label>Enable SSL</Label>
                       </div>
+
+                      {config?.ssl && (
+                        <div className="flex items-center space-x-2 pl-6">
+                          <Checkbox
+                            checked={config?.sslRejectUnauthorized !== false}
+                            onCheckedChange={(checked) => updateConfig('sslRejectUnauthorized', checked)}
+                          />
+                          <Label>Reject unauthorized certificates (verify TLS)</Label>
+                        </div>
+                      )}
+
+                      <KeyValueListEditor
+                        label="Advanced: Extra Connection Parameters (optional)"
+                        addLabel="Add Parameter"
+                        keyPlaceholder="e.g. connectionTimeoutMillis"
+                        valuePlaceholder="e.g. 5000"
+                        items={config?.extraParams || []}
+                        onChange={(extraParams) => updateConfig('extraParams', extraParams)}
+                      />
                     </div>
                   )}
 
@@ -483,6 +506,15 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
                             />
                          </div>
                       )}
+
+                      <KeyValueListEditor
+                        label="Headers (optional)"
+                        addLabel="Add Header"
+                        keyPlaceholder="Header name"
+                        valuePlaceholder="Header value"
+                        items={config?.headers || []}
+                        onChange={(headers) => updateConfig('headers', headers)}
+                      />
                     </div>
                   )}
 
@@ -496,41 +528,15 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
                           placeholder="https://api.example.com/graphql"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <Label>Headers (optional)</Label>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => updateConfig('headers', [...(config?.headers || []), { key: '', value: '' }])}
-                          >
-                            Add Header
-                          </Button>
-                        </div>
-                        {(config?.headers || []).map((header: { key: string; value: string }, index: number) => (
-                          <div key={index} className="grid grid-cols-2 gap-2">
-                            <Input
-                              value={header.key}
-                              placeholder="Header name"
-                              onChange={(e) => {
-                                const headers = [...(config?.headers || [])];
-                                headers[index] = { ...headers[index], key: e.target.value };
-                                updateConfig('headers', headers);
-                              }}
-                            />
-                            <Input
-                              value={header.value}
-                              placeholder="Header value"
-                              onChange={(e) => {
-                                const headers = [...(config?.headers || [])];
-                                headers[index] = { ...headers[index], value: e.target.value };
-                                updateConfig('headers', headers);
-                              }}
-                            />
-                          </div>
-                        ))}
-                      </div>
+
+                      <KeyValueListEditor
+                        label="Headers (optional)"
+                        addLabel="Add Header"
+                        keyPlaceholder="Header name"
+                        valuePlaceholder="Header value"
+                        items={config?.headers || []}
+                        onChange={(headers) => updateConfig('headers', headers)}
+                      />
                     </div>
                   )}
 
@@ -674,5 +680,62 @@ export function DataSourceDialog({ open, onOpenChange, initialData, onSuccess }:
         </SheetFooter>
       </SheetContent>
     </Sheet>
+  );
+}
+
+// Reusable add/edit/remove editor for config fields stored as an array of {key, value}
+// pairs (API headers, DB extra connection params) — array rather than object so rows keep
+// a stable identity while the key itself is being edited.
+function KeyValueListEditor({
+  label,
+  addLabel,
+  keyPlaceholder,
+  valuePlaceholder,
+  items,
+  onChange
+}: {
+  label: string;
+  addLabel: string;
+  keyPlaceholder: string;
+  valuePlaceholder: string;
+  items: { key: string; value: string }[];
+  onChange: (items: { key: string; value: string }[]) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="flex justify-between items-center">
+        <Label>{label}</Label>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onChange([...items, { key: '', value: '' }])}
+        >
+          {addLabel}
+        </Button>
+      </div>
+      {items.map((item, index) => (
+        <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+          <Input
+            value={item.key}
+            placeholder={keyPlaceholder}
+            onChange={(e) => onChange(items.map((it, i) => (i === index ? { ...it, key: e.target.value } : it)))}
+          />
+          <Input
+            value={item.value}
+            placeholder={valuePlaceholder}
+            onChange={(e) => onChange(items.map((it, i) => (i === index ? { ...it, value: e.target.value } : it)))}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onChange(items.filter((_, i) => i !== index))}
+          >
+            Remove
+          </Button>
+        </div>
+      ))}
+    </div>
   );
 }

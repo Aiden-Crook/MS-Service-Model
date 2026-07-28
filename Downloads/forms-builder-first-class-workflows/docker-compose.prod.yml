@@ -1,40 +1,55 @@
 services:
   postgres:
     image: postgres:15-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: professional_website
-      POSTGRES_HOST_AUTH_METHOD: trust
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-professional_website}
+    # No host port published: only reachable from sibling containers on `internal`,
+    # never from the host machine or the network beyond it.
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    restart: unless-stopped
+    # No host port published, same reasoning as postgres above.
     volumes:
       - redis_data:/data
+    networks:
+      - internal
 
   backend:
     build:
       context: ./apps/backend
       dockerfile: Dockerfile
+    restart: unless-stopped
     ports:
       - "3001:3001"
     env_file:
       - ./apps/backend/.env
     environment:
-      - DATABASE_URL=postgresql://postgres:password@postgres:5432/professional_website?connection_limit=10&pool_timeout=20
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:-professional_website}?connection_limit=10&pool_timeout=20
       - REDIS_URL=redis://redis:6379
       - PORT=3001
-      - JWT_SECRET=supersecret
-      - FRONTEND_URL=http://192.168.5.181:3000
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set}
+      - FRONTEND_URL=${FRONTEND_URL:?FRONTEND_URL must be set}
+      - NODE_ENV=production
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - internal
 
   worker:
     build:
@@ -43,29 +58,42 @@ services:
     env_file:
       - ./apps/backend/.env
     environment:
-      - DATABASE_URL=postgresql://postgres:password@postgres:5432/professional_website?connection_limit=5&pool_timeout=20
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:-professional_website}?connection_limit=5&pool_timeout=20
       - REDIS_URL=redis://redis:6379
       - WORKER_CONCURRENCY=5
+      - NODE_ENV=production
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
     deploy:
       mode: replicated
       replicas: 5
     restart: unless-stopped
+    networks:
+      - internal
 
   frontend:
     build:
       context: ./apps/frontend
       dockerfile: Dockerfile
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://192.168.5.181:3001
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:?NEXT_PUBLIC_API_URL must be set}
       - INTERNAL_API_URL=http://backend:3001/api
+      - NODE_ENV=production
     depends_on:
       - backend
+    networks:
+      - internal
 
 volumes:
   postgres_data:
   redis_data:
+
+networks:
+  internal:
+    driver: bridge

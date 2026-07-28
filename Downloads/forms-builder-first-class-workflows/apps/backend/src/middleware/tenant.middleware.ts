@@ -74,8 +74,11 @@ export const tenantMiddleware = async (req: Request, res: Response, next: NextFu
     }
   }
 
-  // Fallback for development if no tenant found
-  if (!req.tenantId && (process.env.NODE_ENV === 'development' || hostname === 'localhost' || hostname.endsWith('aidencrook.com'))) {
+  // Fallback for local development only if no tenant found. aidencrook.com is a real,
+  // live-hosted domain for this app (see API_BASE_URL in the frontend), not a dev/demo
+  // placeholder - it deliberately does NOT get this silent "guess the first tenant"
+  // fallback, same as any other real production domain would not.
+  if (!req.tenantId && (process.env.NODE_ENV === 'development' || hostname === 'localhost')) {
     try {
       const firstTenant = await prisma.tenant.findFirst({
         select: { id: true }

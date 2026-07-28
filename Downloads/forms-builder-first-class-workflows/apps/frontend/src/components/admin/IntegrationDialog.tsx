@@ -11,9 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { integrationService, Integration } from '@/services/integration.service';
 import { useI18n } from '@/lib/i18n-context';
-import { 
-  Database, Globe, CreditCard, MessageSquare, Users, FileText, Upload, 
-  Server, ArrowLeft, Check, Loader2, Search, LayoutGrid, ChevronRight, Copy, Mail, Lock
+import {
+  Database, Globe, CreditCard, MessageSquare, Users, FileText, Upload,
+  Server, ArrowLeft, Check, Loader2, Search, LayoutGrid, ChevronRight, Copy, Mail, Lock, Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -28,6 +28,7 @@ const INTEGRATION_CATEGORIES = [
   { id: 'productivity', key: 'productivity' },
   { id: 'api', key: 'api_dev' },
   { id: 'payment', key: 'payments' },
+  { id: 'ai', key: 'ai' },
 ];
 
 const INTEGRATION_TYPES = [
@@ -65,6 +66,10 @@ const INTEGRATION_TYPES = [
   { id: 'csv', name: 'CSV File', icon: FileText, category: 'database', description: 'Import data from CSV file' },
   // Webhook
   { id: 'webhook', name: 'Generic Webhook', icon: Globe, category: 'api', description: 'Send form data to any URL' },
+  // AI / LLM
+  { id: 'openai', name: 'OpenAI', icon: Sparkles, category: 'ai', description: 'Use GPT models in your workflows' },
+  { id: 'anthropic', name: 'Anthropic (Claude)', icon: Sparkles, category: 'ai', description: 'Use Claude models in your workflows' },
+  { id: 'ollama', name: 'Ollama', icon: Sparkles, category: 'ai', description: 'Use a self-hosted local model' },
 ];
 
 const formSchema = z.object({
@@ -1204,6 +1209,33 @@ function renderConfigFields(type: string, register: any, watch: any, setValue: a
           <ConfigInput name="businessAccountId" label={t('whatsapp_business_account_id') || 'Business Account ID'} placeholder="1234..." />
           <p className="text-xs text-muted-foreground">
             Configure these in the <a href="https://developers.facebook.com/" target="_blank" rel="noopener noreferrer" className="text-primary underline">Meta for Developers</a> console under WhatsApp &gt; Getting Started.
+          </p>
+        </div>
+      );
+    case 'openai':
+      return (
+        <div className="space-y-4">
+          <ConfigInput name="apiKey" label={t('api_key') || 'API Key'} type="password" placeholder="sk-..." />
+          <p className="text-xs text-muted-foreground">
+            Create a key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-primary underline">platform.openai.com/api-keys</a>. The model name (e.g. gpt-4o-mini) is chosen per workflow step, not here.
+          </p>
+        </div>
+      );
+    case 'anthropic':
+      return (
+        <div className="space-y-4">
+          <ConfigInput name="apiKey" label={t('api_key') || 'API Key'} type="password" placeholder="sk-ant-..." />
+          <p className="text-xs text-muted-foreground">
+            Create a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" className="text-primary underline">console.anthropic.com</a>. The model name (e.g. claude-3-5-sonnet-20241022) is chosen per workflow step, not here.
+          </p>
+        </div>
+      );
+    case 'ollama':
+      return (
+        <div className="space-y-4">
+          <ConfigInput name="baseUrl" label={t('ollama_base_url') || 'Ollama URL'} placeholder="http://localhost:11434" />
+          <p className="text-xs text-muted-foreground">
+            The base URL of your self-hosted Ollama server. No API key needed - the model name is chosen per workflow step.
           </p>
         </div>
       );

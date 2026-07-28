@@ -29,5 +29,6 @@ router.post('/:organizationId/tenants', protect, auditMiddleware('Tenant'), requ
 router.get('/:organizationId/tenants', protect, organizationController.getTenants);
 router.get('/:organizationId/tenants/:tenantId', protect, organizationController.getTenant);
 router.patch('/:organizationId/tenants/:tenantId', protect, auditMiddleware('Tenant'), requirePermission(Permission.MANAGE_TENANTS), organizationController.updateTenant);
+router.delete('/:organizationId/tenants/:tenantId', protect, auditMiddleware('Tenant'), requirePermission(Permission.MANAGE_TENANTS), organizationController.deleteTenant);
 
 export default router;

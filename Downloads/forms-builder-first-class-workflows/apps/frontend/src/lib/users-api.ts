@@ -40,13 +40,30 @@ export const getUser = async (id: string) => {
 };
 
 export const createUser = async (data: Partial<User> & { password?: string, tenantMemberships?: TenantMember[] }) => {
-  const response = await api.post<{success: boolean, data: User}>('/users', data);
-  return response.data.data;
+  try {
+    const response = await api.post<{success: boolean, data: User}>('/users', data);
+    return response.data.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.error || 'Failed to create user');
+  }
 };
 
 export const updateUser = async (id: string, data: Partial<User> & { tenantMemberships?: TenantMember[] }) => {
-  const response = await api.put<{success: boolean, data: User}>(`/users/${id}`, data);
-  return response.data.data;
+  try {
+    const response = await api.put<{success: boolean, data: User}>(`/users/${id}`, data);
+    return response.data.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.error || 'Failed to update user');
+  }
+};
+
+export const deleteUser = async (id: string) => {
+  try {
+    const response = await api.delete<{ success: boolean; message: string }>(`/users/${id}`);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.error || 'Failed to delete user');
+  }
 };
 
 // Fetch tenants for a specific org

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { AuthController } from '../controllers/auth.controller';
 import { ssoController } from '../controllers/sso.controller';
 import { authenticateToken } from '../middleware/auth.middleware';
+import { loginRateLimiter } from '../middleware/rate-limit.middleware';
 
 const router = Router();
 const authController = new AuthController();
@@ -32,9 +33,9 @@ router.post('/register', authController.register);
  *       401:
  *         description: Invalid credentials
  */
-router.post('/login', authController.login);
+router.post('/login', loginRateLimiter, authController.login);
 router.post('/logout', authController.logout);
-router.post('/forgot-password', authController.requestPasswordReset);
+router.post('/forgot-password', loginRateLimiter, authController.requestPasswordReset);
 router.post('/reset-password', authController.resetPassword);
 
 // SSO Routes

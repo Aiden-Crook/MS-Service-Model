@@ -5,12 +5,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Loader2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDataSource } from '@/hooks/useDataSource';
-import DOMPurify from 'dompurify';
-
-const sanitizeConfig = {
-  ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-};
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 
 interface DataGridProps {
   field: any;
@@ -101,7 +96,7 @@ export function DataGrid({ field, value, onChange, disabled, readOnly, submissio
       cell: ({ getValue }: any) => {
         const val = formatValue(getValue());
         return (
-           <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(val, sanitizeConfig) }} />
+           <div dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(val) }} />
         );
       },
       meta: {

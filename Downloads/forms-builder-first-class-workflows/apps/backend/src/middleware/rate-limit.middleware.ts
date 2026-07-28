@@ -24,6 +24,29 @@ export const uploadRateLimiter = rateLimit({
 });
 
 /**
+ * Rate limiter specifically for the login endpoint, on top of the account-level
+ * lockout in login-lockout.service.ts. The generic /api/auth limiter (1000/15min
+ * in production) is far too generous to slow down credential stuffing on its
+ * own - this caps login attempts per-IP much tighter, independent of which
+ * account is being targeted.
+ */
+export const loginRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  message: {
+    success: false,
+    error: 'Too many login attempts from this IP, please try again after 15 minutes'
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  handler: (req: Request, res: Response, next, options) => {
+    logger.warn(`Login rate limit exceeded for IP: ${req.ip}`);
+    res.status(options.statusCode).send(options.message);
+  }
+});
+
+/**
  * Dynamic rate limiter that checks tenant and form settings.
  */
 export const dynamicUploadRateLimiter = async (req: Request, res: Response, next: NextFunction) => {

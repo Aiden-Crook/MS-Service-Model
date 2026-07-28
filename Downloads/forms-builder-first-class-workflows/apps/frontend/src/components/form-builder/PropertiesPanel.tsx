@@ -62,7 +62,8 @@ import {
 } from 'lucide-react';
 import { useFormBuilder } from '@/lib/form-builder-context';
 import { useCollaborativeContext } from '@/lib/collaborative-context';
-import { FormPage, FormSection, FormColumn, FormField, FieldType, DataType, ColumnWidth, FieldOption, FormSettings, PageApprovalConfig } from '@/types/form-builder';
+import { FormPage, FormSection, FormColumn, FormField, FieldType, DataType, ColumnWidth, FieldOption, FormSettings } from '@/types/form-builder';
+import { findPageGateWorkflows } from '@/utils/form-utils';
 import { DataSourceSettings } from './DataSourceSettings';
 import { useFragments } from '@/lib/fragment-context';
 import { useToast } from '@/components/ui/use-toast';
@@ -76,7 +77,6 @@ import { ConditionBuilder } from './ConditionBuilder';
 import { InputWithVariables } from './InputWithVariables';
 import { useI18n } from '@/lib/i18n-context';
 import { Switch } from '@/components/ui/switch';
-import { BackupSettings } from './BackupSettings';
 import { useAuth } from '@/lib/auth';
 
 const SYSTEM_VARIABLES = [
@@ -234,7 +234,7 @@ export function PropertiesPanel() {
   const { state, dispatch, deleteElement } = useFormBuilder();
   const { users, myId } = useCollaborativeContext();
   const { availableFragments } = useFragments();
-  type TabType = 'general' | 'appearance' | 'logic' | 'validation' | 'advanced' | 'form' | 'backups' | 'dependencies' | 'approval';
+  type TabType = 'general' | 'appearance' | 'logic' | 'validation' | 'advanced' | 'form' | 'dependencies' | 'approval';
   const [activeTab, setActiveTab] = useState<TabType>('general');
 
   const selectedElement = state.selectedElement && state.selectedElement.id ? state.selectedElement : null;
@@ -736,10 +736,7 @@ export function PropertiesPanel() {
           )}
 
           {selectedElement?.type === 'page' && activeTab === 'approval' && (
-            <PageApprovalTab
-              page={safeSelectedData as FormPage}
-              onUpdate={updateElement}
-            />
+            <PageApprovalTab page={safeSelectedData as FormPage} />
           )}
 
           {selectedElement?.type === 'column' && activeTab === 'general' && (
@@ -759,18 +756,6 @@ export function PropertiesPanel() {
             />
           )}
 
-          {/* Backup settings */}
-          {activeTab === 'backups' && (
-            <div className="p-6">
-              {(state.formId && state.formId !== 'new') ? (
-                <BackupSettings formId={state.formId} />
-              ) : (
-                <div className="text-center text-gray-500">
-                  {t('backups_desc_save')}
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Right Sidebar Navigation - Fixed Position */}
@@ -865,20 +850,6 @@ export function PropertiesPanel() {
             </button>
           )}
 
-          {visibleTabs.includes('backups') && (
-            <button
-              onClick={() => setActiveTab('backups')}
-              className={`w-12 h-12 flex flex-col items-center justify-center rounded-lg transition-all ${
-                activeTab === 'backups'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-gray-500 hover:bg-gray-200 hover:text-gray-700'
-              }`}
-              title={t('backups')}
-            >
-              <Database className="h-5 w-5" />
-              <span className="text-[10px] mt-1 font-medium">{t('backups_short') || 'History'}</span>
-            </button>
-          )}
         </div>
       </div>
     </div>
@@ -1111,6 +1082,39 @@ function FieldGeneralTab({
             {field.type !== 'spacer' && field.type !== 'divider' && field.type !== 'section' && (
               <>
                 <div>
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="show-label-main"
+                      checked={!field.properties?.hideLabel}
+                      onChange={(e) => onUpdate({
+                        properties: { ...field.properties, hideLabel: !e.target.checked }
+                      })}
+                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <label htmlFor="show-label-main" className="text-sm font-medium text-gray-700">
+                      {t('show_label')}
+                    </label>
+                  </div>
+                </div>
+
+                {!field.properties?.hideLabel && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{t('label_position')}</label>
+                    <select
+                      value={field.properties?.labelPosition || 'top'}
+                      onChange={(e) => onUpdate({
+                        properties: { ...field.properties, labelPosition: e.target.value as 'top' | 'left' }
+                      })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="top">{t('above_field')}</option>
+                      <option value="left">{t('left_of_field')}</option>
+                    </select>
+                  </div>
+                )}
+
+                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{t('default_value')}</label>
                   <InputWithVariables
                     value={field.defaultValue || ''}
@@ -1134,6 +1138,26 @@ function FieldGeneralTab({
                       {t('required_field')}
                     </label>
                   </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="hide-input-main"
+                      checked={field.properties?.hideInput || false}
+                      onChange={(e) => onUpdate({
+                        properties: { ...field.properties, hideInput: e.target.checked }
+                      })}
+                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <label htmlFor="hide-input-main" className="text-sm font-medium text-gray-700">
+                      {t('hide_input_display_only') || 'Hide input (display only)'}
+                    </label>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {t('hide_input_display_only_hint') || "Shows just this field's Default Value to visitors - no editable input. Useful for fields like a static QR code."}
+                  </p>
                 </div>
               </>
             )}
@@ -1222,8 +1246,9 @@ function FieldGeneralTab({
         )}
       </div>
 
-      {/* Plugin Configuration */}
-      {plugin && (
+      {/* Plugin Configuration - only shown when the plugin actually defines a schema to
+          configure; otherwise there's nothing to show but a "no config" placeholder. */}
+      {plugin && plugin.configSchema?.properties && Object.keys(plugin.configSchema.properties).length > 0 && (
         <div className="border border-gray-200 rounded-lg">
           <button
             onClick={() => toggleSection('plugin')}
@@ -1403,47 +1428,6 @@ function FieldGeneralTab({
 
 
 
-      {/* Behavior Settings */}
-      <div className="border border-gray-200 rounded-lg">
-        <button
-          onClick={() => toggleSection('behavior')}
-          className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
-        >
-          <div className="flex items-center space-x-2">
-            <Zap className="h-4 w-4 text-yellow-600" />
-            <span className="font-medium text-gray-900">{t('behavior')}</span>
-          </div>
-          {expandedSections.behavior ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-        </button>
-        {expandedSections.behavior && (
-          <div className="px-4 pb-4 space-y-4">
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                id="showLabel"
-                checked={field.showLabel !== false}
-                onChange={(e) => onUpdate({ showLabel: e.target.checked })}
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-              />
-              <label htmlFor="showLabel" className="text-sm font-medium text-gray-700">
-                {t('show_label')}
-              </label>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('label_position')}</label>
-              <select
-                value={field.labelPosition || 'above'}
-                onChange={(e) => onUpdate({ labelPosition: e.target.value as 'above' | 'left' })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="above">{t('above_field')}</option>
-                <option value="left">{t('left_of_field')}</option>
-              </select>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -2528,13 +2512,14 @@ function AdvancedTab({
 }
 
 // General Tab for Pages and Sections
-function PageApprovalTab({ page, onUpdate }: { page: FormPage; onUpdate: (updates: Partial<FormPage>) => void }) {
+// Read-only: whether a page is gated is entirely determined by whether some enabled workflow's
+// trigger targets it (Page Complete -> this page id) — there is nothing to configure here.
+// Build/edit that behavior in the Workflows tab, using approval_request / wait_for_approval /
+// whatever else the chain needs.
+function PageApprovalTab({ page }: { page: FormPage }) {
   const { t } = useI18n();
-  const approval: PageApprovalConfig = page.approval || { enabled: false };
-
-  const updateApproval = (updates: Partial<PageApprovalConfig>) => {
-    onUpdate({ approval: { ...approval, ...updates } });
-  };
+  const { state } = useFormBuilder();
+  const gateWorkflows = findPageGateWorkflows(state.schema.workflows, page.id);
 
   return (
     <div className="space-y-6 p-4">
@@ -2543,77 +2528,31 @@ function PageApprovalTab({ page, onUpdate }: { page: FormPage; onUpdate: (update
         <div>
           <div className="font-medium text-gray-900">{t('page_approval') || 'Page Approval'}</div>
           <div className="text-sm text-gray-500">
-            {t('page_approval_desc') || 'Pause the submitter on this page until an approver signs off.'}
+            {t('page_approval_desc') || 'Gate this page by building a workflow with a "Page Complete" trigger targeting it.'}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
-        <Label htmlFor="approval-enabled" className="text-sm font-medium text-gray-700">
-          {t('require_approval') || 'Require Approval'}
-        </Label>
-        <Switch
-          id="approval-enabled"
-          checked={!!approval.enabled}
-          onCheckedChange={(checked) => updateApproval({ enabled: checked })}
-        />
-      </div>
-
-      {approval.enabled && (
-        <div className="space-y-4">
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('approver_email') || 'Approver Email'}
-            </Label>
-            <Input
-              value={approval.approverEmail || ''}
-              onChange={(e) => updateApproval({ approverEmail: e.target.value })}
-              placeholder="approver@example.com or {{manager_email}}"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              {t('approver_email_hint') || 'Supports {{variable}} templates.'}
-            </p>
+      {gateWorkflows.length === 0 ? (
+        <div className="text-center py-8 border-2 border-dashed rounded-lg text-sm text-gray-500">
+          {t('no_page_gate') || 'No workflow targets this page yet.'}
+          <div className="mt-1">
+            {t('no_page_gate_hint') || 'Open the Workflows tab, create a workflow, and set its trigger to "Page Complete".'}
           </div>
-
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('approval_step_name') || 'Step Name'}
-            </Label>
-            <Input
-              value={approval.stepName || ''}
-              onChange={(e) => updateApproval({ stepName: e.target.value })}
-              placeholder={page.title || t('approval_step_default') || 'Page Approval'}
-            />
-          </div>
-
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('wait_mode') || 'While Waiting'}
-            </Label>
-            <Select
-              value={approval.waitMode || 'live'}
-              onValueChange={(val) => updateApproval({ waitMode: val as 'live' | 'async' })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="live">{t('wait_mode_live') || 'Submitter waits on this page (live)'}</SelectItem>
-                <SelectItem value="async">{t('wait_mode_async') || 'Submitter is emailed a resume link (async)'}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
-            <Label htmlFor="approval-notify" className="text-sm font-medium text-gray-700">
-              {t('notify_approver') || 'Notify Approver by Email'}
-            </Label>
-            <Switch
-              id="approval-notify"
-              checked={approval.enableNotification !== false}
-              onCheckedChange={(checked) => updateApproval({ enableNotification: checked })}
-            />
-          </div>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {gateWorkflows.map(workflow => (
+            <div key={workflow.id} className="p-3 border border-gray-200 rounded-lg">
+              <div className="font-medium text-gray-900 text-sm">{workflow.name}</div>
+              <div className="text-xs text-gray-500 mt-1">
+                {workflow.actions.length} action{workflow.actions.length === 1 ? '' : 's'} • {workflow.enabled ? 'Enabled' : 'Disabled'}
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-gray-500">
+            {t('edit_in_workflows_tab') || 'Edit this in the Workflows tab.'}
+          </p>
         </div>
       )}
     </div>

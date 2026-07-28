@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { SystemService } from '../system.service';
 import { prisma } from '../../lib/prisma';
-import { jobQueue } from '../../lib/job-queue';
-import { connection } from '../../lib/queue';
+import { connection, emailQueue, imageQueue, workflowQueue, dataExportQueue } from '../../lib/queue';
 import { getMetrics, clearMetrics } from '../../middleware/metrics.middleware';
 
 jest.mock('../../lib/prisma', () => ({
@@ -42,16 +41,22 @@ jest.mock('../../lib/prisma', () => ({
   }
 }));
 
-jest.mock('../../lib/job-queue', () => ({
-  jobQueue: {
-    getStats: jest.fn()
-  }
-}));
+// A function declaration, not a const arrow function: jest.mock() factories
+// are hoisted above the rest of the file by ts-jest, so a const here would
+// be accessed before initialization (TDZ) - function declarations hoist too,
+// avoiding that.
+function makeMockQueue() {
+  return { getJobCounts: jest.fn() };
+}
 
 jest.mock('../../lib/queue', () => ({
   connection: {
     ping: jest.fn()
-  }
+  },
+  emailQueue: makeMockQueue(),
+  imageQueue: makeMockQueue(),
+  workflowQueue: makeMockQueue(),
+  dataExportQueue: makeMockQueue()
 }));
 
 jest.mock('../../middleware/metrics.middleware', () => ({
@@ -69,79 +74,21 @@ describe('SystemService', () => {
     jest.restoreAllMocks();
   });
 
-  describe('createSuperAdmin', () => {
-    it('should create a superadmin user', async () => {
-      const mockUser = {
-        id: 'user-1',
-        email: 'superadmin@example.com',
-        firstName: 'Super',
-        lastName: 'Admin',
-        role: 'superadmin',
-        createdAt: new Date()
-      };
-
-      (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
-      (prisma.user.findFirst as jest.Mock).mockResolvedValue(null);
-      (prisma.user.create as jest.Mock).mockResolvedValue(mockUser);
-
-      const result = await SystemService.createSuperAdmin({
-        email: 'superadmin@example.com',
-        password: 'SuperAdmin123!',
-        firstName: 'Super',
-        lastName: 'Admin'
-      });
-
-      expect(result.email).toBe('superadmin@example.com');
-      expect(result.role).toBe('superadmin');
-      expect(prisma.user.create).toHaveBeenCalled();
-    });
-
-    it('should throw error if user already exists', async () => {
-      const existingUser = {
-        id: 'existing-user',
-        email: 'superadmin@example.com',
-        role: 'user'
-      };
-
-      (prisma.user.findUnique as jest.Mock).mockResolvedValue(existingUser);
-
-      await expect(
-        SystemService.createSuperAdmin({
-          email: 'superadmin@example.com',
-          password: 'SuperAdmin123!',
-          firstName: 'Super',
-          lastName: 'Admin'
-        })
-      ).rejects.toThrow('User already exists');
-    });
-
-    it('should throw error if superadmin already exists', async () => {
-      const existingSuperadmin = {
-        id: 'existing-superadmin',
-        email: 'admin@example.com',
-        role: 'superadmin'
-      };
-
-      (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
-      (prisma.user.findFirst as jest.Mock).mockResolvedValue(existingSuperadmin);
-
-      await expect(
-        SystemService.createSuperAdmin({
-          email: 'new-superadmin@example.com',
-          password: 'SuperAdmin123!',
-          firstName: 'Super',
-          lastName: 'Admin'
-        })
-      ).rejects.toThrow('Superadmin already exists');
-    });
-  });
+  // A previous "createSuperAdmin" describe block tested a SystemService method
+  // that doesn't exist in the real class at all - superadmin provisioning
+  // actually happens through AuthService.register()'s isFirstUser branch
+  // (covered in auth.service.test.ts), not a separate SystemService method.
+  // Removed rather than kept testing a phantom API.
 
   describe('getDetailedHealth', () => {
     it('should return healthy status when all checks pass', async () => {
-      (prisma.$queryRaw as jest.Mock).mockResolvedValue([{ status: 'up' }]);
-      (connection.ping as jest.Mock).mockResolvedValue('PONG');
-      (jobQueue.getStats as jest.Mock).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
-      (prisma.form.count as jest.Mock).mockResolvedValue(100);
+      jest.mocked(prisma.$queryRaw).mockResolvedValue([{ status: 'up' }]);
+      jest.mocked(connection.ping).mockResolvedValue('PONG');
+      jest.mocked(emailQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(imageQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(workflowQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(dataExportQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(prisma.form.count).mockResolvedValue(100);
 
       const result = await SystemService.getDetailedHealth();
 
@@ -153,12 +100,15 @@ describe('SystemService', () => {
     });
 
     it('should return degraded status when database is slow', async () => {
-      (prisma.$queryRaw as jest.Mock).mockImplementation(
-        async () => new Promise((resolve) => setTimeout(() => resolve([{ status: 'up' }]), 100))
+      jest.mocked(prisma.$queryRaw).mockImplementation(
+        (async () => new Promise((resolve) => setTimeout(() => resolve([{ status: 'up' }]), 100))) as any
       );
-      (connection.ping as jest.Mock).mockResolvedValue('PONG');
-      (jobQueue.getStats as jest.Mock).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
-      (prisma.form.count as jest.Mock).mockResolvedValue(100);
+      jest.mocked(connection.ping).mockResolvedValue('PONG');
+      jest.mocked(emailQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(imageQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(workflowQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(dataExportQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(prisma.form.count).mockResolvedValue(100);
 
       const result = await SystemService.getDetailedHealth();
 
@@ -167,10 +117,13 @@ describe('SystemService', () => {
     });
 
     it('should return critical status when database is down', async () => {
-      (prisma.$queryRaw as jest.Mock).mockRejectedValue(new Error('Database connection failed'));
-      (connection.ping as jest.Mock).mockResolvedValue('PONG');
-      (jobQueue.getStats as jest.Mock).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
-      (prisma.form.count as jest.Mock).mockResolvedValue(100);
+      jest.mocked(prisma.$queryRaw).mockRejectedValue(new Error('Database connection failed'));
+      jest.mocked(connection.ping).mockResolvedValue('PONG');
+      jest.mocked(emailQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(imageQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(workflowQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(dataExportQueue.getJobCounts).mockResolvedValue({ waiting: 0, failed: 0, active: 0 });
+      jest.mocked(prisma.form.count).mockResolvedValue(100);
 
       const result = await SystemService.getDetailedHealth();
 
@@ -190,23 +143,26 @@ describe('SystemService', () => {
         responseTimes: [40, 45, 50, 55, 60]
       };
 
-      (prisma.organization.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.tenant.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.form.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.formSubmission.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.workflow.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.document.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.image.findMany as jest.Mock).mockResolvedValue([]);
-      (prisma.organization.count as jest.Mock).mockResolvedValue(10);
-      (prisma.tenant.count as jest.Mock).mockResolvedValue(20);
-      (prisma.user.count as jest.Mock).mockResolvedValue(100);
-      (prisma.form.count as jest.Mock).mockResolvedValue(50);
-      (prisma.formSubmission.count as jest.Mock).mockResolvedValue(500);
-      (prisma.document.count as jest.Mock).mockResolvedValue(75);
-      (prisma.image.count as jest.Mock).mockResolvedValue(200);
-      (jobQueue.getStats as jest.Mock).mockResolvedValue({ waiting: 5, active: 2, completed: 100 });
-      (getMetrics as jest.Mock).mockReturnValue(mockMetrics);
+      jest.mocked(prisma.organization.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.tenant.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.user.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.form.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.formSubmission.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.workflow.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.document.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.image.findMany).mockResolvedValue([]);
+      jest.mocked(prisma.organization.count).mockResolvedValue(10);
+      jest.mocked(prisma.tenant.count).mockResolvedValue(20);
+      jest.mocked(prisma.user.count).mockResolvedValue(100);
+      jest.mocked(prisma.form.count).mockResolvedValue(50);
+      jest.mocked(prisma.formSubmission.count).mockResolvedValue(500);
+      jest.mocked(prisma.document.count).mockResolvedValue(75);
+      jest.mocked(prisma.image.count).mockResolvedValue(200);
+      jest.mocked(emailQueue.getJobCounts).mockResolvedValue({ waiting: 5, active: 2, completed: 100 });
+      jest.mocked(imageQueue.getJobCounts).mockResolvedValue({ waiting: 5, active: 2, completed: 100 });
+      jest.mocked(workflowQueue.getJobCounts).mockResolvedValue({ waiting: 5, active: 2, completed: 100 });
+      jest.mocked(dataExportQueue.getJobCounts).mockResolvedValue({ waiting: 5, active: 2, completed: 100 });
+      jest.mocked(getMetrics).mockReturnValue(mockMetrics);
 
       const result = await SystemService.getDetailedMetrics();
 
@@ -229,14 +185,12 @@ describe('SystemService', () => {
         responseTimes: Array.from({ length: 100 }, (_, i) => 20 + i)
       };
 
-      (jobQueue.getStats as jest.Mock).mockResolvedValue({
-        waiting: 10,
-        active: 5,
-        completed: 100,
-        failed: 2,
-        delayed: 1
-      });
-      (getMetrics as jest.Mock).mockReturnValue(mockMetrics);
+      const perfStats = { waiting: 10, active: 5, completed: 100, failed: 2, delayed: 1 };
+      jest.mocked(emailQueue.getJobCounts).mockResolvedValue(perfStats);
+      jest.mocked(imageQueue.getJobCounts).mockResolvedValue(perfStats);
+      jest.mocked(workflowQueue.getJobCounts).mockResolvedValue(perfStats);
+      jest.mocked(dataExportQueue.getJobCounts).mockResolvedValue(perfStats);
+      jest.mocked(getMetrics).mockReturnValue(mockMetrics);
 
       const result = await SystemService.getPerformanceMetrics();
 
@@ -253,65 +207,75 @@ describe('SystemService', () => {
     });
   });
 
+  // These three are private static methods that read from the metrics
+  // middleware's global getMetrics()/process.uptime(), not pure functions of
+  // explicit arguments - call them via the (SystemService as any) bypass and
+  // control their inputs through the already-mocked getMetrics().
+  const callPrivate = (name: string, ...args: any[]) => (SystemService as any)[name](...args);
+
+  const fixtureMetrics = (overrides: Partial<ReturnType<typeof getMetrics>>) => ({
+    requestCount: 0,
+    averageResponseTime: 0,
+    slowRequests: 0,
+    errorCount: 0,
+    responseTimes: [] as number[],
+    ...overrides
+  });
+
   describe('calculatePercentile', () => {
-    it('should calculate median (50th percentile)', () => {
-      const values = [10, 20, 30, 40, 50];
-      const result = SystemService.calculatePercentile(values, 50);
+    it('should calculate median (50th percentile)', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ responseTimes: [10, 20, 30, 40, 50] }));
+      const result = await callPrivate('calculatePercentile', 0.5);
       expect(result).toBe(30);
     });
 
-    it('should calculate 95th percentile', () => {
-      const values = Array.from({ length: 100 }, (_, i) => i);
-      const result = SystemService.calculatePercentile(values, 95);
+    it('should calculate 95th percentile', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ responseTimes: Array.from({ length: 100 }, (_, i) => i) }));
+      const result = await callPrivate('calculatePercentile', 0.95);
       expect(result).toBe(95);
     });
 
-    it('should handle empty array', () => {
-      const result = SystemService.calculatePercentile([], 50);
+    it('should handle empty array', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ responseTimes: [] }));
+      const result = await callPrivate('calculatePercentile', 0.5);
       expect(result).toBe(0);
     });
 
-    it('should handle single value', () => {
-      const result = SystemService.calculatePercentile([42], 50);
+    it('should handle single value', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ responseTimes: [42] }));
+      const result = await callPrivate('calculatePercentile', 0.5);
       expect(result).toBe(42);
     });
   });
 
   describe('calculateRequestRate', () => {
-    it('should calculate request rate per second', () => {
-      const now = Date.now();
-      const responseTimes = [
-        { timestamp: new Date(now - 1000), duration: 50 },
-        { timestamp: new Date(now - 500), duration: 60 },
-        { timestamp: new Date(now), duration: 40 }
-      ];
-      const result = SystemService.calculateRequestRate(responseTimes);
+    it('should calculate request count over process uptime', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ requestCount: 300 }));
+      const uptimeSpy = jest.spyOn(process, 'uptime').mockReturnValue(100);
+      const result = await callPrivate('calculateRequestRate');
       expect(result).toBe(3);
+      uptimeSpy.mockRestore();
     });
 
-    it('should return 0 for empty array', () => {
-      const result = SystemService.calculateRequestRate([]);
+    it('should return 0 when there have been no requests', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ requestCount: 0 }));
+      const uptimeSpy = jest.spyOn(process, 'uptime').mockReturnValue(100);
+      const result = await callPrivate('calculateRequestRate');
       expect(result).toBe(0);
+      uptimeSpy.mockRestore();
     });
   });
 
   describe('calculateErrorRate', () => {
-    it('should calculate error rate', () => {
-      const responseTimes = Array.from({ length: 95 }, () => 50);
-      const errorCount = 5;
-      const result = SystemService.calculateErrorRate(responseTimes, errorCount);
+    it('should calculate error rate', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ requestCount: 100, errorCount: 5 }));
+      const result = await callPrivate('calculateErrorRate');
       expect(result).toBe(0.05);
     });
 
-    it('should return 0 when no errors', () => {
-      const responseTimes = Array.from({ length: 100 }, () => 50);
-      const errorCount = 0;
-      const result = SystemService.calculateErrorRate(responseTimes, errorCount);
-      expect(result).toBe(0);
-    });
-
-    it('should return 0 for empty array', () => {
-      const result = SystemService.calculateErrorRate([], 5);
+    it('should return 0 when no errors', async () => {
+      jest.mocked(getMetrics).mockReturnValue(fixtureMetrics({ requestCount: 100, errorCount: 0 }));
+      const result = await callPrivate('calculateErrorRate');
       expect(result).toBe(0);
     });
   });

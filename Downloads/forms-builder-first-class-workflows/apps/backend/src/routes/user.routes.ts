@@ -19,4 +19,7 @@ router.get('/:id', protect, requirePermission(Permission.MANAGE_TENANT_MEMBERS),
 // Update user (admin only)
 router.put('/:id', protect, auditMiddleware('User'), requirePermission(Permission.MANAGE_ORGANIZATION), userController.updateUser);
 
+// Delete (anonymize) user (admin only)
+router.delete('/:id', protect, auditMiddleware('User'), requirePermission(Permission.MANAGE_ORGANIZATION), userController.deleteUser);
+
 export default router;

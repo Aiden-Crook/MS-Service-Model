@@ -11,7 +11,7 @@ export class FragmentService {
     return this.fragmentRepository.create({
       name: data.name,
       description: data.description,
-      schema: JSON.stringify(data.schema),
+      schema: data.schema,
       category: data.category,
       isPublic: data.isPublic ?? false,
       tags: data.tags,
@@ -100,7 +100,7 @@ export class FragmentService {
 
     const updateData: any = { ...data };
     if (data.schema) {
-      updateData.schema = JSON.stringify(data.schema);
+      updateData.schema = data.schema;
     }
 
     return this.fragmentRepository.update(id, updateData);

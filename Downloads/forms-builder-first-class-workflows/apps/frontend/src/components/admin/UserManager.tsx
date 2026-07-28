@@ -53,7 +53,7 @@ export function UserManager() {
     fetchUsers();
   }, []);
 
-  if (!user || (user.role !== 'superadmin' && user.role !== 'org_admin')) {
+  if (!user || (user.role !== 'superadmin' && user.role !== 'org_admin' && user.role !== 'org_owner')) {
     return null;
   }
 
@@ -82,7 +82,7 @@ export function UserManager() {
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
                     <p className="font-medium text-sm">{u.name || t('unnamed_user')}</p>
-                    <Badge variant={u.role === 'superadmin' ? 'destructive' : u.role === 'org_admin' ? 'default' : 'secondary'} className="text-xs">
+                    <Badge variant={u.role === 'superadmin' ? 'destructive' : (u.role === 'org_admin' || u.role === 'org_owner') ? 'default' : 'secondary'} className="text-xs">
                       {u.role}
                     </Badge>
                     {u.organizationName && (

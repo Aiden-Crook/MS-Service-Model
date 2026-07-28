@@ -9,6 +9,7 @@ import { CommentsOverlay } from '@/components/form-builder/CommentsOverlay';
 import { useI18n } from '@/lib/i18n-context';
 import { checkConditions } from '@/lib/condition-utils';
 import { groupColumnsByRow, getColumnStyle } from '@/utils/form-utils';
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 import { cn as importedCn } from '@/lib/utils';
 import { FormField } from '@/components/form-builder/FormField';
 import { SortableField } from '@/components/form-builder/SortableField';
@@ -786,7 +787,7 @@ export function CanvasPanel() {
           className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-8 py-4 flex-shrink-0"
           style={{ textAlign: state.schema.settings?.header?.alignment || 'left' }}
         >
-           <div className="dark:text-gray-100" dangerouslySetInnerHTML={{ __html: state.schema.settings?.header?.content || '' }} />
+           <div className="dark:text-gray-100" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(state.schema.settings?.header?.content || '') }} />
         </div>
       )}
 
@@ -842,7 +843,7 @@ export function CanvasPanel() {
           <div className="space-y-8">
             {currentPage.sections.map((section: FormSection) => {
               // Wrap each section in its own error boundary for isolation
-              const sectionKey = `${section.id}-${section.updatedAt || Date.now()}`;
+              const sectionKey = section.updatedAt ? `${section.id}-${section.updatedAt}` : section.id;
               const remoteSelector = users.find(u => u.selection === section.id && u.id !== myId);
               
               return (
@@ -1362,8 +1363,6 @@ export function CanvasPanel() {
             </button>
             </div>
           </div>
-          
-          <CommentsOverlay />
         </div>
       </div>
 
@@ -1373,7 +1372,7 @@ export function CanvasPanel() {
           className="bg-white border-t border-gray-200 px-8 py-4 flex-shrink-0"
           style={{ textAlign: state.schema.settings?.footer?.alignment || 'center' }}
         >
-           <div dangerouslySetInnerHTML={{ __html: state.schema.settings?.footer?.content || '' }} />
+           <div dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(state.schema.settings?.footer?.content || '') }} />
         </div>
       )}
     </div>

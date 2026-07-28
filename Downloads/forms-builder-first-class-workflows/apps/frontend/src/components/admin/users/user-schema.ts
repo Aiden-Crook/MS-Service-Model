@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { passwordSchema } from '@/lib/password-policy';
 
 export const tenantMembershipSchema = z.object({
   tenantId: z.string().min(1, 'Tenant ID is required'),
@@ -9,9 +10,9 @@ export const tenantMembershipSchema = z.object({
 export const userFormSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address'),
-  role: z.enum(['user', 'org_admin', 'superadmin']),
+  role: z.enum(['user', 'org_admin', 'org_owner', 'superadmin']),
   organizationId: z.string().optional(),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional(),
+  password: z.union([passwordSchema, z.literal('')]).optional(),
   tenantMemberships: z.array(tenantMembershipSchema).optional(),
 });
 

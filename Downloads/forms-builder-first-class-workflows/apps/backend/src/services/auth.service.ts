@@ -4,6 +4,10 @@ import { prisma } from '../lib/prisma';
 import { RegisterInput, LoginInput, AuthResponse, UserWithoutPassword, JWTPayload } from '../types/auth.types';
 import { logger } from '../utils/logger';
 import { AppError } from '../utils/AppError';
+import { emailService } from './email.service';
+import { validatePassword } from '../utils/password-policy';
+import { loginLockoutService } from './login-lockout.service';
+import { sessionRevocationService } from './session-revocation.service';
 
 export class AuthService {
   private get jwtSecret(): string {
@@ -22,6 +26,17 @@ export class AuthService {
     return process.env.JWT_EXPIRES_IN || '7d';
   }
 
+  private async generateUniqueSlug(base: string, exists: (slug: string) => Promise<boolean>): Promise<string> {
+    const root = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'workspace';
+    let candidate = root;
+    let suffix = 0;
+    while (await exists(candidate)) {
+      suffix += 1;
+      candidate = `${root}-${suffix}`;
+    }
+    return candidate;
+  }
+
   async register(data: RegisterInput): Promise<AuthResponse> {
     try {
       const email = data.email.toLowerCase();
@@ -33,6 +48,11 @@ export class AuthService {
 
       if (existingUser) {
         throw new AppError('User with this email already exists', 409);
+      }
+
+      const passwordCheck = validatePassword(data.password);
+      if (!passwordCheck.valid) {
+        throw new AppError(passwordCheck.message || 'Invalid password', 400);
       }
 
       // Hash password
@@ -61,20 +81,55 @@ export class AuthService {
          userRole = 'superadmin';
        } else if (matchingOrg) {
         userOrgId = matchingOrg.id;
-        
+
         // Check Organization User Limit
         if (matchingOrg.maxUsers !== null) {
              const currentUserCount = await prisma.user.count({
-                 where: { 
+                 where: {
                      organizationId: matchingOrg.id,
                      isActive: true
                  }
              });
-             
+
              if (currentUserCount >= matchingOrg.maxUsers) {
                  throw new AppError(`Organization limit reached: Maximum number of users (${matchingOrg.maxUsers}) exceeded.`, 403);
              }
         }
+      }
+
+      // No existing organization to join: give the registrant their own workspace
+      // rather than a permission-less dead end. Without this, a fresh signup with
+      // no matching org domain had no self-service path to ever building a form -
+      // there was no owner to grant them one. Mirrors the org+default-tenant
+      // creation OrganizationController.create already does for admin-provisioned orgs.
+      let newTenantId: string | null = null;
+      if (!isFirstUser && !matchingOrg) {
+        const orgName = data.organizationName?.trim() || (data.name ? `${data.name}'s Workspace` : 'My Workspace');
+        const orgSlug = await this.generateUniqueSlug(orgName, (slug) =>
+          prisma.organization.findUnique({ where: { slug } }).then(Boolean)
+        );
+        const tenantSlug = await this.generateUniqueSlug(`${orgName}-default`, (slug) =>
+          prisma.tenant.findUnique({ where: { slug } }).then(Boolean)
+        );
+
+        const newOrg = await prisma.organization.create({
+          data: {
+            name: orgName,
+            slug: orgSlug,
+            domain: emailDomain || null,
+            tenants: {
+              create: {
+                name: 'Default',
+                slug: tenantSlug,
+              }
+            }
+          },
+          include: { tenants: true }
+        });
+
+        userRole = 'org_owner';
+        userOrgId = newOrg.id;
+        newTenantId = newOrg.tenants[0].id;
       }
 
       // Create User (Global or Linked)
@@ -90,10 +145,26 @@ export class AuthService {
         }
       });
 
-      // If linked to an Org, we might want to add them to a default tenant or just leave them at Org level
-      // For now, we leave them at Org level. Org Admins can assign them to Tenants.
+      // If we created a fresh org for this registrant, make them an admin of its
+      // default tenant too - org_owner alone grants org-level permissions, but form
+      // editing is gated per-tenant (TenantRole), so without this they'd still be
+      // unable to actually build anything inside their own new workspace.
+      if (newTenantId) {
+        await prisma.tenantMember.create({
+          data: {
+            userId: user.id,
+            tenantId: newTenantId,
+            role: 'admin'
+          }
+        });
+      }
 
-      logger.info('New user registered', { userId: user.id, email: user.email, orgId: user.organizationId, role: user.role });
+      // If linked to an existing Org, we leave them at Org level with no tenant
+      // membership - an org admin/owner of that (already-established) org grants
+      // tenant access deliberately, rather than every new signup with a matching
+      // email domain auto-gaining edit rights to the company's existing forms.
+
+      logger.info('New user registered', { userId: user.id, email: user.email, orgId: user.organizationId, role: user.role, newOrgCreated: !!newTenantId });
 
       // Generate JWT token
       const token = this.generateToken(user);
@@ -123,6 +194,13 @@ export class AuthService {
     try {
       const email = data.email.toLowerCase();
 
+      const lockoutStatus = await loginLockoutService.isLockedOut(email);
+      if (lockoutStatus.locked) {
+        logger.warn('Login blocked: account temporarily locked out', { email, retryAfterSeconds: lockoutStatus.retryAfterSeconds });
+        const minutes = Math.ceil((lockoutStatus.retryAfterSeconds || 0) / 60);
+        throw new AppError(`Too many failed login attempts. Please try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`, 429);
+      }
+
       // Find user by email
       const user = await prisma.user.findUnique({
         where: { email }
@@ -130,6 +208,7 @@ export class AuthService {
 
       if (!user) {
         logger.warn('Login failed: User not found', { email });
+        await loginLockoutService.recordFailedAttempt(email);
         throw new AppError('Invalid email or password', 401);
       }
 
@@ -142,9 +221,11 @@ export class AuthService {
       const isPasswordValid = await bcrypt.compare(data.password, user.password);
       if (!isPasswordValid) {
         logger.warn('Login failed: Invalid password', { userId: user.id, email: user.email });
+        await loginLockoutService.recordFailedAttempt(email);
         throw new AppError('Invalid email or password', 401);
       }
 
+      await loginLockoutService.resetAttempts(email);
       logger.info('User logged in', { userId: user.id, email: user.email });
 
       // Generate JWT token
@@ -278,14 +359,13 @@ export class AuthService {
       // For now, log the token (in production, use email service)
       const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
       
-      logger.info('Password reset requested', { 
-        userId: user.id, 
+      logger.info('Password reset requested', {
+        userId: user.id,
         email: user.email,
-        resetUrl // Remove this in production, send via email instead
+        resetUrl // Also logged for local/dev visibility when SMTP isn't configured
       });
 
-      // TODO: Send email with resetUrl
-      // await emailService.sendPasswordResetEmail(user.email, resetUrl);
+      await emailService.sendPasswordResetEmail(user.email, resetUrl);
 
       return { message: 'If an account exists, a password reset link has been sent' };
     } catch (error) {
@@ -304,8 +384,9 @@ export class AuthService {
       }
 
       // Validate password
-      if (newPassword.length < 6) {
-        throw new AppError('Password must be at least 6 characters long', 400);
+      const passwordCheck = validatePassword(newPassword);
+      if (!passwordCheck.valid) {
+        throw new AppError(passwordCheck.message || 'Invalid password', 400);
       }
 
       // Hash new password
@@ -317,6 +398,11 @@ export class AuthService {
         where: { id: decoded.userId },
         data: { password: hashedPassword }
       });
+
+      // A password reset should invalidate any tokens issued before this moment -
+      // otherwise a compromised account's stolen token keeps working right through
+      // the "fix".
+      await sessionRevocationService.invalidateAllSessions(decoded.userId);
 
       logger.info('Password reset successful', { userId: decoded.userId });
 

@@ -14,7 +14,7 @@ export class WorkflowDefinitionController {
         return;
       }
       const { name, description, triggerType, triggerConfig, steps, tenantId } = req.body;
-      
+
       const workflow = await definitionService.create({
         name,
         description,
@@ -22,6 +22,7 @@ export class WorkflowDefinitionController {
         triggerConfig,
         steps,
         userId: req.user.userId,
+        role: req.user.role,
         tenantId: tenantId || req.tenantId // Use header tenantId if not in body
       });
 
@@ -40,7 +41,7 @@ export class WorkflowDefinitionController {
       const { id } = req.params;
       const data = req.body;
 
-      const workflow = await definitionService.update(id, data, req.user.userId);
+      const workflow = await definitionService.update(id, data, req.user.userId, req.user.role);
       res.json(workflow);
     } catch (error) {
       next(error);
@@ -55,7 +56,7 @@ export class WorkflowDefinitionController {
       }
       const { id } = req.params;
 
-      await definitionService.delete(id, req.user.userId);
+      await definitionService.delete(id, req.user.userId, req.user.role);
       res.status(204).send();
     } catch (error) {
       next(error);
@@ -70,7 +71,7 @@ export class WorkflowDefinitionController {
       }
       const { id } = req.params;
 
-      const workflow = await definitionService.get(id, req.user.userId);
+      const workflow = await definitionService.get(id, req.user.userId, req.user.role);
       res.json(workflow);
     } catch (error) {
       next(error);
@@ -85,7 +86,7 @@ export class WorkflowDefinitionController {
       }
       const tenantId = (req.query.tenantId as string) || req.tenantId;
 
-      const workflows = await definitionService.list(req.user.userId, tenantId);
+      const workflows = await definitionService.list(req.user.userId, req.user.role, tenantId);
       res.json(workflows);
     } catch (error) {
       next(error);
@@ -102,7 +103,7 @@ export class WorkflowDefinitionController {
       const { data } = req.body;
 
       // Verify access
-      await definitionService.get(id, req.user.userId);
+      await definitionService.get(id, req.user.userId, req.user.role);
 
       const result = await executionService.executeStandaloneWorkflow(
           id, 

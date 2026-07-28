@@ -14,5 +14,8 @@
   },
   "devDependencies": {
     "turbo": "latest"
+  },
+  "overrides": {
+    "fast-xml-parser": "^5.10.1"
   }
 }

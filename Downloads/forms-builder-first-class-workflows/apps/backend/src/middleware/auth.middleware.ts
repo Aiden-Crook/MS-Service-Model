@@ -4,6 +4,7 @@ import { AuthService } from '../services/auth.service';
 import { JWTPayload, AuthenticatedRequest } from '../types/auth.types';
 import { Permission, ROLE_PERMISSIONS, GlobalRole, TenantRole } from '../types/rbac.types';
 import { logger } from '../utils/logger';
+import { sessionRevocationService } from '../services/session-revocation.service';
 
 const authService = new AuthService();
 
@@ -30,6 +31,15 @@ export const authenticateToken = async (
     }
 
     const decoded = authService.verifyToken(token);
+
+    if (await sessionRevocationService.isTokenRevoked(decoded.userId, decoded.iat)) {
+      res.status(401).json({
+        success: false,
+        error: 'Session has been revoked, please log in again'
+      });
+      return;
+    }
+
     const authReq = req as AuthenticatedRequest;
     authReq.user = decoded;
 
@@ -104,6 +114,13 @@ export const optionalAuthenticateToken = async (
     }
 
     const decoded = authService.verifyToken(token);
+
+    if (await sessionRevocationService.isTokenRevoked(decoded.userId, decoded.iat)) {
+      // Optional auth: a revoked token just means "proceed as anonymous", not a hard failure.
+      next();
+      return;
+    }
+
     const authReq = req as AuthenticatedRequest;
     authReq.user = decoded;
 
@@ -179,6 +196,13 @@ export const requirePermission = (requiredPermission: Permission) => {
   };
 };
 
+// Global/org-level admins can act across every tenant without a tenantMember row of their own —
+// shared by requireTenantMembership below and by any controller that can't use it directly as
+// route middleware (e.g. a route that must also serve requests with no tenant context at all).
+export function isGlobalTenantAdmin(role: string | undefined): boolean {
+  return [GlobalRole.SUPER_ADMIN, GlobalRole.ORG_ADMIN, GlobalRole.ORG_OWNER].includes(role as GlobalRole);
+}
+
 // Requires the caller to actually belong to the tenant they're claiming (via req.tenantId),
 // rather than trusting that a tenantId was merely supplied. req.tenantId itself is derived from
 // the client-controllable x-tenant-id header when no subdomain resolved it (see
@@ -194,8 +218,7 @@ export const requireTenantMembership = (req: Request, res: Response, next: NextF
     return;
   }
 
-  // Global/org-level admins can act across every tenant.
-  if ([GlobalRole.SUPER_ADMIN, GlobalRole.ORG_ADMIN, GlobalRole.ORG_OWNER].includes(reqAuth.user.role as GlobalRole)) {
+  if (isGlobalTenantAdmin(reqAuth.user.role)) {
     next();
     return;
   }

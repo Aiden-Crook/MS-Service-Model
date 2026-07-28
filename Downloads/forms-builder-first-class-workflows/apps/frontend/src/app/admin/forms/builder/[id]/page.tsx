@@ -6,6 +6,7 @@ import { API_BASE_URL } from '@/lib/api';
 export const fetchCache = 'force-no-store';
 
 interface FormDetails {
+  title: string;
   slug?: string;
   schema: FormSchema;
   draftSchema?: FormSchema;
@@ -60,7 +61,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const formData = await getFormDetails(id);
 
   // Determine initial schema: draftSchema > schema > null
-  const initialSchema = formData ? (formData.draftSchema || formData.schema) : null;
+  let initialSchema = formData ? (formData.draftSchema || formData.schema) : null;
+  // Older/externally-created forms may have a real `title` on the form record but no
+  // `name` inside the schema blob itself, which is what the builder's header actually
+  // reads - back-fill it so the builder doesn't show "Untitled Form" for a form that
+  // very much has a title.
+  if (initialSchema && !initialSchema.name && formData?.title) {
+    initialSchema = { ...initialSchema, name: formData.title };
+  }
   const slug = formData?.slug;
 
   return (

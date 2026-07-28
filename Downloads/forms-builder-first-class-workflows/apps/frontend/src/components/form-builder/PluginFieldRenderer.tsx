@@ -19,7 +19,6 @@ export function PluginFieldRenderer({ field, plugin, value, onChange, readOnly }
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loadedPlugin = useRef<any>(null);
-  const hasStartedLoading = useRef(false);
 
   useEffect(() => {
     // Check if already loaded in registry
@@ -30,15 +29,9 @@ export function PluginFieldRenderer({ field, plugin, value, onChange, readOnly }
        return;
     }
 
-    if (hasStartedLoading.current) return;
-    hasStartedLoading.current = true;
-
     // Determine script source
     const scriptSrc = plugin.scriptUrl || `${API_BASE_URL}/plugins/${plugin.id}/script.js`;
-    
-    // Check if script tag already exists to avoid duplicates
-    const existingScript = document.querySelector(`script[src="${scriptSrc}"]`);
-    
+
     const handleLoad = (e: CustomEvent) => {
         if (e.detail) {
             loadedPlugin.current = e.detail;
@@ -46,26 +39,25 @@ export function PluginFieldRenderer({ field, plugin, value, onChange, readOnly }
         }
     };
 
+    // Always attach a fresh listener on every mount, even if a script tag from a prior
+    // mount is already present or in flight - a ref-guarded "only listen once" skip here
+    // previously meant React Strict Mode's dev-only double-invoke of this effect (mount,
+    // cleanup, mount again) could remove the one listener and never re-add it, missing the
+    // registration event entirely and leaving the field stuck on "Loading..." forever even
+    // though the plugin had, in fact, registered. The registry check above is what actually
+    // catches that race if the event fired before this listener re-attached.
     window.addEventListener(`plugin-loaded-${plugin.key}` as any, handleLoad);
 
-    if (existingScript) {
-        // Already loading/loaded, just wait for event
-        return () => {
-            window.removeEventListener(`plugin-loaded-${plugin.key}` as any, handleLoad);
-        };
+    // Check if script tag already exists to avoid duplicate network requests
+    const existingScript = document.querySelector(`script[src="${scriptSrc}"]`);
+    if (!existingScript) {
+        const script = document.createElement('script');
+        script.src = scriptSrc;
+        script.async = true;
+        script.onerror = () => setError('Failed to load plugin script');
+        document.body.appendChild(script);
     }
 
-    const script = document.createElement('script');
-    script.src = scriptSrc;
-    script.async = true;
-    
-    script.onerror = () => {
-        setError('Failed to load plugin script');
-        hasStartedLoading.current = false;
-    };
-    
-    document.body.appendChild(script);
-    
     return () => {
        window.removeEventListener(`plugin-loaded-${plugin.key}` as any, handleLoad);
     };

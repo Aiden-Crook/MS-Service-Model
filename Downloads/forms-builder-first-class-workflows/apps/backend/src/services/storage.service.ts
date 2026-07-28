@@ -29,9 +29,24 @@ export class LocalStorageService implements IStorageService {
     }
   }
 
+  // path.join() does not stop a key/filename containing "../" from escaping uploadDir - e.g.
+  // path.join(uploadDir, '../../etc/passwd') resolves outside it entirely. Every current
+  // caller happens to pass a randomly-generated filename (only the extension comes from user
+  // input, and path.extname() can't contain a separator), but that safety lives in the
+  // *callers*, not this class - a future caller passing a less-sanitized key would silently
+  // reopen arbitrary file read/write/delete. Confining it here protects every caller at once.
+  private resolveSafePath(key: string): string {
+    const resolvedDir = path.resolve(this.uploadDir);
+    const resolvedPath = path.resolve(resolvedDir, key);
+    if (resolvedPath !== resolvedDir && !resolvedPath.startsWith(resolvedDir + path.sep)) {
+      throw new Error(`Refusing to access a path outside the upload directory: ${key}`);
+    }
+    return resolvedPath;
+  }
+
   async upload(buffer: Buffer, filename: string, mimeType: string): Promise<{ url: string; key: string }> {
-    const filePath = path.join(this.uploadDir, filename);
-    
+    const filePath = this.resolveSafePath(filename);
+
     // Ensure directory exists for nested files
     const dir = path.dirname(filePath);
     try {
@@ -49,7 +64,7 @@ export class LocalStorageService implements IStorageService {
   }
 
   async delete(key: string): Promise<void> {
-    const filePath = path.join(this.uploadDir, key);
+    const filePath = this.resolveSafePath(key);
     try {
       await fs.unlink(filePath);
     } catch (error) {
@@ -63,7 +78,7 @@ export class LocalStorageService implements IStorageService {
   }
 
   async getStream(key: string): Promise<Readable> {
-    const filePath = path.join(this.uploadDir, key);
+    const filePath = this.resolveSafePath(key);
     try {
       await fs.access(filePath);
       return createReadStream(filePath);

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileText, Clock, CheckCircle, XCircle, Loader2, ExternalLink, Eye } from 'lucide-react';
-import { Approval, approvalApi } from '@/lib/approval-api';
+import { FileText, Clock, CheckCircle, XCircle, Loader2, ExternalLink, Eye, Undo2 } from 'lucide-react';
+import { Approval, ReturnTarget, approvalApi } from '@/lib/approval-api';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { useI18n } from '@/lib/i18n-context';
 import {
@@ -19,6 +20,117 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+function ReturnPopover({
+  approval,
+  onReturned,
+  disabled
+}: {
+  approval: Approval;
+  onReturned: () => void;
+  disabled: boolean;
+}) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [loadingTargets, setLoadingTargets] = useState(false);
+  const [targets, setTargets] = useState<ReturnTarget[] | null>(null);
+  const [comment, setComment] = useState('');
+  const [submitting, setSubmitting] = useState<string | null>(null);
+
+  const loadTargets = async () => {
+    setLoadingTargets(true);
+    try {
+      const result = await approvalApi.getReturnTargets(approval.submissionId, approval.stepId);
+      setTargets(result);
+    } catch (error) {
+      console.error('Failed to load return targets:', error);
+      setTargets([]);
+    } finally {
+      setLoadingTargets(false);
+    }
+  };
+
+  const sendBack = async (returnToStepId: string) => {
+    try {
+      setSubmitting(returnToStepId);
+      await approvalApi.updateStatus(approval.id, 'RETURNED', comment, returnToStepId);
+      toast({ title: 'Returned', description: 'This submission has been sent back.' });
+      setOpen(false);
+      setComment('');
+      onReturned();
+    } catch (error) {
+      console.error('Failed to return submission:', error);
+      toast({ title: 'Error', description: 'Failed to return this submission.', variant: 'destructive' });
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
+  return (
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) loadTargets(); }}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={disabled}
+          className="text-amber-600 hover:text-amber-900 hover:bg-amber-50"
+        >
+          <Undo2 className="h-4 w-4 mr-1" />
+          Return
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-80 p-3" align="end">
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-medium text-gray-700 block mb-1">Reason (visible to whoever receives it)</label>
+            <Textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="What needs to change?"
+              className="text-sm"
+              rows={2}
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-medium text-gray-700 block mb-1">Send back to</label>
+            <div className="space-y-1 max-h-48 overflow-y-auto">
+              <button
+                onClick={() => sendBack('submitter')}
+                disabled={!!submitting}
+                className="w-full text-left px-2 py-1.5 text-sm rounded hover:bg-gray-100 flex items-center justify-between disabled:opacity-50"
+              >
+                <span>Original submitter</span>
+                {submitting === 'submitter' && <Loader2 className="h-3 w-3 animate-spin" />}
+              </button>
+
+              {loadingTargets && (
+                <div className="flex justify-center py-2"><Loader2 className="h-4 w-4 animate-spin text-gray-400" /></div>
+              )}
+
+              {!loadingTargets && targets?.map((target) => (
+                <button
+                  key={target.stepId}
+                  onClick={() => sendBack(target.stepId)}
+                  disabled={!!submitting}
+                  className="w-full text-left px-2 py-1.5 text-sm rounded hover:bg-gray-100 flex items-center justify-between disabled:opacity-50"
+                >
+                  <span className="truncate">{target.assignedTo || target.stepName}</span>
+                  {submitting === target.stepId && <Loader2 className="h-3 w-3 animate-spin flex-shrink-0" />}
+                </button>
+              ))}
+
+              {!loadingTargets && targets?.length === 0 && (
+                <p className="text-xs text-gray-400 px-2 py-1">No earlier approval steps for this submission yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -126,6 +238,7 @@ export function ApprovalsList({ approvals, onRefresh, isLoading }: ApprovalsList
                   approval.status === 'APPROVED' ? 'bg-green-100 text-green-800' :
                   approval.status === 'REJECTED' ? 'bg-red-100 text-red-800' :
                   approval.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' :
+                  approval.status === 'RETURNED' ? 'bg-amber-100 text-amber-800' :
                   'bg-gray-100 text-gray-800'
                 }`}>
                   {t(approval.status.toLowerCase()) || approval.status}
@@ -163,6 +276,7 @@ export function ApprovalsList({ approvals, onRefresh, isLoading }: ApprovalsList
                         )}
                         {t('reject') || 'Reject'}
                       </Button>
+                      <ReturnPopover approval={approval} onReturned={onRefresh} disabled={!!processingId} />
                     </>
                   )}
                   {approval.token && (

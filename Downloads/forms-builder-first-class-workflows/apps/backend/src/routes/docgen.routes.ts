@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { DocGenController } from '../controllers/docgen.controller';
 import { authenticateToken } from '../middleware/auth.middleware';
+import { auditMiddleware } from '../middleware/audit.middleware';
 
 const router = Router();
+router.use(auditMiddleware('DocGen'));
 const docGenController = new DocGenController();
 
 router.use(authenticateToken);

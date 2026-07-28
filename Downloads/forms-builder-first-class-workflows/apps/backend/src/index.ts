@@ -122,9 +122,16 @@ app.use(cors({
     const isSubdomain = (origin: string) => {
       try {
         const url = new URL(origin);
-        return url.hostname.endsWith('quokkaforms.com') ||
-          url.hostname.endsWith('aidencrook.com') ||
-          (isDevelopment && url.hostname.includes('localhost'));
+        const hostname = url.hostname;
+        // .endsWith('quokkaforms.com') alone also matches "evilquokkaforms.com" - a domain
+        // an attacker can register outright, not a subdomain of it at all. Verified live:
+        // this let an Origin of https://evilquokkaforms.com through with
+        // Access-Control-Allow-Credentials: true. Requiring an exact match or a
+        // dot-prefixed suffix closes that off.
+        const isRealSubdomainOf = (domain: string) => hostname === domain || hostname.endsWith('.' + domain);
+        return isRealSubdomainOf('quokkaforms.com') ||
+          isRealSubdomainOf('aidencrook.com') ||
+          (isDevelopment && hostname.includes('localhost'));
       } catch {
         return false;
       }
@@ -195,7 +202,7 @@ app.use('/api/auth', MiddlewareHelpers.rateLimit({
 
 app.use('/api', MiddlewareHelpers.rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 500000, // Increased to support multiple load test runs (10k RPM target)
+  max: 150000, // 10k RPM target (10,000 * 15 = 150,000 per window) - was left at 500,000 from a load test run, which disabled rate limiting on every public endpoint in practice
   skipSuccessfulRequests: false
 }));
 
@@ -259,22 +266,21 @@ healthChecker.register(
 healthChecker.register(
   'scheduler',
   async () => {
-    return true;
+    return SchedulerService.isHealthy();
   }
 );
 
 healthChecker.register(
   'websocket',
   async () => {
-    const signalingService = SignalingService.getInstance();
-    return true;
+    return SignalingService.getInstance().isHealthy();
   }
 );
 
 healthChecker.register(
   'job-queue',
   async () => {
-    return true;
+    return redisCache.isReady();
   }
 );
 

@@ -42,9 +42,62 @@ export function HierarchyPanel() {
       });
       return;
     }
-    // Logic for adding field via click if we had it, 
-    // but here we mainly use drag and drop. 
-    // We'll gate the drag item instead.
+
+    const pageIndex = Math.min(state.currentPage || 0, Math.max(0, state.schema.pages.length - 1));
+    const currentPage = state.schema.pages[pageIndex];
+    if (!currentPage) {
+      toast({
+        title: t('no_pages_yet') || "No pages yet",
+        description: t('create_first_page_hierarchy') || "Create a page first.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const selectedElement = state.selectedElement;
+    let targetSection = currentPage.sections.find(s => s.id === selectedElement?.id);
+    let targetColumnId: string | undefined;
+
+    if (selectedElement?.type === 'column') {
+      targetSection = currentPage.sections.find(s => s.id === selectedElement.parentId);
+      targetColumnId = selectedElement.id;
+    } else if (selectedElement?.type === 'field') {
+      targetSection = currentPage.sections.find(s => s.columns?.some(c => c.id === selectedElement.parentId));
+      targetColumnId = selectedElement.parentId;
+    }
+
+    // Fall back to the last section on the page if nothing usable is selected.
+    if (!targetSection) {
+      targetSection = currentPage.sections[currentPage.sections.length - 1];
+    }
+
+    if (!targetSection) {
+      toast({
+        title: t('no_sections_yet') || "No sections yet",
+        description: t('add_section_first') || "Add a section to the page first.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!targetColumnId) {
+      targetColumnId = targetSection.columns?.[0]?.id;
+    }
+
+    if (!targetColumnId) {
+      toast({
+        title: t('no_columns_yet') || "No columns yet",
+        description: t('add_column_first') || "This section has no columns yet.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    addField(currentPage.id, targetSection.id, targetColumnId, fieldType as any);
+
+    if (fieldType === 'signature') {
+      logUsage('signature-fields', 'add_field_click');
+    }
   };
 
   const handleAddWorkflow = (type: string) => {
@@ -154,27 +207,6 @@ export function HierarchyPanel() {
     return `${baseClasses} ${dragClasses}`;
   };
 
-  const handleAddField = (fieldType: string) => {
-    if (isFieldLocked(fieldType)) {
-      handleFieldClick(fieldType, fieldType);
-      return;
-    }
-
-    const selectedElement = state.selectedElement;
-    if (selectedElement?.type === 'section') {
-      const page = state.schema.pages.find(p => p.sections.some(s => s.id === selectedElement.id));
-      const section = page?.sections.find(s => s.id === selectedElement.id);
-      if (page && section && section.columns && section.columns.length > 0) {
-        addField(page.id, section.id, section.columns[0].id, fieldType as any);
-        
-        // Log usage if it's a premium field
-        if (fieldType === 'signature') {
-          logUsage('signature-fields', 'add_field_click');
-        }
-      }
-    }
-  };
-
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
     
@@ -278,7 +310,7 @@ export function HierarchyPanel() {
                                   fieldType={plugin.key} 
                                   className={`${getFieldTypeClassName(plugin.key)} ${locked ? 'opacity-60 grayscale cursor-not-allowed' : ''}`}
                                   disabled={locked}
-                                  onClick={() => locked && handleFieldClick(plugin.key, plugin.name)}
+                                  onClick={() => handleFieldClick(plugin.key, plugin.name)}
                                 >
                                   <div className="flex items-center justify-between w-full">
                                     <div className="flex items-center space-x-2">
@@ -334,7 +366,7 @@ export function HierarchyPanel() {
                                 fieldType={field.type} 
                                 className={`${getFieldTypeClassName(field.type)} ${locked ? 'opacity-60 grayscale cursor-not-allowed' : ''}`}
                                 disabled={locked}
-                                onClick={() => locked && handleFieldClick(field.type, field.label)}
+                                onClick={() => handleFieldClick(field.type, field.label)}
                               >
                                 <div className="flex items-center justify-between w-full">
                                   <div className="flex items-center space-x-2">

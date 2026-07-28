@@ -20,11 +20,16 @@ export class EmailService {
           pass: process.env.SMTP_PASS,
         },
       });
+      logger.info(`EmailService: sending real email via SMTP host ${process.env.SMTP_HOST}`);
     } else {
-      // Mock transporter for development/testing without SMTP
+      // Mock transporter for development/testing without SMTP. This is deliberate, but easy
+      // to miss in production - no email (magic links, notifications, approval requests) is
+      // ever actually sent unless SMTP_HOST is set, and the only other signal is a per-send
+      // "[MOCK EMAIL] ..." log line. Make it loud once at startup instead.
       this.transporter = nodemailer.createTransport({
         jsonTransport: true,
       });
+      logger.warn('EmailService: SMTP_HOST is not set - running in MOCK mode. No real email will be sent (magic links, notifications, approval requests, etc. are all logged only). Set SMTP_HOST/SMTP_USER/SMTP_PASS to send real email.');
     }
   }
 
@@ -79,6 +84,21 @@ export class EmailService {
         <p>Or copy and paste this link into your browser:</p>
         <p><a href="${magicLink}">${magicLink}</a></p>
         <p>This link will expire in 30 days.</p>
+      </div>
+    `;
+    await this.sendEmail(to, subject, html);
+  }
+
+  async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
+    const subject = 'Reset your password';
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Reset your password</h2>
+        <p>We received a request to reset your password. Click the button below to choose a new one:</p>
+        <a href="${resetUrl}" style="display: inline-block; background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin: 20px 0;">Reset Password</a>
+        <p>Or copy and paste this link into your browser:</p>
+        <p><a href="${resetUrl}">${resetUrl}</a></p>
+        <p>This link will expire in 1 hour. If you didn't request this, you can safely ignore this email.</p>
       </div>
     `;
     await this.sendEmail(to, subject, html);

@@ -5,7 +5,7 @@ export interface Approval {
   submissionId: string;
   stepId: string;
   stepName: string;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SKIPPED';
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SKIPPED' | 'RETURNED';
   assignedTo?: string;
   comments?: string;
   reviewedAt?: string;
@@ -21,6 +21,13 @@ export interface Approval {
     };
     data: any;
   };
+}
+
+export interface ReturnTarget {
+  stepId: string;
+  stepName: string;
+  assignedTo?: string | null;
+  approvedAt: string | null;
 }
 
 export interface Assignment {
@@ -43,8 +50,15 @@ export const approvalApi = {
     return response.data;
   },
 
-  updateStatus: async (id: string, status: string, comments?: string) => {
-    const response = await api.put<Approval>(`/approvals/${id}/status`, { status, comments });
+  updateStatus: async (id: string, status: string, comments?: string, returnToStepId?: string) => {
+    const response = await api.put<Approval>(`/approvals/${id}/status`, { status, comments, returnToStepId });
+    return response.data;
+  },
+
+  getReturnTargets: async (submissionId: string, currentStepId?: string) => {
+    const response = await api.get<ReturnTarget[]>(`/approvals/submissions/${submissionId}/return-targets`, {
+      params: currentStepId ? { currentStepId } : undefined
+    });
     return response.data;
   },
 

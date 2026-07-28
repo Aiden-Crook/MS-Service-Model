@@ -17,7 +17,7 @@ export default function TenantSettingsPage() {
       router.push('/login');
     }
     // Check if user has access to tenant settings
-    const canAccess = user?.role === 'superadmin' || user?.role === 'org_admin' || tenantRole === 'admin';
+    const canAccess = user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner' || tenantRole === 'admin';
     if (!isLoading && user && !canAccess) {
       router.push('/admin');
     }

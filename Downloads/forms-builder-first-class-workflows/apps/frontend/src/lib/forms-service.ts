@@ -212,6 +212,57 @@ export class FormsApiService {
   async deleteFormSchedule(scheduleId: string): Promise<void> {
     await api.delete(`/forms/schedules/${scheduleId}`);
   }
+
+  // Comments - persisted in the database so they survive server restarts and empty
+  // collaboration rooms; live sync/broadcast between connected sessions is handled
+  // separately via Yjs in useRealtimeCollaboration.
+  async getComments(formId: string): Promise<RawComment[]> {
+    const response = await api.get<RawComment[]>(`/forms/${formId}/comments`);
+    return response.data;
+  }
+
+  async createComment(formId: string, data: { content: string; position?: { x: number; y: number } | null; elementId?: string }): Promise<RawComment> {
+    const response = await api.post<RawComment>(`/forms/${formId}/comments`, data);
+    return response.data;
+  }
+
+  async addCommentReply(formId: string, commentId: string, content: string): Promise<RawComment> {
+    const response = await api.post<RawComment>(`/forms/${formId}/comments/${commentId}/replies`, { content });
+    return response.data;
+  }
+
+  async toggleCommentResolve(formId: string, commentId: string): Promise<RawComment> {
+    const response = await api.patch<RawComment>(`/forms/${formId}/comments/${commentId}/resolve`, {});
+    return response.data;
+  }
+
+  async deleteComment(formId: string, commentId: string): Promise<void> {
+    await api.delete(`/forms/${formId}/comments/${commentId}`);
+  }
+}
+
+// Shape returned by the backend's Prisma-backed comment endpoints - distinct from the
+// flatter `Comment`/`CommentReply` shape the collaboration hook exposes to the UI.
+export interface RawCommentReply {
+  id: string;
+  userId: string;
+  content: string;
+  createdAt: string;
+  user: { id: string; name: string | null; email: string };
+}
+
+export interface RawComment {
+  id: string;
+  formId: string;
+  userId: string;
+  content: string;
+  position: { x: number; y: number } | null;
+  elementId?: string | null;
+  isResolved: boolean;
+  createdAt: string;
+  updatedAt: string;
+  user: { id: string; name: string | null; email: string };
+  replies: RawCommentReply[];
 }
 
 export const formsApi = new FormsApiService();

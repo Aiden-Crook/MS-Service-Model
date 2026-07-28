@@ -30,7 +30,7 @@ export default function SubmissionsPage() {
       if (!isAuthenticated) {
         router.push('/login');
       } else if (user) {
-        const isAdmin = user.role === 'superadmin' || user.role === 'org_admin';
+        const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || user.role === 'org_owner';
         if (!isAdmin) {
           router.push('/admin/submissions');
         }

@@ -20,8 +20,33 @@ describe('toSqlConnectionConfig', () => {
       username: 'admin',
       password: 'secret',
       ssl: true,
+      sslRejectUnauthorized: true,
       schema: 'public'
     });
+  });
+
+  it('defaults sslRejectUnauthorized to true when not specified, and respects an explicit false', () => {
+    expect(toSqlConnectionConfig({ ssl: true }).sslRejectUnauthorized).toBe(true);
+    expect(toSqlConnectionConfig({ ssl: true, sslRejectUnauthorized: false }).sslRejectUnauthorized).toBe(false);
+  });
+
+  it('converts the extraParams key/value row array into a plain object, dropping blank keys', () => {
+    const result = toSqlConnectionConfig({
+      extraParams: [
+        { key: 'connectionTimeoutMillis', value: '5000' },
+        { key: '', value: 'ignored-because-blank-key' },
+        { key: 'application_name', value: 'forms-builder' }
+      ]
+    });
+
+    expect(result.extraParams).toEqual({
+      connectionTimeoutMillis: '5000',
+      application_name: 'forms-builder'
+    });
+  });
+
+  it('omits extraParams when none are provided', () => {
+    expect(toSqlConnectionConfig({}).extraParams).toBeUndefined();
   });
 });
 

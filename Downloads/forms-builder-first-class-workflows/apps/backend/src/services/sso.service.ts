@@ -1,5 +1,6 @@
 import axios from 'axios';
 import jwt from 'jsonwebtoken';
+import * as crypto from 'crypto';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../utils/AppError';
 import { logger } from '../utils/logger';
@@ -173,7 +174,7 @@ export class SSOService {
       if (!user) {
           // Auto-provision User
           const bcrypt = await import('bcryptjs');
-          const randomPassword = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10);
+          const randomPassword = crypto.randomBytes(24).toString('base64url');
           const hashedPassword = await bcrypt.hash(randomPassword, 10);
           
           const tenant = await prisma.tenant.findUnique({ where: { id: tenantId } });

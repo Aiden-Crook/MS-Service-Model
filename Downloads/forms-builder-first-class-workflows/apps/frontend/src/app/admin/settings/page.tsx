@@ -209,36 +209,38 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="mt-6 border-red-200 bg-red-50/10">
-          <CardHeader>
-            <CardTitle className="text-red-900">{t('system_maintenance') || 'System Maintenance'}</CardTitle>
-            <CardDescription>{t('system_maintenance_desc') || 'Advanced system operations. Proceed with caution.'}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between p-4 bg-white border rounded-lg">
-              <div>
-                <h4 className="font-medium text-gray-900">{t('reseed_features') || 'Reseed Database Features'}</h4>
-                <p className="text-sm text-gray-500 mt-1">{t('reseed_features_desc') || 'Update database with latest available features. Useful if you are missing features.'}</p>
+        {user.role === 'superadmin' && (
+          <Card className="mt-6 border-red-200 bg-red-50/10">
+            <CardHeader>
+              <CardTitle className="text-red-900">{t('system_maintenance')}</CardTitle>
+              <CardDescription>{t('system_maintenance_desc')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between p-4 bg-white border rounded-lg">
+                <div>
+                  <h4 className="font-medium text-gray-900">{t('reseed_features')}</h4>
+                  <p className="text-sm text-gray-500 mt-1">{t('reseed_features_desc')}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      setMessage('');
+                      setError('');
+                      // We use the new protected route
+                      await import('@/lib/api').then(m => m.api.post('/system/reseed'));
+                      setMessage('Features reseeded successfully. Please refresh the page.');
+                    } catch (e) {
+                      setError('Failed to reseed features.');
+                    }
+                  }}
+                >
+                  {t('reseed')}
+                </Button>
               </div>
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  try {
-                    setMessage('');
-                    setError('');
-                    // We use the new protected route
-                    await import('@/lib/api').then(m => m.api.post('/system/reseed'));
-                    setMessage('Features reseeded successfully. Please refresh the page.');
-                  } catch (e) {
-                    setError('Failed to reseed features.');
-                  }
-                }}
-              >
-                {t('reseed') || 'Reseed Now'}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </main>
     </div>
   );

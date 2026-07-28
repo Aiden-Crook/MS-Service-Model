@@ -2,8 +2,10 @@ import { Router } from 'express';
 import { DocumentController } from '../controllers/document.controller';
 import { authenticateToken } from '../middleware/auth.middleware';
 import { uploadRateLimiter } from '../middleware/rate-limit.middleware';
+import { auditMiddleware } from '../middleware/audit.middleware';
 
 const router = Router();
+router.use(auditMiddleware('Document'));
 const documentController = new DocumentController();
 
 // Public stream route (still requires auth token for security)

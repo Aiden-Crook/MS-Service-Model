@@ -7,6 +7,11 @@ import { logger } from '../utils/logger';
 
 export class SchedulerService {
   private static tasks: Map<string, ScheduledTask> = new Map();
+  private static initialized = false;
+
+  static isHealthy(): boolean {
+    return this.initialized;
+  }
 
   /**
    * Initialize all schedules from database
@@ -37,6 +42,7 @@ export class SchedulerService {
     }
     
     logger.info(`Initialized ${this.tasks.size} schedules (${backupSchedules.length} backups, ${formSchedules.length} forms).`);
+    this.initialized = true;
   }
 
   /**

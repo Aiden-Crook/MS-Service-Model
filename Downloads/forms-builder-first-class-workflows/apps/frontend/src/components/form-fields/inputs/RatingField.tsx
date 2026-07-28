@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import DOMPurify from 'dompurify';
+import { sanitizeFormHtml } from '@/lib/sanitize-html';
 import { Star, AlertCircle } from 'lucide-react';
 import { FieldComponentProps } from '../types';
 import { useFieldProps } from '../useFieldProps';
@@ -38,7 +38,7 @@ export const RatingField: React.FC<FieldComponentProps> = (props) => {
               onMouseLeave={() => !isReadOnly && setHoverValue(null)}
               disabled={isReadOnly}
               className={cn(
-                "focus:outline-none transition-colors",
+                "p-1 -m-1 focus:outline-none transition-colors",
                 isReadOnly ? "cursor-default" : "cursor-pointer hover:scale-110"
               )}
             >
@@ -56,10 +56,7 @@ export const RatingField: React.FC<FieldComponentProps> = (props) => {
       {field.helpText && (
          <p 
           className="text-sm text-muted-foreground"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(field.helpText, {
-            ADD_TAGS: ['canvas', 'iframe', 'embed', 'object', 'script'],
-            ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling']
-          }) }}
+          dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(field.helpText) }}
          />
       )}
     </div>

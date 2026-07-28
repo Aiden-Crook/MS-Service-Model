@@ -1,9 +1,20 @@
 
-import { FormColumn } from '@/types/form-builder';
+import { FormColumn, FormWorkflow } from '@/types/form-builder';
 
 /**
  * Form utility functions for variable substitution and expression evaluation
  */
+
+// A page is "gated" purely by whether some enabled workflow's trigger targets it (trigger:
+// page_complete, config.pageId) — there is no separate stored config on the page itself.
+export const findPageGateWorkflows = (workflows: FormWorkflow[] | undefined, pageId: string): FormWorkflow[] => {
+  if (!workflows) return [];
+  return workflows.filter(w =>
+    w.enabled !== false &&
+    w.trigger?.type === 'page_complete' &&
+    w.trigger?.config?.pageId === pageId
+  );
+};
 
 // Helper to group columns by row ID
 export const groupColumnsByRow = (columns: FormColumn[]) => {

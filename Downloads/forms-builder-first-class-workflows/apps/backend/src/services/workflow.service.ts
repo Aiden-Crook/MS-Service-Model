@@ -4,12 +4,13 @@ import { prisma } from '../lib/prisma';
 import { formRepository } from '../repositories/form.repository';
 import { integrationRepository } from '../repositories/integration.repository';
 import { assignmentRepository } from '../repositories/assignment.repository';
-import { emailService } from './email.service';
 import { logger } from '../utils/logger';
 import { FormSubmissionEntity, FormEntity } from '../types/form.types';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Parser, transforms } from 'json2csv';
+import { sanitizeCsvRecord } from '../utils/csv-sanitize';
+import { assertSafeExternalUrl, assertSafeExternalHost } from '../utils/ssrf-guard';
 import * as ftp from 'basic-ftp';
 import SftpClient from 'ssh2-sftp-client';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
@@ -153,6 +154,14 @@ export class WorkflowService {
     failureThreshold: 5,
     successThreshold: 3,
     timeout: 30000,
+    resetTimeout: 60000,
+  });
+
+  // LLM completions are slower than a typical webhook/API call, hence the longer timeout.
+  private static llmBreaker = circuitBreakerRegistry.create('workflow-llm', {
+    failureThreshold: 5,
+    successThreshold: 2,
+    timeout: 45000,
     resetTimeout: 60000,
   });
 
@@ -386,9 +395,9 @@ export class WorkflowService {
               workflowId: workflow.id,
               triggerType: triggerType,
               status: 'RUNNING',
-              logs: '[]',
-              generatedFiles: '[]',
-              context: JSON.stringify({
+              logs: [],
+              generatedFiles: [],
+              context: {
                 files: [],
                 variables: {
                   timestamp: new Date().toISOString(),
@@ -397,7 +406,7 @@ export class WorkflowService {
                   formVersionId: submission.formVersionId || '',
                   ...eventContext
                 }
-              })
+              }
             }
           });
           logger.info(`[WorkflowService] Execution record created: ${executionRecord.id}`);
@@ -460,9 +469,9 @@ export class WorkflowService {
               data: {
                 status: hasErrors ? 'FAILED' : 'SUCCESS',
                 completedAt: new Date(),
-                logs: JSON.stringify(logs),
-                generatedFiles: JSON.stringify(workflowGeneratedFiles),
-                context: JSON.stringify(context)
+                logs: logs as any,
+                generatedFiles: workflowGeneratedFiles as any,
+                context: context as any
               }
             });
             logger.info(`[WorkflowService] Execution record updated successfully`);
@@ -509,15 +518,15 @@ export class WorkflowService {
           workflowDefinitionId: workflow.id,
           triggerType,
           status: 'RUNNING',
-          logs: '[]',
-          generatedFiles: '[]',
-          context: JSON.stringify({
+          logs: [],
+          generatedFiles: [],
+          context: {
             files: [],
             variables: {
               timestamp: new Date().toISOString(),
               ...eventContext
             }
-          })
+          }
         }
       });
 
@@ -564,9 +573,9 @@ export class WorkflowService {
           data: {
             status: hasErrors ? 'FAILED' : 'SUCCESS',
             completedAt: new Date(),
-            logs: JSON.stringify(logs),
-            generatedFiles: JSON.stringify(workflowGeneratedFiles),
-            context: JSON.stringify(context)
+            logs: logs as any,
+            generatedFiles: workflowGeneratedFiles as any,
+            context: context as any
           }
         });
       }
@@ -814,14 +823,14 @@ export class WorkflowService {
       data: {
         status: 'CANCELLED',
         completedAt: new Date(),
-        logs: JSON.stringify([
-          ...(typeof execution.logs === 'string' ? JSON.parse(execution.logs) : execution.logs),
+        logs: [
+          ...(typeof execution.logs === 'string' ? JSON.parse(execution.logs) : (execution.logs as unknown as any[]) || []),
           {
             timestamp: new Date().toISOString(),
             level: 'warn',
             message: 'Execution cancelled by user'
           }
-        ])
+        ]
       }
     });
   }
@@ -925,7 +934,7 @@ export class WorkflowService {
               data: {
                 status: 'WAITING',
                 currentStepId: action.id,
-                context: JSON.stringify(context)
+                context: context as any
               }
             });
           } else {
@@ -945,7 +954,7 @@ export class WorkflowService {
                   data: {
                     status: 'WAITING',
                     currentStepId: action.id,
-                    context: JSON.stringify(context)
+                    context: context as any
                   }
                 });
               }
@@ -1006,6 +1015,33 @@ export class WorkflowService {
     return context;
   }
 
+  // Test Workflow (and any other isTest submission) must never mutate a real external system
+  // using fabricated test data - e.g. a real supabase_delete_row would delete a real row. Only
+  // Salesforce had a safety mechanism (forcing sandbox); every other external action executed
+  // for real regardless of test mode. This is the shared guard for all of them: skip the real
+  // call, log what would have happened, and return a simulated result so the rest of the
+  // workflow (variables, branching) still runs the same way it would for real.
+  private testModeSkip(
+    submission: FormSubmissionEntity | null,
+    actionType: string,
+    description: string,
+    logCallback?: (entry: WorkflowLogEntry) => void
+  ): { simulated: true; skipped: true; actionType: string } | null {
+    if (!submission?.isTest) return null;
+
+    const message = `Test mode: skipped real ${actionType} (${description})`;
+    logger.info(`[WorkflowService] ${message}`);
+    if (logCallback) {
+      logCallback({
+        timestamp: new Date().toISOString(),
+        level: 'info',
+        message,
+        details: { actionType, testMode: true }
+      });
+    }
+    return { simulated: true, skipped: true, actionType };
+  }
+
   public async executeAction(
     action: WorkflowAction,
     data: any,
@@ -1021,7 +1057,7 @@ export class WorkflowService {
         let conditionMet = false;
         const condContext = context || { files: [], variables: {} };
         if (action.conditions && action.conditions.length > 0) {
-          conditionMet = this.checkConditions(action.conditions, data, condContext, null);
+          conditionMet = this.checkConditions(action.conditions, data, condContext, schema);
         } else {
           conditionMet = true;
         }
@@ -1132,14 +1168,20 @@ export class WorkflowService {
 
       case 'create_salesforce_record':
         return await this.handleSalesforceAction(action, data, submission, context);
-      case 'create_dynamics_record':
+      case 'create_dynamics_record': {
+        const skip = this.testModeSkip(submission, action.type, 'would create a Dynamics record', logCallback);
+        if (skip) return skip;
         return await this.handleDynamicsAction(action, data, context);
+      }
       case 'generate_csv':
         logger.info(`[WorkflowService] Executing generate_csv action ${action.id}`);
         return await this.handleGenerateCSV(action, data, context);
-      case 'ftp_upload':
+      case 'ftp_upload': {
         logger.info(`[WorkflowService] Executing ftp_upload action ${action.id}`);
+        const skip = this.testModeSkip(submission, action.type, 'would upload a file via FTP', logCallback);
+        if (skip) return skip;
         return await this.handleFTPUpload(action, data, context);
+      }
       case 'send_email':
         logger.info(`[WorkflowService] Executing send_email action ${action.id}`);
         return await this.handleSendEmail(action, data, context);
@@ -1151,37 +1193,77 @@ export class WorkflowService {
         return await this.handleGenerateDocument(action, data, context);
       case 'send_slack':
       case 'send_discord':
-      case 'send_teams':
+      case 'send_teams': {
+        const skip = this.testModeSkip(submission, action.type, `would post a real message to ${action.type.replace('send_', '')}`, logCallback);
+        if (skip) return skip;
         return await this.handleWebhookMessage(action, data, context);
-      case 'telegram_notification':
+      }
+      case 'telegram_notification': {
+        const skip = this.testModeSkip(submission, action.type, 'would send a real Telegram message', logCallback);
+        if (skip) return skip;
         return await this.handleTelegramNotification(action, data, context);
-      case 'whatsapp_notification':
+      }
+      case 'whatsapp_notification': {
+        const skip = this.testModeSkip(submission, action.type, 'would send a real WhatsApp message', logCallback);
+        if (skip) return skip;
         return await this.handleWhatsAppNotification(action, data, context);
-      case 'outlook_operation':
+      }
+      case 'outlook_operation': {
+        const skip = this.testModeSkip(submission, action.type, 'would perform a real Outlook operation', logCallback);
+        if (skip) return skip;
         return await this.handleOutlookOperation(action, data, context);
+      }
       case 'api_call':
-      case 'webhook':
+      case 'webhook': {
         logger.info(`[WorkflowService] Executing http request action ${action.id}`);
+        const skip = this.testModeSkip(submission, action.type, 'would send a real HTTP request to the configured URL', logCallback);
+        if (skip) return skip;
         return await this.handleHttpRequest(action, data, context);
+      }
+      case 'ai_generate': {
+        logger.info(`[WorkflowService] Executing ai_generate action ${action.id}`);
+        // Real API credit cost (OpenAI/Anthropic) and would send real submission data to a
+        // third-party LLM, so this is gated like send_email/send_slack rather than treated
+        // as a free read.
+        const skip = this.testModeSkip(submission, action.type, 'would send a prompt to the configured LLM and consume real API credits', logCallback);
+        if (skip) return skip;
+        return await this.handleAiGenerate(action, data, context);
+      }
       case 'approval_request':
-        return await this.handleApprovalRequest(action, data, submission, context);
+        return await this.handleApprovalRequest(action, data, submission, context, executionId);
       case 'wait_for_approval':
         return await this.handleWaitForApproval(action);
-      case 'page_approval_gate':
-        return await this.handlePageApprovalGate(action, data, submission, context);
       case 'assign_form':
         return await this.handleAssignForm(action, data, submission, context);
-      case 'google_sheets_append':
+      case 'google_sheets_append': {
+        const skip = this.testModeSkip(submission, action.type, 'would append a real row to the configured Google Sheet', logCallback);
+        if (skip) return skip;
         return await this.handleGoogleSheetsAppend(action, data, context);
+      }
       case 'transform_data':
         return await this.handleTransformData(action, data, context);
-      case 'supabase_action':
-      case 'supabase_create_row':
+      // get_row/get_many_rows are read-only - safe to actually run in test mode so the user
+      // sees real data flow through the rest of the workflow. create/update/delete mutate a
+      // real external table, so those get the same test-mode guard as everything else here.
       case 'supabase_get_row':
       case 'supabase_get_many_rows':
-      case 'supabase_update_row':
-      case 'supabase_delete_row':
         return await this.handleSupabaseAction(action, data, context);
+      case 'supabase_action': {
+        const operation = action.config?.operation;
+        if (operation === 'select') {
+          return await this.handleSupabaseAction(action, data, context);
+        }
+        const skip = this.testModeSkip(submission, action.type, `would perform a real Supabase ${operation || 'write'} operation`, logCallback);
+        if (skip) return skip;
+        return await this.handleSupabaseAction(action, data, context);
+      }
+      case 'supabase_create_row':
+      case 'supabase_update_row':
+      case 'supabase_delete_row': {
+        const skip = this.testModeSkip(submission, action.type, 'would mutate a real row in the configured Supabase table', logCallback);
+        if (skip) return skip;
+        return await this.handleSupabaseAction(action, data, context);
+      }
       case 'wait':
         logger.info(`[WorkflowService] Executing wait action ${action.id}`);
         return await this.handleWaitAction(action);
@@ -1291,12 +1373,6 @@ export class WorkflowService {
         } finally {
           // @ts-ignore - timeoutHandle is assigned in the promise executor
           if (timeoutHandle) clearTimeout(timeoutHandle);
-
-          // Explicitly nullify references to help GC
-          // @ts-ignore
-          moduleExports = null;
-          // @ts-ignore
-          sandboxContext = null;
         }
       }
 
@@ -1362,7 +1438,7 @@ export class WorkflowService {
     return { assigned: true, assignee: resolvedAssignee };
   }
 
-  private async handleApprovalRequest(action: WorkflowAction, data: any, submission: FormSubmissionEntity | null, context?: WorkflowContext) {
+  private async handleApprovalRequest(action: WorkflowAction, data: any, submission: FormSubmissionEntity | null, context?: WorkflowContext, executionId?: string) {
     const { assigneeEmail, visiblePages } = action.config;
 
     if (!submission) {
@@ -1371,10 +1447,14 @@ export class WorkflowService {
 
     const email = this.resolveValue(assigneeEmail, data, context);
 
-    // Generate unique token
-    const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    // Generate unique token. This grants approve/reject authority over the submission via a
+    // public, unauthenticated link, so it must be unguessable — not Math.random().
+    const token = crypto.randomBytes(32).toString('hex');
 
-    // Create Approval record
+    // Create Approval record. We stamp the owning executionId here (rather than relying on
+    // stepId matching later) because the actual pause happens at a separate, later
+    // wait_for_approval node — its action.id is not this action's id, so matching on stepId
+    // alone would never find the right execution to resume.
     const approval = await prisma.approval.create({
       data: {
         submissionId: submission.id,
@@ -1383,7 +1463,14 @@ export class WorkflowService {
         assignedTo: email,
         token: token,
         status: 'PENDING',
-        metadata: visiblePages ? JSON.stringify({ visiblePages }) : undefined
+        // pageId is present in context.variables whenever this ran off a page_complete trigger
+        // (see runWorkflowList's eventContext merge) — carried here purely so the page-approval
+        // status endpoint can look this Approval up by page without re-walking the workflow tree.
+        metadata: {
+          ...(visiblePages ? { visiblePages } : {}),
+          executionId,
+          ...(context?.variables?.pageId ? { pageId: context.variables.pageId } : {})
+        }
       }
     });
 
@@ -1412,73 +1499,15 @@ export class WorkflowService {
     return { pause: true };
   }
 
-  // Internal action used only by auto-managed page-approval workflows (see PageApprovalConfig).
-  // Unlike approval_request + wait_for_approval, this single action both creates the Approval
-  // record and pauses in one step, so Approval.stepId always matches the paused currentStepId.
-  private async handlePageApprovalGate(action: WorkflowAction, data: any, submission: FormSubmissionEntity | null, context?: WorkflowContext) {
-    if (!submission) {
-      throw new Error('Page approval requires a valid form submission.');
-    }
-
-    const { approverEmail, stepName, notify, waitMode, pageId } = action.config;
-    const email = this.resolveValue(approverEmail, data, context);
-
-    if (!email) {
-      throw new Error('Page approval gate is missing a resolved approver email.');
-    }
-
-    const token = crypto.randomBytes(32).toString('hex');
-
-    const approval = await prisma.approval.create({
-      data: {
-        submissionId: submission.id,
-        stepId: action.id,
-        stepName: stepName || 'Page Approval',
-        assignedTo: email,
-        token,
-        status: 'PENDING',
-        metadata: JSON.stringify({ type: 'page_approval', pageId, waitMode: waitMode || 'live' })
-      }
-    });
-
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const approveLink = `${baseUrl}/approval/${token}?action=approve`;
-    const rejectLink = `${baseUrl}/approval/${token}?action=reject`;
-
-    if (notify !== false) {
-      try {
-        const form = await formRepository.findById(submission.formId);
-        const formTitle = form?.title || 'Untitled Form';
-        const html = `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2>Approval requested: ${stepName || 'Page Approval'}</h2>
-            <p>A submission to <strong>${formTitle}</strong> is waiting on your review.</p>
-            <a href="${approveLink}" style="display:inline-block;background-color:#16a34a;color:#fff;padding:10px 20px;text-decoration:none;border-radius:5px;margin:8px 8px 8px 0;">Approve</a>
-            <a href="${rejectLink}" style="display:inline-block;background-color:#dc2626;color:#fff;padding:10px 20px;text-decoration:none;border-radius:5px;margin:8px 0;">Reject</a>
-          </div>
-        `;
-        await emailService.sendEmail(email, `Approval requested: ${formTitle}`, html);
-      } catch (e) {
-        logger.error('[WorkflowService] Failed to send page approval email', e);
-      }
-    }
-
-    logger.info(`[WorkflowService] Page approval gate created (${approval.id}) for page ${pageId}, approver ${email}`);
-
-    return { pause: true };
-  }
-
-  // Runs (or reuses an in-flight) page-approval gate for a given page + draft submission.
-  // Returns requiresApproval:false if the page isn't gated, otherwise the WAITING execution to poll.
+  // Finds every enabled workflow triggered by this page (trigger: page_complete, config.pageId)
+  // and runs any that aren't already in flight for this submission. These are ordinary,
+  // user-authored workflows built in the Workflow Builder canvas (e.g. approval_request ->
+  // send_email -> wait_for_approval) — there is no synthetic action involved.
   public async runPageApproval(
     formEntity: FormEntity,
-    page: { id: string; approval?: { enabled: boolean; workflowId?: string } },
+    pageId: string,
     submission: FormSubmissionEntity
-  ): Promise<{ requiresApproval: boolean; status?: 'WAITING'; executionId?: string }> {
-    if (!page?.approval?.enabled || !page.approval.workflowId) {
-      return { requiresApproval: false };
-    }
-
+  ): Promise<{ requiresApproval: boolean; status?: 'WAITING'; executionId?: string; waitMode?: 'live' | 'async' }> {
     let schema: any;
     try {
       schema = typeof formEntity.schema === 'string' ? JSON.parse(formEntity.schema) : formEntity.schema;
@@ -1486,32 +1515,78 @@ export class WorkflowService {
       return { requiresApproval: false };
     }
 
-    const workflow: Workflow | undefined = (schema.workflows || []).find((w: Workflow) => w.id === page.approval!.workflowId);
-    if (!workflow || workflow.enabled === false) {
+    const workflows: Workflow[] = (schema.workflows || []).filter((w: Workflow) => {
+      if (w.enabled === false) return false;
+      const triggerType = typeof w.trigger === 'string' ? w.trigger : w.trigger?.type;
+      const triggerConfig = typeof w.trigger === 'string' ? {} : w.trigger?.config;
+      return triggerType === 'page_complete' && triggerConfig?.pageId === pageId;
+    });
+
+    if (workflows.length === 0) {
       return { requiresApproval: false };
     }
 
     const existingExecution = await prisma.workflowExecution.findFirst({
-      where: { submissionId: submission.id, workflowId: workflow.id, status: 'WAITING' },
+      where: { submissionId: submission.id, workflowId: { in: workflows.map(w => w.id) }, status: 'WAITING' },
       orderBy: { startedAt: 'desc' }
     });
 
-    if (existingExecution) {
-      return { requiresApproval: true, status: 'WAITING', executionId: existingExecution.id };
-    }
+    const execution = existingExecution || await (async () => {
+      await this.runWorkflowList(workflows, submission, formEntity, 'page_complete', { pageId });
+      return prisma.workflowExecution.findFirst({
+        where: { submissionId: submission.id, workflowId: { in: workflows.map(w => w.id) } },
+        orderBy: { startedAt: 'desc' }
+      });
+    })();
 
-    await this.runWorkflowList([workflow], submission, formEntity, 'page_complete', { pageId: page.id });
-
-    const execution = await prisma.workflowExecution.findFirst({
-      where: { submissionId: submission.id, workflowId: workflow.id },
-      orderBy: { startedAt: 'desc' }
-    });
-
-    if (!execution) {
+    if (!execution || execution.status !== 'WAITING') {
       return { requiresApproval: false };
     }
 
-    return { requiresApproval: true, status: 'WAITING', executionId: execution.id };
+    // Read the waitMode straight off the wait_for_approval action that's actually paused,
+    // so it's configured on the node that owns the behavior rather than duplicated elsewhere.
+    const workflow = workflows.find(w => w.id === execution.workflowId);
+    const pausedAction = workflow ? this.findActionById(workflow.actions, execution.currentStepId || '') : undefined;
+    const waitMode: 'live' | 'async' = pausedAction?.config?.waitMode === 'async' ? 'async' : 'live';
+
+    return { requiresApproval: true, status: 'WAITING', executionId: execution.id, waitMode };
+  }
+
+  // Used by the approval decision handler to decide whether to email the submitter directly
+  // (async wait) rather than rely on them actively polling (live wait). Derived from the real
+  // workflow definition — the paused wait_for_approval action's own config — not a side record.
+  public async getWaitModeForPausedAction(
+    workflowId: string | null,
+    stepId: string | null,
+    submission: FormSubmissionEntity
+  ): Promise<{ isPageApproval: boolean; waitMode: 'live' | 'async' }> {
+    if (!workflowId || !stepId) return { isPageApproval: false, waitMode: 'live' };
+
+    const form = await formRepository.findById(submission.formId);
+    const schema = typeof form?.schema === 'string' ? JSON.parse(form.schema) : form?.schema;
+    const workflow: Workflow | undefined = (schema?.workflows || []).find((w: Workflow) => w.id === workflowId);
+    if (!workflow) return { isPageApproval: false, waitMode: 'live' };
+
+    const triggerType = typeof workflow.trigger === 'string' ? workflow.trigger : workflow.trigger?.type;
+    if (triggerType !== 'page_complete') return { isPageApproval: false, waitMode: 'live' };
+
+    const pausedAction = this.findActionById(workflow.actions, stepId);
+    return { isPageApproval: true, waitMode: pausedAction?.config?.waitMode === 'async' ? 'async' : 'live' };
+  }
+
+  private findActionById(actions: WorkflowAction[], id: string): WorkflowAction | undefined {
+    for (const action of actions) {
+      if (action.id === id) return action;
+      if (action.children) {
+        const found = this.findActionById(action.children, id);
+        if (found) return found;
+      }
+      if (action.elseChildren) {
+        const found = this.findActionById(action.elseChildren, id);
+        if (found) return found;
+      }
+    }
+    return undefined;
   }
 
   public async resumeWorkflow(executionId: string, status: 'APPROVED' | 'REJECTED', comment?: string) {
@@ -1533,9 +1608,16 @@ export class WorkflowService {
 
     if (!currentStepId) throw new Error('No current step ID found in execution');
 
-    // Load context
-    // @ts-ignore - context is new
-    let context: WorkflowContext = execution.context ? (execution.context as unknown as WorkflowContext) : { files: [], variables: {} };
+    // Load context. It's stored via JSON.stringify() into a Json column, so a plain
+    // cast here would leave `context` as a raw string at runtime (no `.variables` to write to).
+    let context: WorkflowContext;
+    if (execution.context) {
+      const rawContext = execution.context as unknown;
+      context = typeof rawContext === 'string' ? JSON.parse(rawContext) : (rawContext as WorkflowContext);
+    } else {
+      context = { files: [], variables: {} };
+    }
+    if (!context.variables) context.variables = {};
 
     // Update context with approval result
     context.variables[`approval_${currentStepId}_status`] = status;
@@ -1599,6 +1681,105 @@ export class WorkflowService {
         logs: finalLogs,
         generatedFiles: generatedFiles
       }
+    });
+  }
+
+  /** No control-flow action needed here: the execution simply stays WAITING at its
+   * current step until the submitter resubmits, at which point `rewindWorkflow` re-fires
+   * that same step. This hook exists for future notification/audit hooks.
+   */
+  public async markExecutionAwaitingRevision(submissionId: string, comment?: string) {
+    logger.info(`[WorkflowService] Submission ${submissionId} parked awaiting revision.${comment ? ` Comment: ${comment}` : ''}`);
+  }
+
+  /** id of whatever action immediately follows `targetActionId` in its own actions array
+   * (used to find the 'wait_for_approval' node paired with an 'approval_request' node). */
+  private findNextSiblingId(actions: WorkflowAction[], targetActionId: string): string | undefined {
+    for (let i = 0; i < actions.length; i++) {
+      if (actions[i].id === targetActionId) return actions[i + 1]?.id;
+      if (actions[i].children) {
+        const found = this.findNextSiblingId(actions[i].children!, targetActionId);
+        if (found) return found;
+      }
+      if (actions[i].elseChildren) {
+        const found = this.findNextSiblingId(actions[i].elseChildren!, targetActionId);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Sends a submission back to an earlier approval_request step (identified by that
+   * action's own id, e.g. "act-num"), re-notifying its original assignee with the
+   * current (possibly revised) submission data.
+   *
+   * Reuses the same root-walk-and-skip resume mechanism as `resumeWorkflow`: rather than
+   * inventing a "jump backward" primitive, we compute the step that comes immediately
+   * BEFORE the target in this submission's approval history and resume as if we'd just
+   * finished THAT step — which naturally re-executes the target (and everything after it)
+   * fresh, while correctly skipping anything already-approved before it.
+   */
+  public async rewindWorkflow(submissionId: string, targetStepId: string, comment?: string) {
+    logger.info(`[WorkflowService] Rewinding submission ${submissionId} to step ${targetStepId}`);
+
+    const execution = await prisma.workflowExecution.findFirst({
+      where: { submissionId, status: 'WAITING' },
+      include: { submission: true }
+    });
+
+    if (!execution) throw new Error('No waiting execution found for this submission');
+
+    const submission = execution.submission;
+    if (!submission) throw new Error('Submission not found');
+
+    let context: WorkflowContext;
+    if (execution.context) {
+      const rawContext = execution.context as unknown;
+      context = typeof rawContext === 'string' ? JSON.parse(rawContext) : (rawContext as WorkflowContext);
+    } else {
+      context = { files: [], variables: {} };
+    }
+    if (!context.variables) context.variables = {};
+    context.variables['return_comment'] = comment;
+
+    const form = await formRepository.findById(submission.formId);
+    const schema = typeof form?.schema === 'string' ? JSON.parse(form.schema) : form?.schema;
+    const workflow = schema.workflows.find((w: Workflow) => w.id === execution.workflowId);
+    if (!workflow) throw new Error('Workflow definition not found');
+
+    // History of concluded steps for this submission, in the order they happened. Must
+    // include RETURNED (not just APPROVED) so a step can find its own position when the
+    // rewind target is itself the step that triggered a "return to submitter".
+    const history = await prisma.approval.findMany({
+      where: { submissionId, status: { in: ['APPROVED', 'RETURNED'] }, NOT: { stepId: 'submission_approval' } },
+      orderBy: { createdAt: 'asc' }
+    });
+
+    const targetIndex = history.findIndex(h => h.stepId === targetStepId);
+    const predecessor = targetIndex > 0 ? history[targetIndex - 1] : undefined;
+
+    const resumeState = predecessor
+      ? { targetId: this.findNextSiblingId(workflow.actions, predecessor.stepId) || predecessor.stepId, found: false }
+      : undefined;
+
+    const newLogs: WorkflowLogEntry[] = [];
+    const logCallback = (entry: WorkflowLogEntry) => this.appendLog(newLogs, entry);
+    const data = typeof submission.data === 'string' ? JSON.parse(submission.data) : submission.data;
+
+    const resultContext = await this.executeActions(workflow.actions, data, submission, schema, logCallback, context, execution.id, resumeState);
+
+    const existingLogs = (execution.logs as unknown as any[]) || [];
+    const finalLogs = [...existingLogs, ...newLogs];
+
+    if (resultContext.isPaused) {
+      await prisma.workflowExecution.update({ where: { id: execution.id }, data: { logs: finalLogs } });
+      return;
+    }
+
+    await prisma.workflowExecution.update({
+      where: { id: execution.id },
+      data: { status: 'SUCCESS', completedAt: new Date(), logs: finalLogs }
     });
   }
 
@@ -1718,6 +1899,89 @@ export class WorkflowService {
     }
   }
 
+  // Calls out to whichever LLM provider the selected Integration is configured for
+  // (openai / anthropic / ollama), resolves {{variable}} references in the prompt against
+  // the current submission + workflow variables, and stores the model's text response into
+  // a named workflow variable so later steps (or the success message) can reference it.
+  private async handleAiGenerate(action: WorkflowAction, data: any, context?: WorkflowContext) {
+    const { integrationId, model, prompt, systemPrompt, maxTokens, targetVariable } = action.config;
+
+    if (!integrationId) throw new Error('No LLM integration selected for this step');
+    if (!prompt) throw new Error('Missing prompt for AI Generate step');
+
+    const integration = await integrationRepository.findById(integrationId);
+    if (!integration) throw new Error('LLM integration not found');
+
+    const config = typeof integration.config === 'string' ? JSON.parse(integration.config) : integration.config;
+    const resolvedPrompt = this.resolveValue(prompt, data, context);
+    const resolvedSystemPrompt = systemPrompt ? this.resolveValue(systemPrompt, data, context) : undefined;
+    const tokenLimit = typeof maxTokens === 'number' && maxTokens > 0 ? maxTokens : 1024;
+    const outputVariable = targetVariable || 'ai_result';
+
+    let resultText: string;
+
+    try {
+      resultText = await WorkflowService.llmBreaker.execute(async () => {
+        switch (integration.type) {
+          case 'openai': {
+            if (!config.apiKey) throw new Error('OpenAI integration is missing an API key');
+            const messages = [
+              ...(resolvedSystemPrompt ? [{ role: 'system', content: resolvedSystemPrompt }] : []),
+              { role: 'user', content: resolvedPrompt },
+            ];
+            const response = await axios.post(
+              'https://api.openai.com/v1/chat/completions',
+              { model: model || 'gpt-4o-mini', messages, max_tokens: tokenLimit },
+              { headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' } }
+            );
+            return response.data?.choices?.[0]?.message?.content ?? '';
+          }
+          case 'anthropic': {
+            if (!config.apiKey) throw new Error('Anthropic integration is missing an API key');
+            const response = await axios.post(
+              'https://api.anthropic.com/v1/messages',
+              {
+                model: model || 'claude-3-5-sonnet-20241022',
+                max_tokens: tokenLimit,
+                ...(resolvedSystemPrompt ? { system: resolvedSystemPrompt } : {}),
+                messages: [{ role: 'user', content: resolvedPrompt }],
+              },
+              {
+                headers: {
+                  'x-api-key': config.apiKey,
+                  'anthropic-version': '2023-06-01',
+                  'Content-Type': 'application/json',
+                },
+              }
+            );
+            return response.data?.content?.[0]?.text ?? '';
+          }
+          case 'ollama': {
+            // No SSRF check here (unlike handleHttpRequest/handleWebhookMessage): this URL
+            // comes from an admin-configured Integration record, not from submission data
+            // or variable interpolation, so it can't be steered by an end-user submitting
+            // the form - same trust level as the Slack/Salesforce integration URLs above.
+            const baseUrl = (config.baseUrl || 'http://localhost:11434').replace(/\/$/, '');
+            const response = await axios.post(`${baseUrl}/api/generate`, {
+              model: model || 'llama3.2',
+              prompt: resolvedSystemPrompt ? `${resolvedSystemPrompt}\n\n${resolvedPrompt}` : resolvedPrompt,
+              stream: false,
+            });
+            return response.data?.response ?? '';
+          }
+          default:
+            throw new Error(`Unsupported LLM integration type: ${integration.type}`);
+        }
+      });
+    } catch (error: any) {
+      const upstreamMessage = error.response?.data?.error?.message || error.response?.data?.error || error.message;
+      logger.error(`[WorkflowService] AI Generate step failed (${integration.type}):`, upstreamMessage);
+      throw new Error(`AI Generate step failed: ${upstreamMessage}`);
+    }
+
+    return { variables: { [outputVariable]: resultText } };
+  }
+
   private async handleHttpRequest(action: WorkflowAction, data: any, context?: WorkflowContext) {
     let { method, url, headers, body, integrationId } = action.config;
 
@@ -1789,12 +2053,15 @@ export class WorkflowService {
 
     logger.info(`[WorkflowService] HTTP ${method || 'GET'} ${resolvedUrl}`);
 
+    await assertSafeExternalUrl(resolvedUrl);
+
     return WorkflowService.httpRequestBreaker.execute(async () => {
       const response = await axios({
         method: method || 'GET',
         url: resolvedUrl,
         headers: resolvedHeaders,
-        data: payload
+        data: payload,
+        maxRedirects: 0 // a redirect to an internal address would bypass the check above
       });
 
       return {
@@ -1869,7 +2136,7 @@ export class WorkflowService {
       }
 
       const parser = new Parser(opts);
-      const csv = parser.parse(records);
+      const csv = parser.parse(sanitizeCsvRecord(records));
 
       const safeFilename = (this.resolveValue(filename, data, context) || `export-${Date.now()}.csv`).replace(/[^a-z0-9.-]/gi, '_');
 
@@ -1927,6 +2194,8 @@ export class WorkflowService {
     if (!host || !username || (!password && !privateKey)) {
       throw new Error(`Missing ${type.toUpperCase()} credentials`);
     }
+
+    await assertSafeExternalHost(host);
 
     // Determine file to upload
     let fileToUpload = null;
@@ -2286,8 +2555,9 @@ export class WorkflowService {
       // Not JSON, send as text wrapper
     }
 
+    await assertSafeExternalUrl(webhookUrl);
     await WorkflowService.webhookBreaker.execute(async () => {
-      return await axios.post(webhookUrl, payload);
+      return await axios.post(webhookUrl, payload, { maxRedirects: 0 });
     });
   }
 
@@ -3134,6 +3404,7 @@ export class WorkflowService {
     if (!resolvedTable) throw new Error('Supabase table name is required');
 
     const baseUrl = supabaseUrl.replace(/\/$/, '');
+    await assertSafeExternalUrl(baseUrl);
 
     // 2. Prepare payload
     let resolvedPayload = {};

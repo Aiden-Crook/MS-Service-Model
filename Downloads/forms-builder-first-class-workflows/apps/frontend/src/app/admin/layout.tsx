@@ -23,7 +23,7 @@ export default function AdminLayout({
       if (!isAuthenticated) {
         router.push('/login?redirect=' + encodeURIComponent(pathname || '/admin'));
       } else if (user) {
-        const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || tenantRole === 'admin';
+        const isAdmin = user.role === 'superadmin' || user.role === 'org_admin' || user.role === 'org_owner' || tenantRole === 'admin';
         if (!isAdmin) {
           router.push('/user');
         }
@@ -42,7 +42,7 @@ export default function AdminLayout({
   // If we are authenticated but not admin (and effect hasn't run yet or is pending redirect), 
   // we might want to hide content, but for now we just rely on the effect.
   // Ideally we return null or loader if we are about to redirect.
-  const isAdmin = user?.role === 'superadmin' || user?.role === 'org_admin' || tenantRole === 'admin';
+  const isAdmin = user?.role === 'superadmin' || user?.role === 'org_admin' || user?.role === 'org_owner' || tenantRole === 'admin';
   if (isAuthenticated && !isAdmin) {
       return (
         <div className="flex items-center justify-center h-screen bg-gray-50">

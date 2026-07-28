@@ -108,7 +108,7 @@ export class DataSourceService {
     'variables'
   ];
 
-  async execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean, authoritativeQueryTemplate?: string, tenantId?: string) {
+  async execute(id: string, userId: string | undefined, params: any, isAuthenticated: boolean, authoritativeQueryTemplate?: string, tenantId?: string, authoritativeObjectName?: string) {
     logger.info(`Executing data source ${id} for user ${userId}`);
     // Only enforce tenant scoping for authenticated callers — the public path has no tenant
     // context of its own and is authorized separately, via the published form schema reference.
@@ -135,6 +135,15 @@ export class DataSourceService {
 
     if (authoritativeQueryTemplate && (dataSource.config as any)?.type === 'database') {
       config.query = authoritativeQueryTemplate;
+    }
+
+    // Table-mode bindings (database table select, Supabase table, etc.) need objectName/tableName
+    // to know which table to read; that key is stripped from an unauthenticated caller's params
+    // above, so restore it from the server-resolved, published-form-schema value instead of
+    // leaving the binding permanently broken for public/live forms.
+    if (authoritativeObjectName) {
+      config.objectName = authoritativeObjectName;
+      config.tableName = authoritativeObjectName;
     }
 
     logger.info(`Data source config:`, { config, integrationId: dataSource.integrationId });

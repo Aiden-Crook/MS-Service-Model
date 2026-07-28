@@ -14,15 +14,17 @@ interface FormRendererProps {
   initialData?: Record<string, any>;
   readOnly?: boolean;
   onSubmit?: (data: Record<string, any>) => Promise<void>;
+  onChange?: (data: Record<string, any>) => void;
   submitLabel?: string;
   showSubmit?: boolean;
 }
 
-export function FormRenderer({ 
-  schema, 
-  initialData = {}, 
-  readOnly = false, 
+export function FormRenderer({
+  schema,
+  initialData = {},
+  readOnly = false,
   onSubmit,
+  onChange,
   submitLabel = "Submit",
   showSubmit = false
 }: FormRendererProps) {
@@ -106,10 +108,11 @@ export function FormRenderer({
   // Update submission data
   const handleFieldChange = (fieldId: string, value: any) => {
     if (readOnly) return;
-    setSubmission(prev => ({
-      ...prev,
-      [fieldId]: value
-    }));
+    setSubmission(prev => {
+      const next = { ...prev, [fieldId]: value };
+      onChange?.(next);
+      return next;
+    });
   };
 
   // Handle page navigation

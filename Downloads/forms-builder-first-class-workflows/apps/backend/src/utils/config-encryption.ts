@@ -15,7 +15,8 @@ export const SENSITIVE_CONFIG_KEYS = [
   'accessToken',
   'botToken',
   'access_token',
-  'refresh_token'
+  'refresh_token',
+  'apiKey'
 ];
 
 const ENCRYPTED_MARKER = '__enc_v1__';

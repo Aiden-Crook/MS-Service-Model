@@ -15,6 +15,17 @@ import { unwrapGraphQLType, mapGraphQLScalarToFieldType } from './data-connector
 import { SQL_ADAPTERS, toSqlConnectionConfig } from './data-connectors/sql/dispatch';
 import { SqlDialect } from './data-connectors/sql/types';
 
+// The Data Source dialog stores custom headers as an array of {key, value} rows (stable
+// row identity while editing); axios wants a plain header object.
+export function buildCustomHeaders(config: any): Record<string, string> {
+  if (!Array.isArray(config?.headers)) return {};
+  const headers: Record<string, string> = {};
+  for (const h of config.headers) {
+    if (h?.key) headers[h.key] = h.value;
+  }
+  return headers;
+}
+
 export class IntegrationService {
   private storageService: IStorageService;
   private documentService: DocumentService;
@@ -560,7 +571,7 @@ export class IntegrationService {
         const method = config.method || 'GET';
         const headers: any = {
           'Content-Type': 'application/json',
-          ...config.headers,
+          ...buildCustomHeaders(config),
           ...this.buildApiAuthHeaders(config)
         };
 
@@ -639,8 +650,13 @@ export class IntegrationService {
         }
       }
 
-      if (['postgres', 'mysql', 'mssql'].includes(type)) {
-        const dialect = type as SqlDialect;
+      // Same as discoverSchema: the Form Data Source dialog stores/sends the SQL dialect as
+      // config.subType with the generic top-level type left as 'database', so the concrete
+      // dialect must be read from subType when type itself is just 'database' — otherwise this
+      // never matches and every postgres/mysql/mssql data source silently returns [] here.
+      const sqlDialect = type === 'database' ? config.subType : type;
+      if (['postgres', 'mysql', 'mssql'].includes(sqlDialect)) {
+        const dialect = sqlDialect as SqlDialect;
         const sqlConfig = toSqlConnectionConfig(config);
 
         const queryText = config.query || params?.query;
@@ -777,11 +793,16 @@ export class IntegrationService {
        return { entities: [] };
     }
     
-    if (['postgres', 'mysql', 'mssql'].includes(type)) {
+    // The Form Data Source dialog stores/sends the SQL dialect as config.subType with the
+    // generic top-level type left as 'database' (mirroring the 'file'+subType and
+    // 'database'+subType('supabase') shapes handled elsewhere in this function) — so the
+    // concrete dialect must be read from subType when type itself is just 'database'.
+    const sqlDialect = type === 'database' ? config.subType : type;
+    if (['postgres', 'mysql', 'mssql'].includes(sqlDialect)) {
       try {
-        return await SQL_ADAPTERS[type as SqlDialect].discoverSchema(toSqlConnectionConfig(config));
+        return await SQL_ADAPTERS[sqlDialect as SqlDialect].discoverSchema(toSqlConnectionConfig(config));
       } catch (error: any) {
-        logger.error(`Failed to discover ${type} schema:`, error.message);
+        logger.error(`Failed to discover ${sqlDialect} schema:`, error.message);
         return { entities: [] };
       }
     }
@@ -862,7 +883,7 @@ export class IntegrationService {
       try {
         const headers: any = {
           'Content-Type': 'application/json',
-          ...config.headers,
+          ...buildCustomHeaders(config),
           ...this.buildApiAuthHeaders(config)
         };
         const response = await axios.get(baseUrl, { headers });
@@ -1093,7 +1114,7 @@ export class IntegrationService {
         if (!config.baseUrl) {
           return { success: false, message: 'Base URL is required' };
         }
-        const headers: any = { ...config.headers, ...this.buildApiAuthHeaders(config) };
+        const headers: any = { ...buildCustomHeaders(config), ...this.buildApiAuthHeaders(config) };
         await axios.get(config.baseUrl, { headers });
         return { success: true, message: 'Connected successfully to API' };
       } else if (activeType === 'ftp_upload' || activeType === 'ftp') {

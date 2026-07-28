@@ -66,10 +66,20 @@ export const errorHandler = (
   }
 
   const statusCode = error.statusCode || 500;
+
+  // Only messages we know are safe to show verbatim: deliberately-thrown AppErrors
+  // (isOperational) and the curated Prisma messages assigned above. Anything else is an
+  // unexpected/unanticipated error whose .message could contain internals (file paths,
+  // third-party SDK/API error bodies, raw validation detail) we never vetted for exposure —
+  // redact those in production while still logging the real message and stack server-side.
+  const isSafeToExposeMessage = err.isOperational || err.name?.startsWith('PrismaClient');
+  const isDev = process.env.NODE_ENV === 'development';
+  const clientMessage = (isDev || isSafeToExposeMessage) ? (error.message || 'Server Error') : 'Internal Server Error';
+
   res.status(statusCode).json({
     success: false,
-    error: error.message || 'Server Error',
-    ...(process.env.NODE_ENV === 'development' && { 
+    error: clientMessage,
+    ...(isDev && {
       stack: err.stack,
       details: err.message,
       name: err.name,
